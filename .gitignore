@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+*.apk
+*.aab
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+.DS_Store

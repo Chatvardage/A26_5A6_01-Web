@@ -1,0 +1,162 @@
+# AGENTS.md — Chatvardage Web (site de téléchargement)
+
+Ce fichier explique aux agents IA (Claude Code, Codex, Copilot, etc.) comment travailler dans ce dépôt.
+Lis-le en entier avant toute modification.
+
+## Mission du projet
+
+Site React statique qui sert de **point d'accès central pour télécharger Chatvardage** sur desktop
+(Windows, macOS, Linux) et mobile (Android ; iOS affiché « Bientôt disponible »). Le visiteur doit pouvoir identifier la version et la
+plateforme d'un build **avant** de le télécharger, et savoir comment l'installer.
+
+## Commandes
+
+```bash
+npm install          # installer les dépendances
+npm run dev          # serveur de développement (http://localhost:5173)
+npm run build        # build de production
+npm run lint         # ESLint (aucun avertissement toléré)
+npm run format:check # Prettier
+npm run release:add  # met à jour public/releases.json (voir RELEASING.md)
+npm run typecheck    # tsc --noEmit
+npm test             # tests (Vitest)
+```
+
+Avant de considérer une tâche terminée, **`npm audit --audit-level=high`, `lint`, `format:check`, `typecheck`, `test` et `build` doivent tous passer.**
+Le CI (`.github/workflows/ci.yml`) exécute les mêmes étapes avec la couverture.
+
+## Règles fondamentales
+
+1. **`public/releases.json` est la source unique de vérité.**
+   Ne code jamais en dur une version, une date, une URL de build ou une taille de fichier dans un composant.
+   Toute donnée de release passe par le manifeste et par le type `Release` (`src/types/`).
+
+2. **Jamais de lien mort.**
+   Une plateforme avec `status: "coming_soon"` affiche un badge « Bientôt disponible » et un bouton désactivé.
+   N'affiche jamais un bouton actif sans `url` valide.
+
+3. **Ne fabrique pas de données.**
+   N'invente pas d'URL de build, de numéro de version, de checksum, de domaine ou de lien de store.
+   S'il manque une information, mets une valeur `TODO` clairement marquée et signale-le dans ton résumé.
+
+4. **Cohérence visuelle avec l'app.**
+   Le design reprend l'application mobile et le frontend Chatvardage :
+   - App mobile : https://github.com/Chatvardage/A26_5A6_01-Mobile (`src/constants/theme.ts`)
+   - Frontend desktop : https://github.com/Chatvardage/A26_5A6_01-Frontend (`src/presentation/pages/css/styles.css`)
+
+   Utilise les design tokens de `src/styles/` (couleurs, typographie, espacements, rayons, ombres).
+   N'introduis pas de nouvelle couleur, police ou librairie UI sans raison valable. Si un token manque,
+   reprends-le depuis les dépôts de référence plutôt que d'en inventer un.
+
+5. **Pas de backend.** Le site reste statique. Aucune dépendance serveur, aucune clé API côté client.
+
+6. **Pas de builds dans le dépôt.** Les fichiers `.apk`, `.exe`, `.dmg`, `.AppImage`, etc. sont hébergés
+   sur le serveur OVH (`/var/www/chatvardage/downloads/`, servi sous `https://chatvardage.xyz/downloads/`), jamais committés ici.
+
+## Façon de travailler
+
+- Présenter un plan avant les modifications.
+- Les commits ne sont permis que si le demandeur les autorise explicitement, après vérification des changements et des tests. Branches : `develop` (travail), `main` (déploiement en production).
+- Rester dans la tâche demandée ; signaler tout changement hors de son périmètre.
+
+## Documentation à tenir à jour
+
+La documentation suit le code et ce qui a été demandé. Tout changement qui modifie le comportement, la procédure ou le serveur met aussi à jour :
+
+- `README.md` (fonctionnalités, plateformes, état du déploiement, critères d'acceptation) ;
+- `RELEASING.md` (publication, état du serveur) ;
+- `SECURITY.md` (mesures et checklist du serveur) ;
+- `doc/guide-beta.md` (guide des testeurs : versions distribuées, installation, support) ;
+- ce fichier si une règle ou une commande change.
+
+Les `TODO` ouverts (support, versions, licence) se règlent dans ces fichiers, pas dans le code.
+
+Le tableau « Problèmes connus et points ouverts » du `README.md` liste ce qui bloque ou reste à faire (builds absents, filtrage réseau, secrets de déploiement…) : le tenir à jour à chaque changement d'état.
+
+## Architecture
+
+```
+src/
+├── components/   # Composants présentationnels, un par fichier (PascalCase.tsx)
+├── hooks/        # Hooks React (useReleases, useDetectedPlatform)
+├── lib/          # Fonctions pures : détection d'OS, formatage dates/tailles, validation du manifeste
+├── styles/       # Design tokens et styles globaux
+└── types/        # Types partagés (Platform, Release, ReleaseStatus)
+```
+
+Hors de `src/` :
+
+- `public/releases.json` : manifeste de production, seule source des versions.
+- `demo/releases.demo.json` : données fictives du mode démo (`npm run dev`, puis `/?demo`). Jamais dans `public/` ni déployé ; ne jamais le copier dans le manifeste de production.
+- `config/allowed-hosts.json` : hôtes autorisés pour les liens de téléchargement.
+- `deploy/` : configuration nginx et en-têtes de sécurité du serveur OVH.
+- `scripts/ajouter-release.mjs` : mise à jour du manifeste (`npm run release:add`).
+- `scripts/deployer.sh` : déploiement par `rsync` en deux temps (assets d'abord, anciens assets conservés 7 jours).
+- `doc/guide-beta.md` : guide des testeurs.
+
+- La logique (détection d'OS, formatage, validation) va dans `lib/` sous forme de fonctions pures testées.
+- Les composants restent présentationnels autant que possible.
+- Le manifeste est validé au chargement : une entrée invalide ne doit pas casser la page, seulement la carte concernée.
+
+## Conventions de code
+
+- TypeScript strict, pas de `any` sans justification.
+- Composants fonctionnels et hooks uniquement.
+- Noms de fichiers : composants en `PascalCase.tsx`, utilitaires en `camelCase.ts`.
+- Textes de l'interface en **français** ; identifiants en anglais.
+- Pas de commentaires dans le code (comme dans le Mobile) : ce qui mérite une explication va dans le README, `RELEASING.md` ou ce fichier.
+- Dates affichées au format local (`Intl.DateTimeFormat('fr-CA')`), tailles en Mo/Go lisibles.
+- Pas de dépendance ajoutée sans nécessité ; justifie-la dans le résumé ou la PR.
+
+## Détection de plateforme
+
+- Utilise `navigator.userAgentData` quand il est disponible, sinon `navigator.userAgent`.
+- Attention : sur iPadOS, Safari se présente comme macOS. Vérifie `navigator.maxTouchPoints > 1` pour reconnaître un iPad.
+- La détection ne fait que **mettre en avant** une plateforme. Toutes les plateformes restent toujours visibles et accessibles.
+- Si la détection échoue, n'affiche pas de recommandation erronée : affiche simplement la liste complète.
+
+## Instructions d'installation
+
+Le texte vient de `installSteps` et `restrictions` dans le manifeste. Points à couvrir :
+
+- **Android** : sources inconnues, avertissement Play Protect (APK) ou lien Play Store.
+- **iOS** : pas d'installation directe ; App Store ou TestFlight uniquement (installer TestFlight, puis ouvrir le lien d'invitation).
+- **Windows** : avertissement SmartScreen si le build n'est pas signé.
+- **macOS** : Gatekeeper ; procédure « Ouvrir quand même » si l'app n'est pas notarisée ; préciser Apple Silicon / Intel.
+- **Linux** : `chmod +x` pour un AppImage, ou commande d'installation pour un `.deb`/`.rpm`.
+
+## Accessibilité et responsive
+
+- Mobile-first ; teste au minimum à 320 px, 375 px, 768 px et 1280 px.
+- WCAG 2.1 AA : contrastes, navigation au clavier, focus visible, HTML sémantique (`<main>`, `<section>`, `<button>`, `<a>`).
+- Les boutons de téléchargement ont un libellé explicite, par ex. « Télécharger Chatvardage 1.4.2 pour Windows (x64) ».
+- Les icônes décoratives ont `aria-hidden="true"` ; les icônes porteuses de sens ont un texte alternatif.
+- Respecte `prefers-reduced-motion` et `prefers-color-scheme` (si l'app a un mode sombre).
+
+## Tests attendus
+
+- `lib/` : détection d'OS (Windows, macOS, iPad, iPhone, Android, Linux, inconnu), formatage, validation du manifeste.
+- Composants : carte `available` (version, date et lien affichés) et carte `coming_soon` (badge et bouton désactivé).
+- Un manifeste invalide ou incomplet ne fait pas planter l'application.
+
+## Publication des builds
+
+Ne modifie la procédure de release qu'en mettant aussi à jour `RELEASING.md`.
+Pour une nouvelle version, seul `public/releases.json` devrait changer (plus éventuellement le workflow CI).
+
+## Définition de « terminé »
+
+- [ ] `lint`, `typecheck`, `test` et `build` passent.
+- [ ] Aucune donnée de release codée en dur hors de `releases.json`.
+- [ ] Aucun lien mort ; les plateformes indisponibles sont signalées.
+- [ ] Rendu vérifié sur mobile et desktop.
+- [ ] Style cohérent avec l'app mobile et le frontend.
+- [ ] `README.md` et `RELEASING.md` à jour si le comportement ou la procédure a changé.
+- [ ] Résumé final : ce qui a été fait, les `TODO` restants, les points à vérifier manuellement.
+
+## Ce qu'il ne faut pas faire
+
+- Committer des builds, des secrets ou des fichiers `.env` contenant des clés.
+- Ajouter du tracking ou des analytics sans demande explicite.
+- Modifier les design tokens pour qu'ils divergent de l'app.
+- Supprimer l'affichage d'une plateforme parce qu'elle n'est pas encore disponible.

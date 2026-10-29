@@ -1,0 +1,118 @@
+name: Mise à jour du manifeste
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plateforme (android, windows, macos, linux, ios)
+        required: true
+      version:
+        description: Version SemVer (ex. 1.0.2)
+        required: true
+      url:
+        description: URL HTTPS du fichier sous chatvardage.xyz/downloads/, ou lien de boutique (App Store, TestFlight, Play Store)
+        required: true
+      architecture:
+        description: Architecture (ex. universal, x64, arm64)
+        required: false
+      min_os:
+        description: Version minimale de l'OS (ex. Android 9)
+        required: false
+      install_steps:
+        description: Étapes d'installation séparées par | (obligatoire si le format ou le canal change, ex. AppImage vers .deb, APK vers Play Store)
+        required: false
+      restrictions:
+        description: Avertissements séparés par | (laisser vide pour conserver, ou mettre - pour tout effacer)
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  manifeste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: develop
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+      - name: Valider les paramètres
+        id: valider
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          VERSION: ${{ inputs.version }}
+          BUILD_URL: ${{ inputs.url }}
+          ARCH: ${{ inputs.architecture }}
+          MIN_OS: ${{ inputs.min_os }}
+          STEPS: ${{ inputs.install_steps }}
+          RESTRICTIONS: ${{ inputs.restrictions }}
+        run: |
+          [[ "$PLATFORM" =~ ^(android|windows|macos|linux|ios)$ ]] || { echo "Plateforme invalide"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "Version invalide"; exit 1; }
+          own='^https://chatvardage\.xyz/downloads/[A-Za-z0-9._/-]+$'
+          store='^https://(testflight\.apple\.com|apps\.apple\.com|play\.google\.com)/[A-Za-z0-9._~/?=&%+:@-]+$'
+          if [[ "$BUILD_URL" =~ $own ]]; then
+            echo "direct=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$BUILD_URL" =~ $store ]]; then
+            echo "direct=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "URL hors de https://chatvardage.xyz/downloads/ et des boutiques (App Store, TestFlight, Play Store)"; exit 1
+          fi
+          [[ "$BUILD_URL" != *..* ]] || { echo "URL invalide"; exit 1; }
+          [[ -z "$ARCH" || "$ARCH" =~ ^[A-Za-z0-9._-]{1,30}$ ]] || { echo "Architecture invalide"; exit 1; }
+          [[ -z "$MIN_OS" || "$MIN_OS" =~ ^[A-Za-z0-9._\ -]{1,40}$ ]] || { echo "Version minimale invalide"; exit 1; }
+          [[ ${#STEPS} -le 2000 && ${#RESTRICTIONS} -le 2000 ]] || { echo "Instructions ou restrictions trop longues"; exit 1; }
+          [[ "$STEPS$RESTRICTIONS" != *[[:cntrl:]]* ]] || { echo "Caractères de contrôle interdits"; exit 1; }
+      - name: Télécharger le build pour calculer taille et empreinte
+        if: steps.valider.outputs.direct == 'true'
+        env:
+          BUILD_URL: ${{ inputs.url }}
+        run: curl -fL --proto '=https' --proto-redir '=https' --max-filesize 1073741824 --max-time 900 --retry 3 "$BUILD_URL" -o build.bin
+      - name: Mettre à jour public/releases.json
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          VERSION: ${{ inputs.version }}
+          BUILD_URL: ${{ inputs.url }}
+          ARCH: ${{ inputs.architecture }}
+          MIN_OS: ${{ inputs.min_os }}
+          DIRECT: ${{ steps.valider.outputs.direct }}
+          STEPS: ${{ inputs.install_steps }}
+          RESTRICTIONS: ${{ inputs.restrictions }}
+        run: |
+          args=(--platform "$PLATFORM" --version "$VERSION" --url "$BUILD_URL")
+          if [ "$DIRECT" = "true" ]; then
+            args+=(--file build.bin --file-name "$(basename "$BUILD_URL")")
+          fi
+          [ -n "$ARCH" ] && args+=(--arch "$ARCH")
+          [ -n "$MIN_OS" ] && args+=(--min-os "$MIN_OS")
+          if [ -n "$STEPS" ]; then
+            IFS='|' read -ra list <<< "$STEPS"
+            for item in "${list[@]}"; do args+=(--install-step "$item"); done
+          fi
+          if [ "$RESTRICTIONS" = "-" ]; then
+            args+=(--no-restrictions)
+          elif [ -n "$RESTRICTIONS" ]; then
+            IFS='|' read -ra list <<< "$RESTRICTIONS"
+            for item in "${list[@]}"; do args+=(--restriction "$item"); done
+          fi
+          node scripts/ajouter-release.mjs "${args[@]}"
+          rm -f build.bin
+      - name: Ouvrir une pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLATFORM: ${{ inputs.platform }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          branch="release/${PLATFORM}-${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add public/releases.json
+          git commit -m "release: ${PLATFORM} ${VERSION}"
+          git push origin "$branch"
+          gh pr create --base develop --head "$branch" \
+            --title "release: ${PLATFORM} ${VERSION}" \
+            --body "Met à jour public/releases.json (taille et empreinte calculées depuis le fichier téléversé)."

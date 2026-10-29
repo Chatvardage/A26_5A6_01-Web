@@ -1,0 +1,13 @@
+export function Header() {
+  return (
+    <header className="site-header">
+      <a className="site-header__brand" href="/">
+        <img src="/icons/logo-128.png" alt="" width="32" height="32" />
+        <span>Chatvardage</span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href="#telechargements">Téléchargements</a>
+      </nav>
+    </header>
+  );
+}
