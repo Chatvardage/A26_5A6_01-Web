@@ -15,6 +15,12 @@ const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 const PLATFORMS = ['android', 'windows', 'macos', 'linux', 'ios'];
 
+export function formatOf(url) {
+  const { hostname, pathname } = new URL(url);
+  if (hostname !== ownHost) return 'boutique';
+  return pathname.slice(pathname.lastIndexOf('.') + 1).toLowerCase();
+}
+
 export async function sha256File(path) {
   const hash = createHash('sha256');
   for await (const chunk of createReadStream(path)) hash.update(chunk);
@@ -58,6 +64,25 @@ export function applyRelease(manifest, update, now = new Date()) {
   const platforms = [...manifest.platforms];
   const index = platforms.findIndex((entry) => entry.platform === update.platform);
   const previous = index >= 0 ? platforms[index] : {};
+  const format = formatOf(update.url);
+  const formatChanged = previous.installFormat !== undefined && previous.installFormat !== format;
+  if (formatChanged && !update.installSteps?.length) {
+    throw new Error(
+      `Le format de ${update.platform} change (${previous.installFormat} → ${format}) : les instructions d'installation actuelles ne correspondent plus. Fournir --install-step (une fois par étape) et, si besoin, --restriction ou --no-restrictions.`,
+    );
+  }
+  const installSteps = update.installSteps?.length ? update.installSteps : previous.installSteps;
+  if (!installSteps?.length) {
+    throw new Error(
+      `Aucune instruction d'installation pour ${update.platform} : fournir --install-step.`,
+    );
+  }
+  const restrictions =
+    update.restrictions !== undefined
+      ? update.restrictions
+      : formatChanged
+        ? []
+        : (previous.restrictions ?? []);
   const entry = {
     ...previous,
     platform: update.platform,
@@ -65,6 +90,9 @@ export function applyRelease(manifest, update, now = new Date()) {
     version: update.version,
     releaseDate: update.releaseDate ?? now.toISOString().slice(0, 10),
     url: update.url,
+    installFormat: format,
+    installSteps,
+    restrictions,
     ...(update.fileName ? { fileName: update.fileName } : {}),
     ...(update.fileSize ? { fileSize: update.fileSize } : {}),
     ...(update.checksum ? { checksum: `sha256:${update.checksum}` } : {}),
@@ -90,12 +118,15 @@ async function main() {
       date: { type: 'string' },
       arch: { type: 'string' },
       'min-os': { type: 'string' },
+      'install-step': { type: 'string', multiple: true },
+      restriction: { type: 'string', multiple: true },
+      'no-restrictions': { type: 'boolean' },
       manifest: { type: 'string', default: 'public/releases.json' },
     },
   });
   if (!values.platform || !values.version || !values.url) {
     throw new Error(
-      'Usage : npm run release:add -- --platform android --version 1.0.2 --url https://… [--file ./app.apk [--file-name app.apk]] [--arch universal] [--min-os "Android 9"] [--date 2026-10-20]',
+      'Usage : npm run release:add -- --platform android --version 1.0.2 --url https://… [--file ./app.apk [--file-name app.apk]] [--arch universal] [--min-os "Android 9"] [--date 2026-10-20] [--install-step "…" …] [--restriction "…" …] [--no-restrictions]',
     );
   }
   const manifest = JSON.parse(await readFile(values.manifest, 'utf8'));
@@ -106,6 +137,8 @@ async function main() {
     releaseDate: values.date,
     architecture: values.arch,
     minOsVersion: values['min-os'],
+    installSteps: values['install-step'],
+    restrictions: values['no-restrictions'] ? [] : values.restriction,
   };
   if (values.file) {
     update.fileName = values['file-name'] ?? basename(values.file);

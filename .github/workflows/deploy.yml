@@ -44,9 +44,8 @@ jobs:
           SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
           DEPLOY_PATH: ${{ secrets.OVH_DEPLOY_PATH }}
         run: |
-          rsync -az --delete --no-perms --chmod=D755,F644 \
-            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
-            dist/ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/"
+          export DEPLOY_SSH="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          scripts/deployer.sh "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}"
       - name: Vérifier le déploiement
         run: |
           curl -fsS --proto '=https' https://chatvardage.xyz/ > /dev/null

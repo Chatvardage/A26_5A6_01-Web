@@ -18,6 +18,12 @@ on:
       min_os:
         description: Version minimale de l'OS (ex. Android 9)
         required: false
+      install_steps:
+        description: Étapes d'installation séparées par | (obligatoire si le format ou le canal change, ex. AppImage vers .deb, APK vers Play Store)
+        required: false
+      restrictions:
+        description: Avertissements séparés par | (laisser vide pour conserver, ou mettre - pour tout effacer)
+        required: false
 
 permissions:
   contents: write
@@ -41,6 +47,8 @@ jobs:
           BUILD_URL: ${{ inputs.url }}
           ARCH: ${{ inputs.architecture }}
           MIN_OS: ${{ inputs.min_os }}
+          STEPS: ${{ inputs.install_steps }}
+          RESTRICTIONS: ${{ inputs.restrictions }}
         run: |
           [[ "$PLATFORM" =~ ^(android|windows|macos|linux|ios)$ ]] || { echo "Plateforme invalide"; exit 1; }
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "Version invalide"; exit 1; }
@@ -56,6 +64,8 @@ jobs:
           [[ "$BUILD_URL" != *..* ]] || { echo "URL invalide"; exit 1; }
           [[ -z "$ARCH" || "$ARCH" =~ ^[A-Za-z0-9._-]{1,30}$ ]] || { echo "Architecture invalide"; exit 1; }
           [[ -z "$MIN_OS" || "$MIN_OS" =~ ^[A-Za-z0-9._\ -]{1,40}$ ]] || { echo "Version minimale invalide"; exit 1; }
+          [[ ${#STEPS} -le 2000 && ${#RESTRICTIONS} -le 2000 ]] || { echo "Instructions ou restrictions trop longues"; exit 1; }
+          [[ "$STEPS$RESTRICTIONS" != *[[:cntrl:]]* ]] || { echo "Caractères de contrôle interdits"; exit 1; }
       - name: Télécharger le build pour calculer taille et empreinte
         if: steps.valider.outputs.direct == 'true'
         env:
@@ -69,6 +79,8 @@ jobs:
           ARCH: ${{ inputs.architecture }}
           MIN_OS: ${{ inputs.min_os }}
           DIRECT: ${{ steps.valider.outputs.direct }}
+          STEPS: ${{ inputs.install_steps }}
+          RESTRICTIONS: ${{ inputs.restrictions }}
         run: |
           args=(--platform "$PLATFORM" --version "$VERSION" --url "$BUILD_URL")
           if [ "$DIRECT" = "true" ]; then
@@ -76,6 +88,16 @@ jobs:
           fi
           [ -n "$ARCH" ] && args+=(--arch "$ARCH")
           [ -n "$MIN_OS" ] && args+=(--min-os "$MIN_OS")
+          if [ -n "$STEPS" ]; then
+            IFS='|' read -ra list <<< "$STEPS"
+            for item in "${list[@]}"; do args+=(--install-step "$item"); done
+          fi
+          if [ "$RESTRICTIONS" = "-" ]; then
+            args+=(--no-restrictions)
+          elif [ -n "$RESTRICTIONS" ]; then
+            IFS='|' read -ra list <<< "$RESTRICTIONS"
+            for item in "${list[@]}"; do args+=(--restriction "$item"); done
+          fi
           node scripts/ajouter-release.mjs "${args[@]}"
           rm -f build.bin
       - name: Ouvrir une pull request

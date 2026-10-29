@@ -48,6 +48,7 @@ describe('ajouter-release', () => {
         platform: 'windows',
         url: 'https://chatvardage.xyz/downloads/windows/Chatvardage-Setup-2.1.0.exe',
         fileName: 'Chatvardage-Setup-2.1.0.exe',
+        installSteps: ['Lancer l’installateur.'],
       },
     );
     expect(next.platforms).toHaveLength(1);
@@ -95,9 +96,100 @@ describe('ajouter-release', () => {
         platform: 'ios',
         version: '1.0.0',
         url: 'https://testflight.apple.com/join/abc123',
+        installSteps: ['Installer TestFlight.'],
       },
     );
     expect(next.platforms).toHaveLength(1);
+    expect(next.platforms[0]).toMatchObject({ installFormat: 'boutique' });
+  });
+
+  describe('instructions d’installation', () => {
+    const linux = {
+      updatedAt: '2026-01-01T00:00:00Z',
+      platforms: [
+        {
+          platform: 'linux',
+          status: 'coming_soon',
+          installFormat: 'appimage',
+          installSteps: ['chmod +x Chatvardage.AppImage', './Chatvardage.AppImage'],
+          restrictions: ['FUSE requis pour un AppImage.'],
+        },
+      ],
+    };
+    const deb = {
+      platform: 'linux',
+      version: '2.1.0',
+      url: 'https://chatvardage.xyz/downloads/linux/chatvardage_2.1.0_amd64.deb',
+    };
+
+    it('conserve instructions et restrictions quand le format ne change pas', () => {
+      const next = applyRelease(linux, {
+        ...deb,
+        url: 'https://chatvardage.xyz/downloads/linux/Chatvardage-2.1.0.AppImage',
+      });
+      expect(next.platforms[0]).toMatchObject({
+        installFormat: 'appimage',
+        installSteps: ['chmod +x Chatvardage.AppImage', './Chatvardage.AppImage'],
+        restrictions: ['FUSE requis pour un AppImage.'],
+      });
+    });
+
+    it('refuse un changement de format sans nouvelles instructions (AppImage vers .deb)', () => {
+      expect(() => applyRelease(linux, deb)).toThrow(/appimage → deb/);
+    });
+
+    it('remplace les instructions et efface les restrictions périmées au changement de format', () => {
+      const next = applyRelease(linux, {
+        ...deb,
+        installSteps: ['sudo apt install ./chatvardage_2.1.0_amd64.deb'],
+      });
+      expect(next.platforms[0]).toMatchObject({
+        installFormat: 'deb',
+        installSteps: ['sudo apt install ./chatvardage_2.1.0_amd64.deb'],
+        restrictions: [],
+      });
+    });
+
+    it('refuse le passage d’un APK à un lien Play Store sans nouvelles instructions', () => {
+      const android = {
+        platforms: [
+          {
+            platform: 'android',
+            installFormat: 'apk',
+            installSteps: ['Autoriser les sources inconnues.'],
+            restrictions: ['Play Protect.'],
+          },
+        ],
+      };
+      const store = {
+        platform: 'android',
+        version: '1.1.0',
+        url: 'https://play.google.com/store/apps/details?id=ca.chatvardage.mobile',
+      };
+      expect(() => applyRelease(android, store)).toThrow(/apk → boutique/);
+      const next = applyRelease(android, {
+        ...store,
+        installSteps: ['Ouvrir la fiche Play Store et toucher Installer.'],
+      });
+      expect(next.platforms[0]).toMatchObject({ installFormat: 'boutique', restrictions: [] });
+    });
+
+    it('permet de remplacer les restrictions ou de les vider explicitement', () => {
+      const same = {
+        ...deb,
+        url: 'https://chatvardage.xyz/downloads/linux/Chatvardage-2.1.0.AppImage',
+      };
+      expect(
+        applyRelease(linux, { ...same, restrictions: ['Nouvelle note.'] }).platforms[0],
+      ).toMatchObject({ restrictions: ['Nouvelle note.'] });
+      expect(applyRelease(linux, { ...same, restrictions: [] }).platforms[0]).toMatchObject({
+        restrictions: [],
+      });
+    });
+
+    it('exige des instructions quand aucune n’existe', () => {
+      expect(() => applyRelease({ platforms: [] }, { ...deb })).toThrow(/Aucune instruction/);
+    });
   });
 
   it.each([

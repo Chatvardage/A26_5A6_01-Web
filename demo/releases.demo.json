@@ -21,7 +21,8 @@
       "fileName": "chatvardage-1.0.2.apk",
       "fileSize": 48234567,
       "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-      "minOsVersion": "Android 9 (démo)"
+      "minOsVersion": "Android 9 (démo)",
+      "installFormat": "apk"
     },
     {
       "platform": "windows",
@@ -41,7 +42,8 @@
       "fileSize": 92345678,
       "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
       "architecture": "x64",
-      "minOsVersion": "Windows 10 (démo)"
+      "minOsVersion": "Windows 10 (démo)",
+      "installFormat": "exe"
     },
     {
       "platform": "macos",
@@ -54,7 +56,8 @@
       "restrictions": [
         "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».",
         "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger."
-      ]
+      ],
+      "installFormat": "dmg"
     },
     {
       "platform": "linux",
@@ -66,7 +69,8 @@
       ],
       "restrictions": [
         "Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent)."
-      ]
+      ],
+      "installFormat": "appimage"
     },
     {
       "platform": "ios",
@@ -79,7 +83,8 @@
       "restrictions": [
         "Aucune version iOS n'est publiée pour le moment.",
         "Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight."
-      ]
+      ],
+      "installFormat": "boutique"
     }
   ]
 }

@@ -139,20 +139,21 @@ ne doit être codé en dur dans les composants.**
 }
 ```
 
-| Champ          | Obligatoire    | Description                                      |
-| -------------- | -------------- | ------------------------------------------------ |
-| `platform`     | oui            | `windows`, `macos`, `linux`, `android`, `ios`    |
-| `status`       | oui            | `available` ou `coming_soon`                     |
-| `version`      | si `available` | Numéro de version (SemVer)                       |
-| `releaseDate`  | si `available` | Date ISO 8601                                    |
-| `url`          | si `available` | Fichier direct, lien de store ou lien TestFlight |
-| `fileName`     | fichier direct | Nom du fichier téléchargé                        |
-| `fileSize`     | fichier direct | Taille en octets                                 |
-| `checksum`     | fichier direct | Empreinte SHA-256                                |
-| `architecture` | non            | `x64`, `arm64`, `universal`…                     |
-| `minOsVersion` | non            | Version minimale de l'OS                         |
-| `installSteps` | si `available` | Étapes d'installation                            |
-| `restrictions` | non            | Avertissements et limitations                    |
+| Champ           | Obligatoire            | Description                                                                                                            |
+| --------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `platform`      | oui                    | `windows`, `macos`, `linux`, `android`, `ios`                                                                          |
+| `status`        | oui                    | `available` ou `coming_soon`                                                                                           |
+| `version`       | si `available`         | Numéro de version (SemVer)                                                                                             |
+| `releaseDate`   | si `available`         | Date ISO 8601                                                                                                          |
+| `url`           | si `available`         | Fichier direct, lien de store ou lien TestFlight                                                                       |
+| `fileName`      | fichier direct         | Nom du fichier téléchargé                                                                                              |
+| `fileSize`      | fichier direct         | Taille en octets                                                                                                       |
+| `checksum`      | fichier direct         | Empreinte SHA-256                                                                                                      |
+| `architecture`  | non                    | `x64`, `arm64`, `universal`…                                                                                           |
+| `minOsVersion`  | non                    | Version minimale de l'OS                                                                                               |
+| `installSteps`  | si `available`         | Étapes d'installation                                                                                                  |
+| `installFormat` | géré par `release:add` | Format des instructions (`apk`, `exe`, `dmg`, `appimage`, `deb`, `boutique`) : sert à détecter un changement de format |
+| `restrictions`  | non                    | Avertissements et limitations                                                                                          |
 
 ---
 

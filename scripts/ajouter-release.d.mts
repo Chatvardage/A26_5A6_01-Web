@@ -8,7 +8,10 @@ export interface ReleaseUpdate {
   checksum?: string;
   architecture?: string;
   minOsVersion?: string;
+  installSteps?: string[];
+  restrictions?: string[];
 }
+export function formatOf(url: string): string;
 export function applyRelease(
   manifest: { platforms: Record<string, unknown>[]; updatedAt?: string },
   update: ReleaseUpdate,

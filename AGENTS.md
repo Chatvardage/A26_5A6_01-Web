@@ -91,6 +91,7 @@ Hors de `src/` :
 - `config/allowed-hosts.json` : hôtes autorisés pour les liens de téléchargement.
 - `deploy/` : configuration nginx et en-têtes de sécurité du serveur OVH.
 - `scripts/ajouter-release.mjs` : mise à jour du manifeste (`npm run release:add`).
+- `scripts/deployer.sh` : déploiement par `rsync` en deux temps (assets d'abord, anciens assets conservés 7 jours).
 - `doc/guide-beta.md` : guide des testeurs.
 
 - La logique (détection d'OS, formatage, validation) va dans `lib/` sous forme de fonctions pures testées.
