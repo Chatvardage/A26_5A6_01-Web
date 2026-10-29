@@ -62,7 +62,7 @@ Règles appliquées (le site applique les mêmes) :
 
 ### Avec GitHub Actions
 
-Après le téléversement, lancer le workflow **Mise à jour du manifeste** (onglet Actions) avec la plateforme, la version et l'URL. Il télécharge le fichier, calcule la taille et le checksum, puis ouvre une pull request vers `develop`.
+Après le téléversement, lancer le workflow **Mise à jour du manifeste** (onglet Actions) avec la plateforme, la version et l'URL. Pour un fichier sous `https://chatvardage.xyz/downloads/`, il le télécharge, calcule la taille et le checksum (nom public déduit de l'URL), puis ouvre une pull request vers `develop`. Pour un lien de boutique (App Store, TestFlight, Play Store), il ne télécharge rien et n'enregistre ni nom, ni taille, ni checksum.
 
 ### À la main
 
@@ -93,7 +93,7 @@ Remplacer `"status": "coming_soon"` par `"status": "available"` et ajouter `vers
 
 ### Publier iOS
 
-L'entrée iOS existe déjà en `coming_soon`. Pour TestFlight ou l'App Store, `url` est le lien d'invitation ou de la fiche, sans `fileName`, `fileSize` ni `checksum`, et `installSteps` explique l'installation de TestFlight puis l'ouverture du lien d'invitation.
+L'entrée iOS existe déjà en `coming_soon`. Le workflow _Mise à jour du manifeste_ accepte directement le lien TestFlight ou App Store. Pour TestFlight ou l'App Store, `url` est le lien d'invitation ou de la fiche, sans `fileName`, `fileSize` ni `checksum`, et `installSteps` explique l'installation de TestFlight puis l'ouverture du lien d'invitation.
 
 ## 5. Déployer le site
 
@@ -126,7 +126,18 @@ rsync -az --delete dist/ <utilisateur>@<serveur-ovh>:/var/www/chatvardage/site/
 ## Mise en place unique du serveur
 
 1. Pointer le DNS `chatvardage.xyz` (et `www`) vers le serveur OVH.
-2. Installer nginx, copier `deploy/nginx.conf` dans `/etc/nginx/sites-available/chatvardage.conf` (puis l'activer) et `deploy/nginx-security-headers.conf` dans `/etc/nginx/snippets/chatvardage-security-headers.conf` (et `deploy/nginx-security-headers-http.conf` dans `/etc/nginx/snippets/chatvardage-security-headers-http.conf`, requis seulement par la config de secours HTTP). Ajouter dans `http{}` les directives listées en tête de `deploy/nginx.conf`.
+2. Installer nginx, puis copier les fichiers de `deploy/` (une seule fois) :
+
+   ```bash
+   sudo cp deploy/nginx.conf /etc/nginx/sites-available/chatvardage-site
+   sudo ln -sf /etc/nginx/sites-available/chatvardage-site /etc/nginx/sites-enabled/chatvardage-site
+   sudo cp deploy/nginx-http-directives.conf /etc/nginx/conf.d/chatvardage-limits.conf
+   sudo cp deploy/nginx-security-headers.conf /etc/nginx/snippets/chatvardage-security-headers.conf
+   sudo cp deploy/nginx-security-headers-http.conf /etc/nginx/snippets/chatvardage-security-headers-http.conf
+   ```
+
+   `nginx-http-directives.conf` déclare `server_tokens`, les zones `limit_req` (`chatvardage_site`, `chatvardage_downloads`) et la zone `limit_conn` (`connexions`) : sans lui, `nginx -t` échoue. Ne pas redéclarer ces zones ailleurs. Le snippet `-http` n'est requis que par la config de secours HTTP (`nginx-http-temporaire.conf`).
+
 3. Créer `/var/www/chatvardage/site` et `/var/www/chatvardage/downloads`, propriété de l'utilisateur de déploiement.
 4. Créer `/var/www/certbot`, puis émettre le certificat : `sudo certbot certonly --webroot -w /var/www/certbot -d chatvardage.xyz -d www.chatvardage.xyz`, puis `sudo nginx -t && sudo systemctl reload nginx`.
 5. Ajouter la clé publique de déploiement dans `~/.ssh/authorized_keys` de l'utilisateur de déploiement.
