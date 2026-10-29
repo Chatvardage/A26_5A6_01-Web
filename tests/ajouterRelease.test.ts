@@ -1,7 +1,7 @@
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { applyRelease, formatOf, sha256File } from '../scripts/ajouter-release.mjs';
+import { applyRelease, formatOf, isValidDate, sha256File } from '../scripts/ajouter-release.mjs';
 import { parseManifest } from '../src/lib/manifest';
 
 const base = {
@@ -238,6 +238,21 @@ describe('ajouter-release', () => {
     [{ fileName: 'build.bin' }],
   ])('refuse les paramètres invalides %j', (patch) => {
     expect(() => applyRelease(base, { ...update, ...patch })).toThrow();
+  });
+
+  it.each([['20/10/2026'], ['2026-13-01'], ['2026-02-30'], ['2026-1-5'], ['demain'], ['']])(
+    'refuse la date invalide %j avant toute écriture',
+    (releaseDate) => {
+      expect(() => applyRelease(base, { ...update, releaseDate })).toThrow(/--date invalide/);
+    },
+  );
+
+  it('accepte une date réelle au format AAAA-MM-JJ', () => {
+    expect(isValidDate('2026-10-20')).toBe(true);
+    expect(isValidDate('2028-02-29')).toBe(true);
+    expect(isValidDate('2027-02-29')).toBe(false);
+    const next = applyRelease(base, { ...update, releaseDate: '2026-10-20' });
+    expect(next.platforms[0]).toMatchObject({ releaseDate: '2026-10-20' });
   });
 
   it('calcule le SHA-256 d’un fichier', async () => {

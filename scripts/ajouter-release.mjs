@@ -21,6 +21,12 @@ const STORE_CHANNELS = {
   'play.google.com': 'playstore',
 };
 
+export function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function formatOf(url) {
   const { hostname, pathname } = new URL(url);
   if (hostname !== ownHost) return STORE_CHANNELS[hostname] ?? 'boutique';
@@ -39,6 +45,9 @@ export function applyRelease(manifest, update, now = new Date()) {
   }
   if (!SEMVER.test(update.version ?? '')) {
     throw new Error('Version invalide (SemVer attendu, ex. 1.0.2)');
+  }
+  if (update.releaseDate !== undefined && !isValidDate(update.releaseDate)) {
+    throw new Error(`--date invalide : ${update.releaseDate} (format AAAA-MM-JJ, date réelle)`);
   }
   let url;
   try {

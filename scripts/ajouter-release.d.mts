@@ -12,6 +12,7 @@ export interface ReleaseUpdate {
   restrictions?: string[];
 }
 export function formatOf(url: string): string;
+export function isValidDate(value: string): boolean;
 export function applyRelease(
   manifest: { platforms: Record<string, unknown>[]; updatedAt?: string },
   update: ReleaseUpdate,

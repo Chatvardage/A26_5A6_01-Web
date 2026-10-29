@@ -55,6 +55,37 @@ describe('deployer.sh', () => {
     expect(existsSync(join(site, 'assets', 'app-BBB.js'))).toBe(true);
   });
 
+  it('compte la rétention depuis le retrait, pas depuis le dernier déploiement (site resté 20 jours sans mise à jour)', () => {
+    const root = mkdtempSync(join(tmpdir(), 'cv-deploy-'));
+    const site = join(root, 'site');
+    deploy(site, makeDist(root, 'd1', 'v1', ['app-AAA.js', 'app-AAA.css']));
+    const past = Date.now() / 1000 - 20 * DAY;
+    for (const name of ['app-AAA.js', 'app-AAA.css']) {
+      utimesSync(join(site, 'assets', name), past, past);
+    }
+    deploy(site, makeDist(root, 'd2', 'v2', ['app-BBB.js']));
+    expect(existsSync(join(site, 'assets', 'app-AAA.js'))).toBe(true);
+    expect(existsSync(join(site, 'assets', 'app-AAA.css'))).toBe(true);
+
+    const eightDaysAgo = Date.now() / 1000 - 8 * DAY;
+    utimesSync(join(site, 'assets', 'app-AAA.js'), eightDaysAgo, eightDaysAgo);
+    deploy(site, join(root, 'd2'));
+    expect(existsSync(join(site, 'assets', 'app-AAA.js'))).toBe(false);
+    expect(existsSync(join(site, 'assets', 'app-AAA.css'))).toBe(true);
+  });
+
+  it('démarre la rétention maintenant pour un site déployé avant le suivi des retraits', () => {
+    const root = mkdtempSync(join(tmpdir(), 'cv-deploy-'));
+    const site = join(root, 'site');
+    mkdirSync(join(site, 'assets'), { recursive: true });
+    const old = join(site, 'assets', 'app-OLD.js');
+    writeFileSync(old, 'old');
+    const past = Date.now() / 1000 - 20 * DAY;
+    utimesSync(old, past, past);
+    deploy(site, makeDist(root, 'd2', 'v2', ['app-BBB.js']));
+    expect(existsSync(old)).toBe(true);
+  });
+
   it('refuse une source sans index.html', () => {
     const root = mkdtempSync(join(tmpdir(), 'cv-deploy-'));
     expect(() => deploy(join(root, 'site'), join(root, 'vide'))).toThrow();
