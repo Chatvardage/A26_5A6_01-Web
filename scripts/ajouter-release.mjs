@@ -15,9 +15,15 @@ const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 const PLATFORMS = ['android', 'windows', 'macos', 'linux', 'ios'];
 
+const STORE_CHANNELS = {
+  'testflight.apple.com': 'testflight',
+  'apps.apple.com': 'appstore',
+  'play.google.com': 'playstore',
+};
+
 export function formatOf(url) {
   const { hostname, pathname } = new URL(url);
-  if (hostname !== ownHost) return 'boutique';
+  if (hostname !== ownHost) return STORE_CHANNELS[hostname] ?? 'boutique';
   return pathname.slice(pathname.lastIndexOf('.') + 1).toLowerCase();
 }
 

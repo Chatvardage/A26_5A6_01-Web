@@ -84,7 +84,7 @@
         "Aucune version iOS n'est publiée pour le moment.",
         "Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight."
       ],
-      "installFormat": "boutique"
+      "installFormat": "testflight"
     }
   ]
 }

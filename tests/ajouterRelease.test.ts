@@ -1,7 +1,7 @@
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { applyRelease, sha256File } from '../scripts/ajouter-release.mjs';
+import { applyRelease, formatOf, sha256File } from '../scripts/ajouter-release.mjs';
 import { parseManifest } from '../src/lib/manifest';
 
 const base = {
@@ -100,7 +100,7 @@ describe('ajouter-release', () => {
       },
     );
     expect(next.platforms).toHaveLength(1);
-    expect(next.platforms[0]).toMatchObject({ installFormat: 'boutique' });
+    expect(next.platforms[0]).toMatchObject({ installFormat: 'testflight' });
   });
 
   describe('instructions d’installation', () => {
@@ -166,12 +166,12 @@ describe('ajouter-release', () => {
         version: '1.1.0',
         url: 'https://play.google.com/store/apps/details?id=ca.chatvardage.mobile',
       };
-      expect(() => applyRelease(android, store)).toThrow(/apk → boutique/);
+      expect(() => applyRelease(android, store)).toThrow(/apk → playstore/);
       const next = applyRelease(android, {
         ...store,
         installSteps: ['Ouvrir la fiche Play Store et toucher Installer.'],
       });
-      expect(next.platforms[0]).toMatchObject({ installFormat: 'boutique', restrictions: [] });
+      expect(next.platforms[0]).toMatchObject({ installFormat: 'playstore', restrictions: [] });
     });
 
     it('permet de remplacer les restrictions ou de les vider explicitement', () => {
@@ -185,6 +185,37 @@ describe('ajouter-release', () => {
       expect(applyRelease(linux, { ...same, restrictions: [] }).platforms[0]).toMatchObject({
         restrictions: [],
       });
+    });
+
+    it('distingue TestFlight, App Store et Play Store', () => {
+      expect(formatOf('https://testflight.apple.com/join/abc')).toBe('testflight');
+      expect(formatOf('https://apps.apple.com/ca/app/chatvardage/id1')).toBe('appstore');
+      expect(formatOf('https://play.google.com/store/apps/details?id=x')).toBe('playstore');
+      expect(formatOf('https://chatvardage.xyz/downloads/android/a.APK')).toBe('apk');
+    });
+
+    it('refuse le passage de TestFlight à l’App Store sans nouvelles instructions', () => {
+      const ios = {
+        platforms: [
+          {
+            platform: 'ios',
+            installFormat: 'testflight',
+            installSteps: ['Installer TestFlight puis ouvrir le lien d’invitation.'],
+            restrictions: ['La version de test expire après 90 jours.'],
+          },
+        ],
+      };
+      const store = {
+        platform: 'ios',
+        version: '1.0.0',
+        url: 'https://apps.apple.com/ca/app/chatvardage/id1',
+      };
+      expect(() => applyRelease(ios, store)).toThrow(/testflight → appstore/);
+      const next = applyRelease(ios, {
+        ...store,
+        installSteps: ['Ouvrir la fiche App Store et toucher Obtenir.'],
+      });
+      expect(next.platforms[0]).toMatchObject({ installFormat: 'appstore', restrictions: [] });
     });
 
     it('exige des instructions quand aucune n’existe', () => {

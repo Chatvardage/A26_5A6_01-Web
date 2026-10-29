@@ -21,6 +21,13 @@ else
 fi
 
 rsync "${flags[@]}" "$src/assets/" "$dest/assets/"
+
+touch_current="cd '$path/assets' && xargs -0 -r touch --"
+if [ -n "$host" ]; then
+  (cd "$src/assets" && find . -type f -printf '%P\0') | $ssh_cmd "$host" "$touch_current"
+else
+  (cd "$src/assets" && find . -type f -printf '%P\0') | bash -c "$touch_current"
+fi
 rsync "${flags[@]}" --checksum --delete --exclude='/assets/' "$src/" "$dest/"
 
 prune="find '$path/assets' -type f -mtime +$retention_days -delete"
@@ -29,4 +36,4 @@ if [ -n "$host" ]; then
 else
   eval "$prune"
 fi
-echo "Déploiement terminé : $dest (anciens assets conservés $retention_days jours)"
+echo "Déploiement terminé : $dest (anciens assets conservés $retention_days jours après leur retrait)"

@@ -59,7 +59,7 @@ Règles appliquées (le site applique les mêmes) :
 - Le nom de fichier proposé au visiteur est le nom du fichier passé à `--file`. Si le fichier local porte un autre nom (fichier temporaire), donner le nom public avec `--file-name chatvardage-1.0.2.apk`. Le workflow _Mise à jour du manifeste_ le déduit de l'URL.
 - Extensions autorisées pour un fichier hébergé sur `chatvardage.xyz` : `.apk` (Android), `.exe` (Windows), `.dmg` (macOS), `.AppImage` ou `.deb` (Linux). Un `.zip` est refusé, par le script comme par le site. Les liens de boutique (App Store, TestFlight, Play Store) n'ont pas de fichier.
 - Si `--file` n'est pas fourni pour une nouvelle version, le nom, la taille et le checksum de la version précédente sont **effacés** (ils ne correspondent plus au nouveau fichier). Fournir `--file` pour les recalculer.
-- Les instructions et restrictions sont liées au **format** du fichier (`installFormat` dans le manifeste : `apk`, `exe`, `dmg`, `appimage`, `deb` ou `boutique`). Si le format ou le canal change (AppImage vers `.deb`, APK vers Play Store), le script **refuse** de garder les anciennes instructions : fournir les nouvelles avec `--install-step "…"` (une fois par étape). Les restrictions de l'ancien format sont alors effacées, sauf si `--restriction "…"` en donne de nouvelles. `--no-restrictions` vide les restrictions à tout moment.
+- Les instructions et restrictions sont liées au **format** du fichier (`installFormat` dans le manifeste : `apk`, `exe`, `dmg`, `appimage`, `deb` ou `testflight`, `appstore` ou `playstore`). Si le format ou le canal change (AppImage vers `.deb`, APK vers Play Store), le script **refuse** de garder les anciennes instructions : fournir les nouvelles avec `--install-step "…"` (une fois par étape). Les restrictions de l'ancien format sont alors effacées, sauf si `--restriction "…"` en donne de nouvelles. `--no-restrictions` vide les restrictions à tout moment.
 
 ```bash
 npm run release:add -- --platform linux --version 2.1.0 \
@@ -111,7 +111,7 @@ L'entrée iOS existe déjà en `coming_soon`. Le workflow _Mise à jour du manif
 
 Secrets du dépôt, à créer dans l'environnement `production` : `OVH_SSH_HOST`, `OVH_SSH_USER`, `OVH_SSH_KEY` (clé privée dédiée au déploiement), `OVH_SSH_KNOWN_HOSTS` (sortie de `ssh-keyscan <hôte>`), `OVH_DEPLOY_PATH` (`/var/www/chatvardage/site`).
 
-Le déploiement (workflow ou manuel) passe par `scripts/deployer.sh`, qui évite la page blanche pendant une mise à jour : les nouveaux fichiers `assets/` (noms avec empreinte) sont envoyés **en premier** sans rien supprimer, puis `index.html`, `releases.json` et les icônes sont remplacés, et seuls les assets vieux de plus de 7 jours sont purgés (`ASSET_RETENTION_DAYS`). Un navigateur qui a encore l'ancienne page trouve donc toujours ses fichiers, et une interruption laisse un site cohérent.
+Le déploiement (workflow ou manuel) passe par `scripts/deployer.sh`, qui évite la page blanche pendant une mise à jour : les nouveaux fichiers `assets/` (noms avec empreinte) sont envoyés **en premier** sans rien supprimer, puis `index.html`, `releases.json` et les icônes sont remplacés, et seuls les assets retirés du site depuis plus de 7 jours sont purgés (`ASSET_RETENTION_DAYS`). Les assets du déploiement courant sont « retouchés » à chaque déploiement : redéployer un ancien `dist` ne supprime donc jamais ses propres fichiers. Un navigateur qui a encore l'ancienne page trouve donc toujours ses fichiers, et une interruption laisse un site cohérent.
 
 Déploiement manuel de secours :
 
