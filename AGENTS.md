@@ -59,6 +59,18 @@ Le CI (`.github/workflows/ci.yml`) exécute les mêmes étapes avec la couvertur
 - Les commits ne sont permis que si le demandeur les autorise explicitement, après vérification des changements et des tests. Branches : `develop` (travail), `main` (déploiement en production).
 - Rester dans la tâche demandée ; signaler tout changement hors de son périmètre.
 
+## Documentation à tenir à jour
+
+La documentation suit le code et ce qui a été demandé. Tout changement qui modifie le comportement, la procédure ou le serveur met aussi à jour :
+
+- `README.md` (fonctionnalités, plateformes, état du déploiement, critères d'acceptation) ;
+- `RELEASING.md` (publication, état du serveur) ;
+- `SECURITY.md` (mesures et checklist du serveur) ;
+- `doc/guide-beta.md` (guide des testeurs : versions distribuées, installation, support) ;
+- ce fichier si une règle ou une commande change.
+
+Les `TODO` ouverts (support, versions, licence) se règlent dans ces fichiers, pas dans le code.
+
 ## Architecture
 
 ```
@@ -69,6 +81,15 @@ src/
 ├── styles/       # Design tokens et styles globaux
 └── types/        # Types partagés (Platform, Release, ReleaseStatus)
 ```
+
+Hors de `src/` :
+
+- `public/releases.json` : manifeste de production, seule source des versions.
+- `demo/releases.demo.json` : données fictives du mode démo (`npm run dev`, puis `/?demo`). Jamais dans `public/` ni déployé ; ne jamais le copier dans le manifeste de production.
+- `config/allowed-hosts.json` : hôtes autorisés pour les liens de téléchargement.
+- `deploy/` : configuration nginx et en-têtes de sécurité du serveur OVH.
+- `scripts/ajouter-release.mjs` : mise à jour du manifeste (`npm run release:add`).
+- `doc/guide-beta.md` : guide des testeurs.
 
 - La logique (détection d'OS, formatage, validation) va dans `lib/` sous forme de fonctions pures testées.
 - Les composants restent présentationnels autant que possible.

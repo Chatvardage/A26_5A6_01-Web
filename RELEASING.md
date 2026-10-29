@@ -130,5 +130,6 @@ Voir aussi [SECURITY.md](./SECURITY.md) pour le durcissement du serveur.
 ## État du serveur (2026-10-28)
 
 - Site déployé dans `/var/www/chatvardage/site/`, dossiers `downloads/android` et `downloads/windows` créés.
-- nginx sert le site en **HTTP seulement** via `deploy/nginx-http-temporaire.conf` (installé dans `sites-available/chatvardage-site`), tant que le DNS de `chatvardage.xyz` n'existe pas et qu'il n'y a pas de certificat.
-- Une fois le DNS ajouté : `sudo certbot certonly --webroot -w /var/www/certbot -d chatvardage.xyz -d www.chatvardage.xyz`, puis remplacer le fichier temporaire par `deploy/nginx.conf` (nginx 1.24 : pas de directive `http2 on`), `sudo nginx -t && sudo systemctl reload nginx`.
+- DNS (zone Cloudflare, en « DNS only ») : `A chatvardage.xyz` et `CNAME www` vers `54.39.108.185`.
+- Certificat Let's Encrypt `chatvardage.xyz` + `www` (webroot `/var/www/certbot`), renouvelé par certbot ; le hook `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` recharge nginx.
+- nginx : `deploy/nginx.conf` installé dans `sites-available/chatvardage-site`, `deploy/nginx-http-directives.conf` dans `conf.d/chatvardage-limits.conf`, et les deux snippets d'en-têtes dans `/etc/nginx/snippets/`. nginx 1.24 : pas de directive `http2 on` (utiliser `listen 443 ssl http2`). `deploy/nginx-http-temporaire.conf` ne sert plus qu'en secours (HTTP seulement).

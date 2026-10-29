@@ -27,7 +27,7 @@ la version, la date de publication et les instructions d'installation.
 | Linux      | `AppImage` sur le serveur OVH          | Bientôt disponible                                 |
 | iOS        | App Store / TestFlight                 | Bientôt disponible                                 |
 
-> Le statut réel de chaque build est défini dans `public/releases.json`.
+> Le statut réel de chaque build est défini dans `public/releases.json`. Au 2026-10-28, aucun build n'est encore publié : toutes les plateformes sont en `coming_soon`, et les fichiers (Windows 2.1.0, Android 1.0.2) seront ajoutés « en temps et lieu » selon [RELEASING.md](./RELEASING.md).
 
 ---
 
@@ -75,6 +75,8 @@ Le site est alors accessible sur http://localhost:5173.
 
 ```
 .
+├── demo/                    # releases.demo.json : données fictives, mode démo (dev seulement)
+├── doc/                     # guide-beta.md : guide pour les testeurs
 ├── public/
 │   ├── releases.json        # Source unique des versions et liens de téléchargement
 │   └── icons/               # Logo, favicon, icônes des plateformes
@@ -87,7 +89,7 @@ Le site est alors accessible sur http://localhost:5173.
 │   ├── App.tsx
 │   └── main.tsx
 ├── config/                  # allowed-hosts.json : hôtes autorisés pour les liens
-├── deploy/                  # Configuration nginx du serveur OVH
+├── deploy/                  # Configuration nginx du serveur OVH (voir RELEASING.md)
 ├── SECURITY.md              # Mesures de sécurité et durcissement du serveur
 ├── scripts/                 # ajouter-release.mjs : mise à jour du manifeste
 ├── tests/
@@ -95,6 +97,10 @@ Le site est alors accessible sur http://localhost:5173.
 ├── RELEASING.md             # Procédure de publication des builds
 └── README.md
 ```
+
+## Mode démo (développement)
+
+`npm run dev`, puis ouvrir http://localhost:5173/?demo : le site charge `demo/releases.demo.json` (Android 1.0.2 et Windows 2.1.0 « disponibles », valeurs fictives, bandeau d'avertissement, clics de téléchargement bloqués). Ce mode n'existe pas dans le build de production et le fichier de démo n'est jamais déployé.
 
 ## Le manifeste `releases.json`
 
@@ -164,9 +170,24 @@ En résumé :
 
 ## Déploiement
 
-Le site est déployé automatiquement sur le serveur OVH à chaque push sur `main` (workflow `.github/workflows/deploy.yml`, `rsync` par SSH vers `/var/www/chatvardage/site/`). Les pull requests passent par le CI (`.github/workflows/ci.yml`) mais n'ont pas d'aperçu.
+**État actuel (2026-10-28)** : le site est en ligne sur https://chatvardage.xyz (serveur OVH, nginx, certificat Let's Encrypt renouvelé automatiquement, redirection HTTP vers HTTPS, en-têtes de sécurité). Le DNS est dans la zone Cloudflare, en « DNS only ». Le déploiement se fait pour l'instant à la main (`npm run build` puis `rsync`, voir [RELEASING.md](./RELEASING.md)).
 
-nginx sert le site en HTTPS (certificat Let's Encrypt) pour `chatvardage.xyz` ; la configuration est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La mise en place du serveur et la liste des secrets GitHub sont dans [RELEASING.md](./RELEASING.md).
+**Prévu** : déploiement automatique à chaque push sur `main` (workflow `.github/workflows/deploy.yml`, `rsync` par SSH vers `/var/www/chatvardage/site/`). Il n'est pas actif tant que les secrets GitHub `OVH_SSH_*` ne sont pas créés. Les pull requests passent par le CI (`.github/workflows/ci.yml`) mais n'ont pas d'aperçu.
+
+La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La mise en place du serveur et la liste des secrets sont dans [RELEASING.md](./RELEASING.md) ; les mesures de sécurité dans [SECURITY.md](./SECURITY.md).
+
+## Critères d'acceptation
+
+| Critère                                                        | État                                                                                 |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Site accessible publiquement en HTTPS                          | Fait côté serveur (certificat valide, redirection). À confirmer depuis un navigateur |
+| Lien fonctionnel vers la dernière version de chaque plateforme | À faire : aucun build publié                                                         |
+| Version et plateforme identifiables avant le téléchargement    | Fait (cartes, testé)                                                                 |
+| Instructions et restrictions, surtout mobile                   | Fait (`releases.json`, `doc/guide-beta.md`)                                          |
+| Affichage et téléchargements sur ordinateur et téléphone       | Affichage prévu mobile-first ; téléchargements à tester avec de vrais builds         |
+| Builds indisponibles signalés, sans lien mort                  | Fait (testé)                                                                         |
+| Style cohérent avec le Mobile et le Frontend                   | Fait (tokens repris)                                                                 |
+| Lighthouse mobile ≥ 90                                         | À mesurer                                                                            |
 
 ## Guide pour les testeurs
 
