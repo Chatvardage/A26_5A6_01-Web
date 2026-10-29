@@ -120,7 +120,7 @@ rsync -az --delete dist/ <utilisateur>@<serveur-ovh>:/var/www/chatvardage/site/
 ## Mise en place unique du serveur
 
 1. Pointer le DNS `chatvardage.xyz` (et `www`) vers le serveur OVH.
-2. Installer nginx, copier `deploy/nginx.conf` dans `/etc/nginx/sites-available/chatvardage.conf` (puis l'activer) et `deploy/nginx-security-headers.conf` dans `/etc/nginx/snippets/chatvardage-security-headers.conf`. Ajouter dans `http{}` les directives listées en tête de `deploy/nginx.conf`.
+2. Installer nginx, copier `deploy/nginx.conf` dans `/etc/nginx/sites-available/chatvardage.conf` (puis l'activer) et `deploy/nginx-security-headers.conf` dans `/etc/nginx/snippets/chatvardage-security-headers.conf` (et `deploy/nginx-security-headers-http.conf` dans `/etc/nginx/snippets/chatvardage-security-headers-http.conf`, requis seulement par la config de secours HTTP). Ajouter dans `http{}` les directives listées en tête de `deploy/nginx.conf`.
 3. Créer `/var/www/chatvardage/site` et `/var/www/chatvardage/downloads`, propriété de l'utilisateur de déploiement.
 4. Créer `/var/www/certbot`, puis émettre le certificat : `sudo certbot certonly --webroot -w /var/www/certbot -d chatvardage.xyz -d www.chatvardage.xyz`, puis `sudo nginx -t && sudo systemctl reload nginx`.
 5. Ajouter la clé publique de déploiement dans `~/.ssh/authorized_keys` de l'utilisateur de déploiement.

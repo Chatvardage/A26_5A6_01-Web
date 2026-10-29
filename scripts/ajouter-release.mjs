@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,9 +11,9 @@ const { downloadHosts } = allowedHosts;
 const PLATFORMS = ['android', 'windows', 'macos', 'linux', 'ios'];
 
 export async function sha256File(path) {
-  return createHash('sha256')
-    .update(await readFile(path))
-    .digest('hex');
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest('hex');
 }
 
 export function applyRelease(manifest, update, now = new Date()) {

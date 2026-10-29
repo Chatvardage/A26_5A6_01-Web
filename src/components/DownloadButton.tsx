@@ -13,7 +13,7 @@ export function DownloadButton({ release }: { release: Release }) {
     <a
       className="button"
       href={release.url}
-      rel="noopener"
+      rel="noopener noreferrer"
       {...(release.fileName ? { download: release.fileName } : {})}
     >
       {downloadLabel(release)}

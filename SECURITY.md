@@ -17,6 +17,7 @@ TODO : indiquer l'adresse de contact de l'équipe pour les signalements. En atte
 | Fuite d'information                            | `server_tokens off`, fichiers cachés refusés, `autoindex off`                                                                                             | nginx                                                     |
 | Déploiement                                    | Clé SSH dédiée, `known_hosts` vérifié, secrets passés par variables d'environnement, clé supprimée en fin de job, permissions `contents: read`            | `.github/workflows/deploy.yml`                            |
 | Workflow de release                            | Paramètres validés par expressions régulières, URL limitée à `https://chatvardage.xyz/downloads/`, téléchargement plafonné                                | `.github/workflows/release-manifest.yml`                  |
+| Chaîne CI/CD                                   | Actions GitHub épinglées par SHA de commit (mêmes versions que le Frontend), mises à jour par Dependabot                                                  | `.github/workflows/`                                      |
 | Dépendances                                    | `npm audit --audit-level=high` en CI, Dependabot hebdomadaire                                                                                             | `.github/`                                                |
 | Pas de secret ni tracking                      | Aucun backend, cookie, analytics ni clé côté client ; `.env` ignoré                                                                                       |                                                           |
 
@@ -37,7 +38,6 @@ TODO : indiquer l'adresse de contact de l'équipe pour les signalements. En atte
 
 - Certains réseaux filtrés (écoles, entreprises) bloquent le domaine récent : ce n'est pas une faille du site, mais cela empêche l'accès depuis ces réseaux (voir README, « Problèmes connus »).
 - L'installateur Windows et l'APK Android ne sont pas signés : SmartScreen et Play Protect afficheront des avertissements. Le SHA-256 affiché sur chaque carte permet de vérifier l'intégrité du fichier.
-- Les actions GitHub des workflows sont référencées par tag (`@v4`), pas par SHA ; Dependabot propose les mises à jour.
 
 ## Vérifier les en-têtes
 
