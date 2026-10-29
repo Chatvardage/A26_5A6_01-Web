@@ -1,0 +1,42 @@
+# Sécurité
+
+## Signaler une vulnérabilité
+
+TODO : indiquer l'adresse de contact de l'équipe pour les signalements. En attendant, ouvrir un avis privé via l'onglet _Security_ du dépôt GitHub plutôt qu'une issue publique.
+
+## Ce que le site met en place
+
+| Risque                                         | Mesure                                                                                                                                                    | Où                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Interception                                   | HTTPS seul (HTTP redirigé), TLS 1.2+, HSTS un an                                                                                                          | `deploy/nginx.conf`, `deploy/nginx-security-headers.conf` |
+| XSS, injection de contenu                      | CSP stricte (`default-src 'none'`, scripts et styles `'self'`), aucun script ni style inline, React échappe tout le texte du manifeste                    | en-têtes nginx, `src/`                                    |
+| Clickjacking, fuite de référent, API sensibles | `X-Frame-Options`, `frame-ancestors 'none'`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP                                                           | en-têtes nginx                                            |
+| Manifeste altéré ou lien piégé                 | Chaque `url` doit être en HTTPS, sans identifiants, sur un hôte de `config/allowed-hosts.json` ; sinon la carte passe en « Bientôt disponible » sans lien | `src/lib/manifest.ts`, `scripts/ajouter-release.mjs`      |
+| Fichier téléchargé modifié                     | SHA-256 affiché sur chaque carte, à comparer avec `sha256sum`                                                                                             | `PlatformCard`                                            |
+| Abus et surcharge                              | Limites de débit et de connexions, méthodes GET/HEAD seulement, délais courts, corps de requête bloqué                                                    | `deploy/nginx.conf`                                       |
+| Fuite d'information                            | `server_tokens off`, fichiers cachés refusés, `autoindex off`                                                                                             | nginx                                                     |
+| Déploiement                                    | Clé SSH dédiée, `known_hosts` vérifié, secrets passés par variables d'environnement, clé supprimée en fin de job, permissions `contents: read`            | `.github/workflows/deploy.yml`                            |
+| Workflow de release                            | Paramètres validés par expressions régulières, URL limitée à `https://chatvardage.xyz/downloads/`, téléchargement plafonné                                | `.github/workflows/release-manifest.yml`                  |
+| Dépendances                                    | `npm audit --audit-level=high` en CI, Dependabot hebdomadaire                                                                                             | `.github/`                                                |
+| Pas de secret ni tracking                      | Aucun backend, cookie, analytics ni clé côté client ; `.env` ignoré                                                                                       |                                                           |
+
+## À configurer sur le serveur OVH
+
+- [ ] Connexion SSH par clé uniquement : `PasswordAuthentication no`, `PermitRootLogin no`.
+- [ ] Utilisateur de déploiement dédié, sans sudo, propriétaire de `/var/www/chatvardage` seulement. Idéalement, restreindre sa clé dans `authorized_keys` : `restrict,command="rrsync /var/www/chatvardage/site"`.
+- [ ] Pare-feu : n'ouvrir que 22, 80 et 443 (`ufw`), et installer `fail2ban` pour SSH.
+- [ ] Mises à jour de sécurité automatiques (`unattended-upgrades`) ; renouvellement certbot vérifié (`certbot renew --dry-run`).
+- [ ] nginx : suivre l'en-tête de `deploy/nginx.conf` (directives `http{}`, snippet des en-têtes) puis `sudo nginx -t`.
+- [ ] Le dossier `downloads/` n'est jamais exécutable ni écrit par nginx.
+- [ ] Protéger la branche `main` sur GitHub (revue obligatoire, CI requis) et activer 2FA, alertes Dependabot et _secret scanning_.
+- [ ] Après déploiement, tester l'hôte sur https://www.ssllabs.com/ssltest/ et https://securityheaders.com/ (viser A ou A+).
+
+## Vérifier les en-têtes
+
+```bash
+curl -sI https://chatvardage.xyz/ | grep -iE 'strict-transport|content-security|x-frame|x-content-type|referrer|permissions|server'
+curl -sI http://chatvardage.xyz/ | head -3
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://chatvardage.xyz/
+```
+
+Attendu : tous les en-têtes présents, aucune version de nginx dans `Server`, redirection 301 depuis HTTP, `405` pour POST.

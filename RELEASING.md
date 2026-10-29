@@ -1,0 +1,134 @@
+# Publier un build
+
+Le site est statique. Les builds (`.apk`, `.exe`, `.dmg`, `.AppImage`…) sont hébergés sur le serveur OVH, hors du dépôt, et `public/releases.json` est la seule source des versions et des liens.
+
+## Où sont les fichiers
+
+| Élément                          | Emplacement sur le serveur                     | URL publique                                               |
+| -------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| Site (sortie de `npm run build`) | `/var/www/chatvardage/site/`                   | `https://chatvardage.xyz/`                                 |
+| Builds                           | `/var/www/chatvardage/downloads/<plateforme>/` | `https://chatvardage.xyz/downloads/<plateforme>/<fichier>` |
+
+`deploy/nginx.conf` configure les deux emplacements (et `deploy/nginx-security-headers.conf` les en-têtes de sécurité). Le déploiement du site (`rsync --delete`) ne touche jamais au dossier `downloads/`, car il est en dehors de `site/`.
+
+## 1. Produire le build
+
+| Plateforme            | Source                      | Commande / déclencheur                                                                                   |
+| --------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Android               | dépôt `A26_5A6_01-Mobile`   | `eas build --platform android --profile preview` (APK)                                                   |
+| Windows, macOS, Linux | dépôt `A26_5A6_01-Frontend` | tag `v*` (workflow `builds.yml`), ou `npm run build:win` / `build:mac` / `build:linux` sur l'OS concerné |
+
+Nommer le fichier avec la version : `chatvardage-1.0.2.apk`, `Chatvardage-Setup-2.1.0.exe`…
+
+## 2. Téléverser le fichier
+
+```bash
+ssh <utilisateur>@<serveur-ovh> 'mkdir -p /var/www/chatvardage/downloads/android'
+scp chatvardage-1.0.2.apk <utilisateur>@<serveur-ovh>:/var/www/chatvardage/downloads/android/
+```
+
+Ne jamais écraser un fichier existant : une nouvelle version a un nouveau nom.
+
+## 3. Calculer le checksum et la taille
+
+```bash
+sha256sum chatvardage-1.0.2.apk
+stat -c %s chatvardage-1.0.2.apk
+```
+
+Dans le manifeste, le checksum s'écrit `sha256:<64 caractères hexadécimaux>` et la taille est en octets.
+
+## 4. Mettre à jour le manifeste
+
+### Avec le script (recommandé)
+
+```bash
+npm run release:add -- \
+  --platform android \
+  --version 1.0.2 \
+  --url https://chatvardage.xyz/downloads/android/chatvardage-1.0.2.apk \
+  --file ./chatvardage-1.0.2.apk \
+  --arch universal \
+  --min-os "Android 9"
+```
+
+Le script calcule la taille et le checksum, passe la plateforme à `available`, fixe la date du jour (`--date AAAA-MM-JJ` pour une autre date) et conserve les `installSteps` et `restrictions` existantes.
+
+### Avec GitHub Actions
+
+Après le téléversement, lancer le workflow **Mise à jour du manifeste** (onglet Actions) avec la plateforme, la version et l'URL. Il télécharge le fichier, calcule la taille et le checksum, puis ouvre une pull request vers `develop`.
+
+### À la main
+
+Modifier l'entrée dans `public/releases.json` :
+
+```json
+{
+  "platform": "android",
+  "status": "available",
+  "version": "1.0.2",
+  "releaseDate": "2026-10-20",
+  "url": "https://chatvardage.xyz/downloads/android/chatvardage-1.0.2.apk",
+  "fileName": "chatvardage-1.0.2.apk",
+  "fileSize": 48234567,
+  "checksum": "sha256:…",
+  "architecture": "universal",
+  "minOsVersion": "Android 9",
+  "installSteps": ["…"],
+  "restrictions": ["…"]
+}
+```
+
+Règles de validation : version SemVer, `releaseDate` ISO 8601, `url` en HTTPS sur un hôte de `config/allowed-hosts.json`, `installSteps` non vide. Une entrée `available` qui ne respecte pas ces règles est affichée comme « Bientôt disponible » (sans lien) et un avertissement apparaît dans la console du navigateur, jamais un lien cassé.
+
+### Passer une plateforme de `coming_soon` à `available`
+
+Remplacer `"status": "coming_soon"` par `"status": "available"` et ajouter `version`, `releaseDate` et `url` (le script ci-dessus le fait). Conserver `installSteps` et `restrictions`.
+
+### Publier iOS
+
+L'entrée iOS existe déjà en `coming_soon`. Pour TestFlight ou l'App Store, `url` est le lien d'invitation ou de la fiche, sans `fileName`, `fileSize` ni `checksum`, et `installSteps` explique l'installation de TestFlight puis l'ouverture du lien d'invitation.
+
+## 5. Déployer le site
+
+1. Ouvrir une pull request vers `develop`, vérifier que le CI passe, puis fusionner.
+2. Fusionner `develop` dans `main` : le workflow **Déploiement** construit le site et l'envoie par `rsync` sur le serveur, puis vérifie `https://chatvardage.xyz/` et `releases.json`.
+
+Secrets du dépôt, à créer dans l'environnement `production` : `OVH_SSH_HOST`, `OVH_SSH_USER`, `OVH_SSH_KEY` (clé privée dédiée au déploiement), `OVH_SSH_KNOWN_HOSTS` (sortie de `ssh-keyscan <hôte>`), `OVH_DEPLOY_PATH` (`/var/www/chatvardage/site`).
+
+Déploiement manuel de secours :
+
+```bash
+npm ci && npm run build
+rsync -az --delete dist/ <utilisateur>@<serveur-ovh>:/var/www/chatvardage/site/
+```
+
+## 6. Checklist après publication
+
+- [ ] `curl -sI https://chatvardage.xyz/` répond `200` en HTTPS (certificat valide, HTTP redirigé vers HTTPS).
+- [ ] `curl -s https://chatvardage.xyz/releases.json` contient la nouvelle version et date.
+- [ ] `curl -sI <url du build>` répond `200`, avec la bonne taille (`content-length`).
+- [ ] Le checksum du fichier téléchargé depuis le site est identique à celui du manifeste : `curl -sL <url> | sha256sum`.
+- [ ] La carte de la plateforme affiche la bonne version, date, architecture, taille et version minimale **avant** le clic.
+- [ ] Le bouton porte le libellé « Télécharger Chatvardage <version> pour <plateforme> ».
+- [ ] Les plateformes encore `coming_soon` ont un badge et un bouton désactivé, sans lien.
+- [ ] Les instructions d'installation et les avertissements de la plateforme sont corrects.
+- [ ] Test sur appareil réel : téléchargement et installation sur un téléphone Android ; affichage du site sur iPhone/iPad (message « pas encore disponible sur iOS »).
+- [ ] Test sur ordinateur : le bouton principal correspond à l'OS du poste et les autres plateformes restent visibles.
+- [ ] Lighthouse mobile ≥ 90 en performance et en accessibilité.
+
+## Mise en place unique du serveur
+
+1. Pointer le DNS `chatvardage.xyz` (et `www`) vers le serveur OVH.
+2. Installer nginx, copier `deploy/nginx.conf` dans `/etc/nginx/sites-available/chatvardage.conf` (puis l'activer) et `deploy/nginx-security-headers.conf` dans `/etc/nginx/snippets/chatvardage-security-headers.conf`. Ajouter dans `http{}` les directives listées en tête de `deploy/nginx.conf`.
+3. Créer `/var/www/chatvardage/site` et `/var/www/chatvardage/downloads`, propriété de l'utilisateur de déploiement.
+4. Créer `/var/www/certbot`, puis émettre le certificat : `sudo certbot certonly --webroot -w /var/www/certbot -d chatvardage.xyz -d www.chatvardage.xyz`, puis `sudo nginx -t && sudo systemctl reload nginx`.
+5. Ajouter la clé publique de déploiement dans `~/.ssh/authorized_keys` de l'utilisateur de déploiement.
+
+Voir aussi [SECURITY.md](./SECURITY.md) pour le durcissement du serveur.
+
+## État du serveur (2026-10-28)
+
+- Site déployé dans `/var/www/chatvardage/site/`, dossiers `downloads/android` et `downloads/windows` créés.
+- nginx sert le site en **HTTP seulement** via `deploy/nginx-http-temporaire.conf` (installé dans `sites-available/chatvardage-site`), tant que le DNS de `chatvardage.xyz` n'existe pas et qu'il n'y a pas de certificat.
+- Une fois le DNS ajouté : `sudo certbot certonly --webroot -w /var/www/certbot -d chatvardage.xyz -d www.chatvardage.xyz`, puis remplacer le fichier temporaire par `deploy/nginx.conf` (nginx 1.24 : pas de directive `http2 on`), `sudo nginx -t && sudo systemctl reload nginx`.

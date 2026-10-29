@@ -1,0 +1,82 @@
+name: Mise à jour du manifeste
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plateforme (android, windows, macos, linux, ios)
+        required: true
+      version:
+        description: Version SemVer (ex. 1.0.2)
+        required: true
+      url:
+        description: URL HTTPS du fichier téléversé
+        required: true
+      architecture:
+        description: Architecture (ex. universal, x64, arm64)
+        required: false
+      min_os:
+        description: Version minimale de l'OS (ex. Android 9)
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  manifeste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Valider les paramètres
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          VERSION: ${{ inputs.version }}
+          BUILD_URL: ${{ inputs.url }}
+          ARCH: ${{ inputs.architecture }}
+          MIN_OS: ${{ inputs.min_os }}
+        run: |
+          [[ "$PLATFORM" =~ ^(android|windows|macos|linux|ios)$ ]] || { echo "Plateforme invalide"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "Version invalide"; exit 1; }
+          [[ "$BUILD_URL" =~ ^https://chatvardage\.xyz/downloads/[A-Za-z0-9._/-]+$ ]] || { echo "URL hors de https://chatvardage.xyz/downloads/"; exit 1; }
+          [[ "$BUILD_URL" != *..* ]] || { echo "URL invalide"; exit 1; }
+          [[ -z "$ARCH" || "$ARCH" =~ ^[A-Za-z0-9._-]{1,30}$ ]] || { echo "Architecture invalide"; exit 1; }
+          [[ -z "$MIN_OS" || "$MIN_OS" =~ ^[A-Za-z0-9._\ -]{1,40}$ ]] || { echo "Version minimale invalide"; exit 1; }
+      - name: Télécharger le build pour calculer taille et empreinte
+        env:
+          BUILD_URL: ${{ inputs.url }}
+        run: curl -fL --proto '=https' --proto-redir '=https' --max-filesize 1073741824 --max-time 900 --retry 3 "$BUILD_URL" -o build.bin
+      - name: Mettre à jour public/releases.json
+        env:
+          PLATFORM: ${{ inputs.platform }}
+          VERSION: ${{ inputs.version }}
+          BUILD_URL: ${{ inputs.url }}
+          ARCH: ${{ inputs.architecture }}
+          MIN_OS: ${{ inputs.min_os }}
+        run: |
+          args=(--platform "$PLATFORM" --version "$VERSION" --url "$BUILD_URL" --file build.bin)
+          [ -n "$ARCH" ] && args+=(--arch "$ARCH")
+          [ -n "$MIN_OS" ] && args+=(--min-os "$MIN_OS")
+          node scripts/ajouter-release.mjs "${args[@]}"
+          rm build.bin
+      - name: Ouvrir une pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLATFORM: ${{ inputs.platform }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          branch="release/${PLATFORM}-${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add public/releases.json
+          git commit -m "release: ${PLATFORM} ${VERSION}"
+          git push origin "$branch"
+          gh pr create --base develop --head "$branch" \
+            --title "release: ${PLATFORM} ${VERSION}" \
+            --body "Met à jour public/releases.json (taille et empreinte calculées depuis le fichier téléversé)."
