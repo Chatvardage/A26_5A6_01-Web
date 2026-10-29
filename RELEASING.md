@@ -127,9 +127,21 @@ rsync -az --delete dist/ <utilisateur>@<serveur-ovh>:/var/www/chatvardage/site/
 
 Voir aussi [SECURITY.md](./SECURITY.md) pour le durcissement du serveur.
 
+## Dépannage
+
+| Symptôme                                                      | Cause probable                                                                                                                 | Solution                                                                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `DNS_PROBE_FINISHED_NXDOMAIN`                                 | Faute de frappe (`charvardage` au lieu de `chatvardage`), ou cache DNS négatif de moins de 30 minutes après l'ajout du domaine | Vérifier l'orthographe, `ipconfig /flushdns`.                                                                     |
+| `ERR_SSL_PROTOCOL_ERROR` sur un Wi-Fi, mais pas en LTE        | Filtre web du réseau (page d'avertissement `safebrowse.io` en HTTP)                                                            | Faire autoriser `chatvardage.xyz`, `www` et `api` par l'administrateur du réseau. Rien à corriger sur le serveur. |
+| Le site répond depuis le serveur mais pas depuis l'extérieur  | DNS Cloudflare : enregistrement manquant ou en « Proxied »                                                                     | Vérifier `A @` et `CNAME www` vers `54.39.108.185`, en « DNS only ».                                              |
+| Test depuis un poste filtré peu fiable                        | Le réseau intercepte HTTP et TLS                                                                                               | Tester avec [check-host.net](https://check-host.net) ou depuis le serveur (`ssh` puis `curl`).                    |
+| Avertissement nginx `protocol options redefined for [::]:443` | Le bloc API n'active pas `http2` sur la même adresse                                                                           | Sans effet, ignorer.                                                                                              |
+
 ## État du serveur (2026-10-28)
 
 - Site déployé dans `/var/www/chatvardage/site/`, dossiers `downloads/android` et `downloads/windows` créés.
+- Courriel de contact Let's Encrypt : `chatvardage@outlook.com`.
+- Pas de fichier dans `downloads/` : aucun build publié.
 - DNS (zone Cloudflare, en « DNS only ») : `A chatvardage.xyz` et `CNAME www` vers `54.39.108.185`.
 - Certificat Let's Encrypt `chatvardage.xyz` + `www` (webroot `/var/www/certbot`), renouvelé par certbot ; le hook `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` recharge nginx.
 - nginx : `deploy/nginx.conf` installé dans `sites-available/chatvardage-site`, `deploy/nginx-http-directives.conf` dans `conf.d/chatvardage-limits.conf`, et les deux snippets d'en-têtes dans `/etc/nginx/snippets/`. nginx 1.24 : pas de directive `http2 on` (utiliser `listen 443 ssl http2`). `deploy/nginx-http-temporaire.conf` ne sert plus qu'en secours (HTTP seulement).

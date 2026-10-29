@@ -71,6 +71,8 @@ La documentation suit le code et ce qui a été demandé. Tout changement qui mo
 
 Les `TODO` ouverts (support, versions, licence) se règlent dans ces fichiers, pas dans le code.
 
+Le tableau « Problèmes connus et points ouverts » du `README.md` liste ce qui bloque ou reste à faire (builds absents, filtrage réseau, secrets de déploiement…) : le tenir à jour à chaque changement d'état.
+
 ## Architecture
 
 ```

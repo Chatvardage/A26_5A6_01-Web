@@ -24,13 +24,15 @@ Ce guide s'adresse à toute personne qui veut essayer Chatvardage, sans connaiss
 
 Sur la page de téléchargement, chaque carte indique la **version**, la **date**, la **taille** et la **version minimale du système** avant le clic. Prenez toujours la version affichée sur le site : ce guide correspond aux versions qui y sont distribuées.
 
-| Plateforme        | Disponibilité de la BETA           |
-| ----------------- | ---------------------------------- |
-| Android           | Oui (fichier APK)                  |
-| Windows           | Oui (installateur `.exe`)          |
-| macOS, Linux, iOS | « Bientôt disponible » sur le site |
+| Plateforme        | Disponibilité de la BETA (au 2026-10-28)            |
+| ----------------- | --------------------------------------------------- |
+| Android           | Prévue : fichier APK. **Pas encore publié**         |
+| Windows           | Prévue : installateur `.exe`. **Pas encore publié** |
+| macOS, Linux, iOS | « Bientôt disponible » sur le site                  |
 
-> TODO avant diffusion : confirmer les numéros de version publiés (Android et Windows) une fois les builds en ligne, et les inscrire ici.
+> **Important :** pour l'instant, toutes les cartes du site affichent « Bientôt disponible » et aucun fichier n'est téléchargeable. Les étapes d'installation ci-dessous s'appliqueront dès qu'un build sera publié sur le site.
+>
+> TODO : inscrire ici les numéros de version publiés (Android et Windows) une fois les builds en ligne.
 
 ## Installer Chatvardage
 
@@ -150,6 +152,10 @@ Pour qu'on puisse corriger rapidement, indiquez dans votre message :
 - **Supprimer son compte** : possible depuis les **Paramètres** de l'application (« Supprimer mon compte »).
 
 ## Questions fréquentes
+
+**« Le site chatvardage.xyz ne s'ouvre pas sur mon Wi-Fi (école, travail) »** : certains réseaux filtrent les sites récents ou non classés. Signes possibles : page d'avertissement d'un filtre (par exemple `safebrowse.io`) ou erreur `ERR_SSL_PROTOCOL_ERROR`. Essayez avec les **données mobiles**, ou demandez à l'administrateur du réseau d'autoriser `chatvardage.xyz` et `api.chatvardage.xyz`. L'application elle-même peut aussi être bloquée sur ces réseaux.
+
+**« Ce site est inaccessible » (`DNS_PROBE_FINISHED_NXDOMAIN`)** : vérifiez l'orthographe. L'adresse est `https://chatvardage.xyz`, avec un **t** (comme « chat »).
 
 **« Impossible de joindre le serveur »** : vérifiez votre connexion Internet (Wi-Fi ou données mobiles), puis réessayez. Si le message persiste, signalez-le.
 

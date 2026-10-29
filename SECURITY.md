@@ -33,6 +33,12 @@ TODO : indiquer l'adresse de contact de l'équipe pour les signalements. En atte
 - [ ] Protéger la branche `main` sur GitHub (revue obligatoire, CI requis) et activer 2FA, alertes Dependabot et _secret scanning_.
 - [ ] Après déploiement, tester l'hôte sur https://www.ssllabs.com/ssltest/ et https://securityheaders.com/ (viser A ou A+).
 
+## Limites connues
+
+- Certains réseaux filtrés (écoles, entreprises) bloquent le domaine récent : ce n'est pas une faille du site, mais cela empêche l'accès depuis ces réseaux (voir README, « Problèmes connus »).
+- L'installateur Windows et l'APK Android ne sont pas signés : SmartScreen et Play Protect afficheront des avertissements. Le SHA-256 affiché sur chaque carte permet de vérifier l'intégrité du fichier.
+- Les actions GitHub des workflows sont référencées par tag (`@v4`), pas par SHA ; Dependabot propose les mises à jour.
+
 ## Vérifier les en-têtes
 
 ```bash
