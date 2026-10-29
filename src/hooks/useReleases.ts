@@ -22,6 +22,7 @@ export function useReleases(url: string = MANIFEST_URL): ReleasesState {
     const controller = new AbortController();
     loadRaw(url, controller.signal)
       .then((raw) => {
+        if (controller.signal.aborted) return;
         const manifest = parseManifest(raw);
         manifest.issues.forEach((issue) => console.warn(`releases.json : ${issue}`));
         setState({ status: 'ready', manifest });

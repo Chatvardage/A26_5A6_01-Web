@@ -27,7 +27,7 @@ TODO : indiquer l'adresse de contact de l'équipe pour les signalements. En atte
 - [ ] Utilisateur de déploiement dédié, sans sudo, propriétaire de `/var/www/chatvardage` seulement. Idéalement, restreindre sa clé dans `authorized_keys` : `restrict,command="rrsync /var/www/chatvardage/site"`.
 - [x] Pare-feu `ufw` actif : 22, 80 et 443 seulement (constaté le 2026-10-28).
 - [ ] Installer `fail2ban` pour SSH.
-- [x] Renouvellement certbot vérifié (`certbot renew --dry-run` réussi le 2026-10-28), hook de rechargement nginx installé, courriel d'alerte `chatvardage@outlook.com` enregistré auprès de Let's Encrypt.
+- [x] Renouvellement certbot vérifié (`certbot renew --dry-run` réussi le 2026-10-28), hook de rechargement nginx installé, courriel d'alerte du projet enregistré auprès de Let's Encrypt.
 - [ ] Mises à jour de sécurité automatiques (`unattended-upgrades`).
 - [x] nginx : `deploy/nginx.conf`, `deploy/nginx-http-directives.conf` (`server_tokens off`, limites) et les snippets d'en-têtes sont installés et testés (`nginx -t`).
 - [ ] Le dossier `downloads/` n'est jamais exécutable ni écrit par nginx.
@@ -36,6 +36,7 @@ TODO : indiquer l'adresse de contact de l'équipe pour les signalements. En atte
 
 ## Limites connues
 
+- HSTS avec `includeSubDomains` : tous les sous-domaines de `chatvardage.xyz` (aujourd'hui `api` et `admin`, tous deux en HTTPS avec certificat valide) doivent rester servis en HTTPS. Un nouveau sous-domaine uniquement en HTTP serait inaccessible dans les navigateurs ayant visité le site. Les applications mobile et desktop ne sont pas concernées (pas de cache HSTS).
 - Certains réseaux filtrés (écoles, entreprises) bloquent le domaine récent : ce n'est pas une faille du site, mais cela empêche l'accès depuis ces réseaux (voir README, « Problèmes connus »).
 - L'installateur Windows et l'APK Android ne sont pas signés : SmartScreen et Play Protect afficheront des avertissements. Le SHA-256 affiché sur chaque carte permet de vérifier l'intégrité du fichier.
 

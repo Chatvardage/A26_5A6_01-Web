@@ -8,6 +8,8 @@ import allowedHosts from '../config/allowed-hosts.json' with { type: 'json' };
 
 const { downloadHosts } = allowedHosts;
 
+const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+
 const PLATFORMS = ['android', 'windows', 'macos', 'linux', 'ios'];
 
 export async function sha256File(path) {
@@ -20,7 +22,7 @@ export function applyRelease(manifest, update, now = new Date()) {
   if (!PLATFORMS.includes(update.platform)) {
     throw new Error(`Plateforme inconnue : ${update.platform}`);
   }
-  if (!/^\d+\.\d+\.\d+/.test(update.version ?? '')) {
+  if (!SEMVER.test(update.version ?? '')) {
     throw new Error('Version invalide (SemVer attendu, ex. 1.0.2)');
   }
   let url;

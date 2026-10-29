@@ -140,7 +140,7 @@ Voir aussi [SECURITY.md](./SECURITY.md) pour le durcissement du serveur.
 ## État du serveur (2026-10-28)
 
 - Site déployé dans `/var/www/chatvardage/site/`, dossiers `downloads/android` et `downloads/windows` créés.
-- Courriel de contact Let's Encrypt : `chatvardage@outlook.com`.
+- Courriel de contact Let's Encrypt : celui du projet (enregistré avec `certbot update_account`).
 - Pas de fichier dans `downloads/` : aucun build publié.
 - DNS (zone Cloudflare, en « DNS only ») : `A chatvardage.xyz` et `CNAME www` vers `54.39.108.185`.
 - Certificat Let's Encrypt `chatvardage.xyz` + `www` (webroot `/var/www/certbot`), renouvelé par certbot ; le hook `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` recharge nginx.

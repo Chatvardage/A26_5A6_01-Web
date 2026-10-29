@@ -48,6 +48,8 @@ describe('ajouter-release', () => {
   it.each([
     [{ platform: 'beos' }],
     [{ version: 'x' }],
+    [{ version: '1.0.0truc' }],
+    [{ version: '1.0.0\n' }],
     [{ url: 'http://chatvardage.xyz/a.apk' }],
     [{ url: 'https://evil.example/a.apk' }],
     [{ url: 'https://u:p@chatvardage.xyz/a.apk' }],
