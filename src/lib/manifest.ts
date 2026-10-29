@@ -20,6 +20,7 @@ const isAllowedUrl = (value: unknown): value is string => {
       url.protocol === 'https:' &&
       url.username === '' &&
       url.password === '' &&
+      url.port === '' &&
       allowedHosts.downloadHosts.includes(url.hostname)
     );
   } catch {

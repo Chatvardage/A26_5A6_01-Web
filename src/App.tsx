@@ -29,7 +29,7 @@ export function App() {
       </a>
       <Header />
       <main id="contenu">
-        <Hero detected={detected} recommended={recommended} />
+        <Hero detected={detected} recommended={recommended} ready={state.status === 'ready'} />
         <section id="telechargements" className="downloads" aria-labelledby="titre-telechargements">
           <h2 id="titre-telechargements">Téléchargements</h2>
           {state.status === 'loading' && <p role="status">Chargement des versions…</p>}

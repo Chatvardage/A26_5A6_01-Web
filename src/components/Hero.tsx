@@ -11,9 +11,11 @@ const HIGHLIGHTS = [
 export function Hero({
   detected,
   recommended,
+  ready,
 }: {
   detected: Platform | null;
   recommended: Release | undefined;
+  ready: boolean;
 }) {
   return (
     <section className="hero" aria-labelledby="titre-accueil">
@@ -33,7 +35,7 @@ export function Hero({
           </p>
         </div>
       )}
-      {!recommended && detected && (
+      {ready && !recommended && detected && (
         <p className="hero__hint" role="status">
           Chatvardage n&apos;est pas encore disponible sur {PLATFORM_LABELS[detected]}. Les autres
           plateformes sont listées ci-dessous.

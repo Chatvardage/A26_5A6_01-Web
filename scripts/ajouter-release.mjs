@@ -29,8 +29,8 @@ export function applyRelease(manifest, update, now = new Date()) {
   } catch {
     throw new Error('--url invalide');
   }
-  if (url.protocol !== 'https:' || url.username || url.password) {
-    throw new Error('--url doit être une adresse HTTPS sans identifiants');
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) {
+    throw new Error('--url doit être une adresse HTTPS sans identifiants ni port');
   }
   if (!downloadHosts.includes(url.hostname)) {
     throw new Error(`Hôte non autorisé : ${url.hostname} (voir config/allowed-hosts.json)`);

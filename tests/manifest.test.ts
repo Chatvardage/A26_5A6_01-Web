@@ -45,6 +45,7 @@ describe('parseManifest', () => {
     ['hôte non autorisé', { url: 'https://evil.example/a.apk' }],
     ['hôte déguisé', { url: 'https://chatvardage.xyz.evil.example/a.apk' }],
     ['identifiants dans l’url', { url: 'https://chatvardage.xyz@evil.example/a.apk' }],
+    ['port non standard', { url: 'https://chatvardage.xyz:8443/a.apk' }],
     ['url javascript', { url: 'javascript:alert(1)' }],
     ['version invalide', { version: 'abc' }],
     ['date invalide', { releaseDate: 'demain' }],

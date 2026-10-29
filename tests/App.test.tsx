@@ -57,6 +57,14 @@ describe('App', () => {
     expect(await screen.findByText(/pas encore disponible sur iOS/)).toBeInTheDocument();
   });
 
+  it('n’affiche pas « pas encore disponible » pendant le chargement du manifeste', () => {
+    mockUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148');
+    mockFetch(() => new Promise(() => undefined));
+    render(<App />);
+    expect(screen.getByText('Chargement des versions…')).toBeInTheDocument();
+    expect(screen.queryByText(/pas encore disponible/)).not.toBeInTheDocument();
+  });
+
   it('affiche une erreur sans planter si le manifeste est injoignable', async () => {
     mockFetch(() => Promise.resolve({ ok: false, status: 500 }));
     render(<App />);

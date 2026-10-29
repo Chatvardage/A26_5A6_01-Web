@@ -45,12 +45,16 @@ describe('ajouter-release', () => {
     expect(next.platforms).toHaveLength(1);
   });
 
-  it.each([[{ platform: 'beos' }], [{ version: 'x' }], [{ url: 'http://exemple.test/a.apk' }]])(
-    'refuse les paramètres invalides %j',
-    (patch) => {
-      expect(() => applyRelease(base, { ...update, ...patch })).toThrow();
-    },
-  );
+  it.each([
+    [{ platform: 'beos' }],
+    [{ version: 'x' }],
+    [{ url: 'http://chatvardage.xyz/a.apk' }],
+    [{ url: 'https://evil.example/a.apk' }],
+    [{ url: 'https://u:p@chatvardage.xyz/a.apk' }],
+    [{ url: 'https://chatvardage.xyz:8443/a.apk' }],
+  ])('refuse les paramètres invalides %j', (patch) => {
+    expect(() => applyRelease(base, { ...update, ...patch })).toThrow();
+  });
 
   it('calcule le SHA-256 d’un fichier', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'cv-'));
