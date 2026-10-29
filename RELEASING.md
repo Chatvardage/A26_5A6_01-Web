@@ -54,6 +54,12 @@ npm run release:add -- \
 
 Le script calcule la taille et le checksum, passe la plateforme à `available`, fixe la date du jour (`--date AAAA-MM-JJ` pour une autre date) et conserve les `installSteps` et `restrictions` existantes.
 
+Règles appliquées (le site applique les mêmes) :
+
+- Le nom de fichier proposé au visiteur est le nom du fichier passé à `--file`. Si le fichier local porte un autre nom (fichier temporaire), donner le nom public avec `--file-name chatvardage-1.0.2.apk`. Le workflow _Mise à jour du manifeste_ le déduit de l'URL.
+- Extensions autorisées pour un fichier hébergé sur `chatvardage.xyz` : `.apk` (Android), `.exe` (Windows), `.dmg` (macOS), `.AppImage` ou `.deb` (Linux). Un `.zip` est refusé, par le script comme par le site. Les liens de boutique (App Store, TestFlight, Play Store) n'ont pas de fichier.
+- Si `--file` n'est pas fourni pour une nouvelle version, le nom, la taille et le checksum de la version précédente sont **effacés** (ils ne correspondent plus au nouveau fichier). Fournir `--file` pour les recalculer.
+
 ### Avec GitHub Actions
 
 Après le téléversement, lancer le workflow **Mise à jour du manifeste** (onglet Actions) avec la plateforme, la version et l'URL. Il télécharge le fichier, calcule la taille et le checksum, puis ouvre une pull request vers `develop`.

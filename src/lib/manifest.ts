@@ -1,6 +1,8 @@
 import allowedHosts from '../../config/allowed-hosts.json';
 import { PLATFORMS, type Manifest, type Platform, type Release } from '../types/release';
 
+const { ownHost, fileExtensions } = allowedHosts;
+
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const CHECKSUM = /^sha256:[0-9a-f]{64}$/i;
 
@@ -39,13 +41,32 @@ const stringList = (value: unknown): string[] =>
 const optionalString = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value : undefined;
 
-function checkAvailable(entry: Raw): string[] {
+const hasAllowedExtension = (platform: Platform, name: string): boolean =>
+  (fileExtensions[platform] ?? []).some((extension) => name.toLowerCase().endsWith(extension));
+
+const isOwnDirectFile = (platform: Platform, url: unknown): boolean => {
+  try {
+    const parsed = new URL(String(url));
+    return parsed.hostname === ownHost && !hasAllowedExtension(platform, parsed.pathname);
+  } catch {
+    return false;
+  }
+};
+
+function checkAvailable(entry: Raw, platform: Platform): string[] {
   const problems: string[] = [];
   if (typeof entry.version !== 'string' || !SEMVER.test(entry.version)) {
     problems.push('version invalide');
   }
   if (!isIsoDate(entry.releaseDate)) problems.push('releaseDate invalide');
   if (!isAllowedUrl(entry.url)) problems.push('url absente, non HTTPS ou hôte non autorisé');
+  if (isOwnDirectFile(platform, entry.url)) problems.push('extension du fichier non autorisée');
+  if (
+    entry.fileName !== undefined &&
+    !(typeof entry.fileName === 'string' && hasAllowedExtension(platform, entry.fileName))
+  ) {
+    problems.push('fileName invalide ou extension non autorisée');
+  }
   if (entry.fileSize !== undefined && !(typeof entry.fileSize === 'number' && entry.fileSize > 0)) {
     problems.push('fileSize invalide');
   }
@@ -78,7 +99,7 @@ function parseEntry(entry: unknown, issues: string[]): Release | null {
     return { ...base, status: 'coming_soon' };
   }
 
-  const problems = checkAvailable(entry);
+  const problems = checkAvailable(entry, platform);
   if (problems.length > 0) {
     issues.push(`${platform} : ${problems.join(', ')}`);
     return { ...base, status: 'coming_soon' };

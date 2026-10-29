@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import allowedHosts from '../config/allowed-hosts.json' with { type: 'json' };
 
-const { downloadHosts } = allowedHosts;
+const { downloadHosts, ownHost, fileExtensions } = allowedHosts;
+
+const hasAllowedExtension = (platform, name) =>
+  (fileExtensions[platform] ?? []).some((extension) => name.toLowerCase().endsWith(extension));
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -37,6 +40,21 @@ export function applyRelease(manifest, update, now = new Date()) {
   if (!downloadHosts.includes(url.hostname)) {
     throw new Error(`Hôte non autorisé : ${url.hostname} (voir config/allowed-hosts.json)`);
   }
+  if (update.fileName !== undefined) {
+    if (!/^[A-Za-z0-9._-]+$/.test(update.fileName)) {
+      throw new Error(`Nom de fichier invalide : ${update.fileName}`);
+    }
+    if (!hasAllowedExtension(update.platform, update.fileName)) {
+      throw new Error(
+        `Extension non autorisée pour ${update.platform} : ${update.fileName} (attendu : ${(fileExtensions[update.platform] ?? []).join(', ') || 'aucune'})`,
+      );
+    }
+  }
+  if (url.hostname === ownHost && !hasAllowedExtension(update.platform, url.pathname)) {
+    throw new Error(
+      `L'URL doit se terminer par ${(fileExtensions[update.platform] ?? []).join(' ou ') || 'aucun fichier direct'} pour ${update.platform}`,
+    );
+  }
   const platforms = [...manifest.platforms];
   const index = platforms.findIndex((entry) => entry.platform === update.platform);
   const previous = index >= 0 ? platforms[index] : {};
@@ -53,6 +71,9 @@ export function applyRelease(manifest, update, now = new Date()) {
     ...(update.architecture ? { architecture: update.architecture } : {}),
     ...(update.minOsVersion ? { minOsVersion: update.minOsVersion } : {}),
   };
+  for (const stale of ['fileName', 'fileSize', 'checksum']) {
+    if (!(stale in update) || !update[stale]) delete entry[stale];
+  }
   if (index >= 0) platforms[index] = entry;
   else platforms.push(entry);
   return { ...manifest, updatedAt: now.toISOString(), platforms };
@@ -65,6 +86,7 @@ async function main() {
       version: { type: 'string' },
       url: { type: 'string' },
       file: { type: 'string' },
+      'file-name': { type: 'string' },
       date: { type: 'string' },
       arch: { type: 'string' },
       'min-os': { type: 'string' },
@@ -73,7 +95,7 @@ async function main() {
   });
   if (!values.platform || !values.version || !values.url) {
     throw new Error(
-      'Usage : npm run release:add -- --platform android --version 1.0.2 --url https://… [--file ./app.apk] [--arch universal] [--min-os "Android 9"] [--date 2026-10-20]',
+      'Usage : npm run release:add -- --platform android --version 1.0.2 --url https://… [--file ./app.apk [--file-name app.apk]] [--arch universal] [--min-os "Android 9"] [--date 2026-10-20]',
     );
   }
   const manifest = JSON.parse(await readFile(values.manifest, 'utf8'));
@@ -86,7 +108,7 @@ async function main() {
     minOsVersion: values['min-os'],
   };
   if (values.file) {
-    update.fileName = basename(values.file);
+    update.fileName = values['file-name'] ?? basename(values.file);
     update.fileSize = (await stat(values.file)).size;
     update.checksum = await sha256File(values.file);
   }

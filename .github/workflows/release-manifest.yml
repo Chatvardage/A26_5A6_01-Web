@@ -59,7 +59,7 @@ jobs:
           ARCH: ${{ inputs.architecture }}
           MIN_OS: ${{ inputs.min_os }}
         run: |
-          args=(--platform "$PLATFORM" --version "$VERSION" --url "$BUILD_URL" --file build.bin)
+          args=(--platform "$PLATFORM" --version "$VERSION" --url "$BUILD_URL" --file build.bin --file-name "$(basename "$BUILD_URL")")
           [ -n "$ARCH" ] && args+=(--arch "$ARCH")
           [ -n "$MIN_OS" ] && args+=(--min-os "$MIN_OS")
           node scripts/ajouter-release.mjs "${args[@]}"

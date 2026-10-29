@@ -25,6 +25,23 @@ describe('parseManifest', () => {
     });
   });
 
+  it('accepte un lien de boutique sans extension de fichier', () => {
+    const { releases, issues } = parseManifest({
+      platforms: [
+        {
+          platform: 'ios',
+          status: 'available',
+          version: '1.0.0',
+          releaseDate: '2026-10-20',
+          url: 'https://testflight.apple.com/join/abc123',
+          installSteps: ['Installer TestFlight'],
+        },
+      ],
+    });
+    expect(issues).toEqual([]);
+    expect(releases[0]?.status).toBe('available');
+  });
+
   it('accepte une entrée coming_soon minimale', () => {
     const { releases } = parseManifest({ platforms: [{ platform: 'ios', status: 'coming_soon' }] });
     expect(releases).toEqual([
@@ -45,6 +62,9 @@ describe('parseManifest', () => {
     ['hôte non autorisé', { url: 'https://evil.example/a.apk' }],
     ['hôte déguisé', { url: 'https://chatvardage.xyz.evil.example/a.apk' }],
     ['identifiants dans l’url', { url: 'https://chatvardage.xyz@evil.example/a.apk' }],
+    ['url en .zip sur notre hôte', { url: 'https://chatvardage.xyz/downloads/android/a.zip' }],
+    ['fileName en .zip', { fileName: 'chatvardage-1.0.2.zip' }],
+    ['fileName sans extension', { fileName: 'build.bin' }],
     ['port non standard', { url: 'https://chatvardage.xyz:8443/a.apk' }],
     ['url javascript', { url: 'javascript:alert(1)' }],
     ['version invalide', { version: 'abc' }],

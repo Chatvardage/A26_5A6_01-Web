@@ -104,7 +104,7 @@ Le site est alors accessible sur http://localhost:5173.
 
 ## Le manifeste `releases.json`
 
-Toutes les versions et tous les liens viennent de ce fichier. **Aucune URL ni aucun numéro de version
+Toutes les versions et tous les liens viennent de ce fichier. Un fichier hébergé sur `chatvardage.xyz` doit avoir l'extension de sa plateforme (`.apk`, `.exe`, `.dmg`, `.AppImage`, `.deb`) : voir `config/allowed-hosts.json` et [RELEASING.md](./RELEASING.md). **Aucune URL ni aucun numéro de version
 ne doit être codé en dur dans les composants.**
 
 ```json
