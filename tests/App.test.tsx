@@ -69,6 +69,10 @@ describe('App', () => {
     mockFetch(() => Promise.resolve({ ok: false, status: 500 }));
     render(<App />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de charger');
+    expect(screen.getByRole('link', { name: 'chatvardage@outlook.com' })).toHaveAttribute(
+      'href',
+      'mailto:chatvardage@outlook.com',
+    );
   });
 
   it('ne plante pas avec un manifeste invalide', async () => {

@@ -6,7 +6,8 @@ export function Header() {
         <span>Chatvardage</span>
       </a>
       <nav aria-label="Navigation principale">
-        <a href="#telechargements">Téléchargements</a>
+        <a href="/#telechargements">Téléchargements</a>
+        <a href="/guide-beta.html">Guide BETA</a>
       </nav>
     </header>
   );

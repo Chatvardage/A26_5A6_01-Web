@@ -2,7 +2,7 @@
 
 ## Signaler une vulnérabilité
 
-TODO : indiquer l'adresse de contact de l'équipe pour les signalements. En attendant, ouvrir un avis privé via l'onglet _Security_ du dépôt GitHub plutôt qu'une issue publique.
+Écrire à [chatvardage@outlook.com](mailto:chatvardage@outlook.com) pour signaler un problème ou une vulnérabilité. Ne transmettre ni mot de passe ni jeton de session. Pour un signalement sensible, un avis privé via l'onglet _Security_ du dépôt GitHub reste possible ; éviter les issues publiques.
 
 ## Ce que le site met en place
 

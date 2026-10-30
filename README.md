@@ -19,15 +19,15 @@ la version, la date de publication et les instructions d'installation.
 
 ## Plateformes prises en charge
 
-| Plateforme | Canal de distribution                  | Statut                                             |
-| ---------- | -------------------------------------- | -------------------------------------------------- |
-| Android    | APK direct hébergé sur le serveur OVH  | Bientôt disponible (TODO : publier le premier APK) |
-| Windows    | Installateur `.exe` sur le serveur OVH | Bientôt disponible                                 |
-| macOS      | Image disque `.dmg` sur le serveur OVH | Bientôt disponible                                 |
-| Linux      | `AppImage` sur le serveur OVH          | Bientôt disponible                                 |
-| iOS        | App Store / TestFlight                 | Bientôt disponible                                 |
+| Plateforme | Canal de distribution                  | Statut                                                   |
+| ---------- | -------------------------------------- | -------------------------------------------------------- |
+| Android    | APK direct sur le serveur OVH          | APK 1.1.0 hébergé et vérifié                             |
+| Windows    | Installateur `.exe` sur le serveur OVH | 2.2.0, x64, fichier hébergé et vérifié                   |
+| macOS      | Image disque `.dmg` sur le serveur OVH | 2.2.0, arm64 (Apple Silicon), fichier hébergé et vérifié |
+| Linux      | `AppImage` sur le serveur OVH          | 2.2.0, x64, fichier hébergé et vérifié                   |
+| iOS        | App Store / TestFlight                 | Bientôt disponible                                       |
 
-> Le statut réel de chaque build est défini dans `public/releases.json`. Au 2026-10-28, aucun build n'est encore publié : toutes les plateformes sont en `coming_soon`, et les fichiers (Windows 2.1.0, Android 1.0.2) seront ajoutés « en temps et lieu » selon [RELEASING.md](./RELEASING.md).
+> Le manifeste de cette branche prépare les quatre plateformes ci-dessus. Le site en production garde son ancien manifeste jusqu'au déploiement après revue et fusion. Les preuves et révisions des builds sont consignées dans [Distribution BETA](doc/distribution-beta.md) ; la procédure reste décrite dans [RELEASING.md](./RELEASING.md).
 
 ---
 
@@ -181,12 +181,12 @@ La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La m
 
 | Sujet                              | Détail                                                                                                                                                                                                                                                            | Action                                                                                                                             |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Aucun build publié                 | Toutes les plateformes sont en `coming_soon`. Le site n'a aucun fichier à proposer (Windows 2.1.0 et Android 1.0.2 existent comme tags, mais aucun `.exe` ni `.apk` n'est hébergé).                                                                               | Produire les builds, les envoyer dans `downloads/`, puis `npm run release:add` ([RELEASING.md](./RELEASING.md)).                   |
+| Distribution des builds            | Installateurs desktop 2.2.0 hébergés et vérifiés ; manifeste préparé dans feature/distribution-guide-beta. APK 1.1.0 hébergé et vérifié.                                                                                                                          | Fusionner la feature après validation, puis publier le site.                                                                       |
 | Réseau Wi-Fi qui filtre le domaine | Sur un Wi-Fi à filtre web, `http://chatvardage.xyz` est redirigé vers une page d'avertissement (`safebrowse.io`) et HTTPS échoue (`ERR_SSL_PROTOCOL_ERROR`). Le site répond 200 en LTE et depuis 6 pays testés. `api.chatvardage.xyz` peut subir le même blocage. | Faire autoriser ou catégoriser le domaine par l'administrateur du réseau. Mentionné dans [doc/guide-beta.md](./doc/guide-beta.md). |
 | Déploiement automatique inactif    | Les secrets GitHub `OVH_SSH_*` ne sont pas créés ; le déploiement se fait à la main (`rsync`).                                                                                                                                                                    | Créer les secrets ([RELEASING.md](./RELEASING.md)).                                                                                |
-| Support et contact                 | Le canal de support et le contact de sécurité sont des `TODO` dans `doc/guide-beta.md` et `SECURITY.md`.                                                                                                                                                          | À fournir par l'équipe.                                                                                                            |
+| Support et contact                 | chatvardage@outlook.com, visible sur le site et dans le guide.                                                                                                                                                                                                    | Renseigné.                                                                                                                         |
 | Lighthouse mobile                  | Pas encore mesuré (pas de navigateur dans l'environnement de développement).                                                                                                                                                                                      | Mesurer en production, viser ≥ 90.                                                                                                 |
-| Inscription et données de la BETA  | Inscription ouverte ou sur invitation, conservation des données, mot de passe oublié : à confirmer (`TODO` dans le guide).                                                                                                                                        | À préciser par l'équipe.                                                                                                           |
+| Inscription et mot de passe oublié | Inscription ouverte ; guide complété. Le fournisseur de courriel reste à configurer pour la réinitialisation.                                                                                                                                                     | Activer et tester l’envoi de courriel séparément.                                                                                  |
 | Licence                            | ISC supposée, à confirmer.                                                                                                                                                                                                                                        | À confirmer.                                                                                                                       |
 
 ## Critères d'acceptation
@@ -194,7 +194,7 @@ La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La m
 | Critère                                                        | État                                                                                 |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Site accessible publiquement en HTTPS                          | Fait côté serveur (certificat valide, redirection). À confirmer depuis un navigateur |
-| Lien fonctionnel vers la dernière version de chaque plateforme | À faire : aucun build publié                                                         |
+| Lien fonctionnel vers la dernière version de chaque plateforme | Liens des quatre plateformes vérifiés ; mise en ligne du site en attente             |
 | Version et plateforme identifiables avant le téléchargement    | Fait (cartes, testé)                                                                 |
 | Instructions et restrictions, surtout mobile                   | Fait (`releases.json`, `doc/guide-beta.md`)                                          |
 | Affichage et téléchargements sur ordinateur et téléphone       | Affichage prévu mobile-first ; téléchargements à tester avec de vrais builds         |
@@ -205,6 +205,10 @@ La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La m
 ## Guide pour les testeurs
 
 Le [guide de la BETA](./doc/guide-beta.md) explique, pour une personne non programmeuse, comment installer Chatvardage, créer un compte, échanger des messages et signaler un problème.
+
+La page `/guide-beta.html`, accessible dans la navigation et le pied de page, reprend les informations du guide : installation, compte, messages, rôles, limites, dépannage et mises à jour. Les versions et instructions d'installation sont lues dans `public/releases.json`. Le contact [chatvardage@outlook.com](mailto:chatvardage@outlook.com) reste visible même lorsque le manifeste ne charge pas.
+
+Le build génère deux pages HTML autonomes, compatibles avec la configuration nginx actuelle. Le guide indique explicitement que la réinitialisation par courriel attend encore la configuration du fournisseur sur la BETA. Les vérifications du rendu couvrent 320, 375, 768 et 1280 px.
 
 ## Design
 
