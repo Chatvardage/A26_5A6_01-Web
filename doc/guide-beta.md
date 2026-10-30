@@ -1,38 +1,43 @@
 # Guide de la BETA de Chatvardage
 
-Ce guide s'adresse à toute personne qui veut essayer Chatvardage, sans connaissance technique. Pour l'utiliser, il suffit d'un téléphone Android ou d'un ordinateur Windows : **il n'y a rien à cloner ni aucun serveur à démarrer.**
+Ce guide s'adresse à toute personne qui veut essayer Chatvardage, sans connaissance technique. Pour l'utiliser, il suffit d'un téléphone Android ou d'un ordinateur Windows, macOS ou Linux : **il n'y a rien à cloner ni aucun serveur à démarrer.**
 
 > **BETA** : l'application est en cours de test. Des bogues sont possibles. Lisez la section [Limites et avertissements](#limites-et-avertissements) avant de commencer.
+
+Ce guide est aussi accessible depuis le site : [Guide BETA](https://chatvardage.xyz/guide-beta.html), après publication de la branche feature. La page web lit les versions et les instructions d'installation dans le manifeste, afin de suivre les fichiers réellement distribués.
 
 ## Sommaire
 
 1. [Liens utiles](#liens-utiles)
 2. [Installer Chatvardage](#installer-chatvardage)
 3. [Créer un compte et se connecter](#créer-un-compte-et-se-connecter)
-4. [Autoriser les notifications](#autoriser-les-notifications)
+4. [Autorisations et rôles](#autorisations-et-rôles)
 5. [Échanger des messages](#échanger-des-messages)
-6. [Signaler un problème](#signaler-un-problème)
-7. [Limites et avertissements](#limites-et-avertissements)
-8. [Questions fréquentes](#questions-fréquentes)
+6. [Mettre à jour Chatvardage](#mettre-à-jour-chatvardage)
+7. [Signaler un problème](#signaler-un-problème)
+8. [Limites et avertissements](#limites-et-avertissements)
+9. [Questions fréquentes](#questions-fréquentes)
 
 ## Liens utiles
 
-| Besoin                                       | Lien                                                                             |
-| -------------------------------------------- | -------------------------------------------------------------------------------- |
-| Télécharger Chatvardage (Android et Windows) | https://chatvardage.xyz                                                          |
-| Support et signalement                       | **TODO : indiquer le canal de support (courriel, serveur Discord, formulaire…)** |
+| Besoin                                                   | Lien                                                                 |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| Télécharger Chatvardage (Android, Windows, macOS, Linux) | https://chatvardage.xyz                                              |
+| Signaler un problème                                     | Courriel : [chatvardage@outlook.com](mailto:chatvardage@outlook.com) |
 
-Sur la page de téléchargement, chaque carte indique la **version**, la **date**, la **taille** et la **version minimale du système** avant le clic. Prenez toujours la version affichée sur le site : ce guide correspond aux versions qui y sont distribuées.
+Sur la page de téléchargement, chaque carte indique la **version**, la **date**, la **taille** et, lorsqu’elle est connue, la **version minimale du système** avant le clic. Prenez toujours la version affichée sur le site : ce guide correspond aux versions qui y sont distribuées.
 
-| Plateforme        | Disponibilité de la BETA (au 2026-10-28)            |
-| ----------------- | --------------------------------------------------- |
-| Android           | Prévue : fichier APK. **Pas encore publié**         |
-| Windows           | Prévue : installateur `.exe`. **Pas encore publié** |
-| macOS, Linux, iOS | « Bientôt disponible » sur le site                  |
+Ce guide correspond aux versions suivantes :
 
-> **Important :** pour l'instant, toutes les cartes du site affichent « Bientôt disponible » et aucun fichier n'est téléchargeable. Les étapes d'installation ci-dessous s'appliqueront dès qu'un build sera publié sur le site.
->
-> TODO : inscrire ici les numéros de version publiés (Android et Windows) une fois les builds en ligne.
+| Plateforme                       | Fichier                                 | Version |
+| -------------------------------- | --------------------------------------- | ------- |
+| Android                          | Application `.apk`                      | 1.1.0   |
+| Windows                          | Installateur `.exe`                     | 2.2.0   |
+| macOS (Apple Silicon uniquement) | Image disque `.dmg`                     | 2.2.0   |
+| Linux                            | Fichier `AppImage`                      | 2.2.0   |
+| iOS                              | Non disponible (« Bientôt disponible ») | —       |
+
+Une carte qui affiche « Bientôt disponible » n'a pas encore de fichier à télécharger.
 
 ## Installer Chatvardage
 
@@ -60,13 +65,29 @@ Les mises à jour ne sont pas automatiques : pour obtenir une nouvelle version, 
 4. Si Windows affiche **« Windows a protégé votre ordinateur »** (SmartScreen), cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Cet avertissement apparaît parce que l'installateur n'est pas encore signé numériquement.
 5. Suivez l'assistant d'installation, puis lancez **Chatvardage** depuis le menu Démarrer.
 
+### Sur macOS
+
+1. Ouvrez https://chatvardage.xyz dans votre navigateur.
+2. Dans la carte **macOS**, cliquez sur **Télécharger Chatvardage … pour macOS**. Un fichier se termine par `.dmg`.
+3. Ouvrez le fichier `.dmg`, puis glissez **ChatVardage** dans le dossier **Applications**.
+4. Ouvrez **ChatVardage** depuis le dossier **Applications**. Comme l'application n'est pas encore signée par Apple, macOS refuse de l'ouvrir la première fois :
+   - fermez le message ;
+   - ouvrez **Réglages Système > Confidentialité et sécurité** ;
+   - en bas de la page, à côté du message concernant ChatVardage, cliquez sur **Ouvrir quand même**, puis confirmez avec votre mot de passe.
+5. Les fois suivantes, l'application s'ouvre normalement.
+
+### Sur Linux
+
+1. Ouvrez https://chatvardage.xyz dans votre navigateur.
+2. Dans la carte **Linux**, cliquez sur **Télécharger Chatvardage … pour Linux**. Un fichier se termine par `.AppImage`.
+3. Rendez le fichier exécutable : clic droit sur le fichier, **Propriétés > Permissions**, cochez **Autoriser l'exécution du fichier comme un programme**.
+4. Double-cliquez sur le fichier pour lancer Chatvardage. Il n'y a rien d'autre à installer.
+
 > Téléchargez toujours Chatvardage depuis https://chatvardage.xyz. Chaque carte du site affiche l'empreinte SHA-256 du fichier : elle permet de vérifier qu'il n'a pas été modifié (facultatif).
 
 ## Créer un compte et se connecter
 
-Chatvardage fonctionne avec un **compte** : vous le créez vous-même dans l'application, aucune invitation n'est nécessaire pour s'inscrire.
-
-> TODO : confirmer si l'inscription reste ouverte à tous pendant la BETA ou si un code d'invitation est exigé, et mettre à jour cette section.
+Chatvardage fonctionne avec un **compte** : vous le créez vous-même dans l'application, aucune invitation n'est nécessaire pour s'inscrire. Un même compte fonctionne sur le téléphone et sur l'ordinateur.
 
 ### Créer un compte
 
@@ -86,7 +107,9 @@ Chatvardage fonctionne avec un **compte** : vous le créez vous-même dans l'app
 
 Votre session se renouvelle automatiquement. Si l'application affiche « Votre session a expiré », reconnectez-vous. Pour vous déconnecter, ouvrez les **Paramètres** (Préférences) puis choisissez la déconnexion. Vous pouvez aussi y modifier votre mot de passe, votre photo et votre alias.
 
-## Autoriser les notifications
+## Autorisations et rôles
+
+### Autorisations de l'appareil
 
 - **Android** : à la première connexion, Android demande l'autorisation d'envoyer des notifications. Touchez **Autoriser**. Plus tard, vous pouvez les activer dans **Paramètres > Notifications** de Chatvardage, ou dans les paramètres Android de l'application.
 - **Windows** : les paramètres de notifications se trouvent dans l'application (icône de notifications) ; vérifiez aussi que les notifications ne sont pas coupées dans Windows (mode « Ne pas déranger »).
@@ -94,6 +117,19 @@ Votre session se renouvelle automatiquement. Si l'application affiche « Votre s
 Même sans notification, une **pastille** de messages non lus reste visible dans l'application.
 
 Chatvardage ne demande **aucun accès** à votre appareil photo, à votre micro ni à votre position. La galerie de photos n'est utilisée que si vous choisissez vous-même une photo de profil.
+
+### Rôles dans un serveur
+
+Ce que vous pouvez faire dépend de votre rôle dans chaque serveur. Les boutons d'une action qui ne vous est pas permise n'apparaissent pas.
+
+| Rôle           | Ce qu'il permet                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Membre         | Lire et écrire dans les salons, modifier ou supprimer ses propres messages, quitter le serveur                    |
+| Modérateur     | En plus : supprimer les messages des autres, créer des salons, inviter des personnes et expulser un simple membre |
+| Propriétaire   | En plus : renommer ou supprimer le serveur, le rendre public ou privé, nommer ou retirer les modérateurs          |
+| Administrateur | Équipe Chatvardage : gère l'ensemble de la BETA                                                                   |
+
+Vous devenez propriétaire d'un serveur en le créant. Dans le serveur **Chatvardage**, où tout le monde est inscrit automatiquement, seuls les administrateurs écrivent dans `#annonces`.
 
 ## Échanger des messages
 
@@ -126,15 +162,28 @@ Au premier lancement, un message de bienvenue vous présente l'application. Voic
 
 L'onglet **Recherche** permet de chercher dans vos conversations et vos serveurs.
 
+## Mettre à jour Chatvardage
+
+Les mises à jour ne sont pas automatiques. Quand le site affiche une version plus récente que la vôtre (voir [Comment savoir quelle version j'ai ?](#questions-fréquentes)) :
+
+- **Android** : téléchargez le nouvel `.apk` et installez-le par-dessus l'ancien, sans désinstaller.
+- **Windows** : lancez le nouvel installateur `.exe`.
+- **macOS** : glissez la nouvelle version dans **Applications** et choisissez **Remplacer**.
+- **Linux** : remplacez l'ancien fichier `.AppImage` par le nouveau.
+
+Vos comptes, serveurs, salons et messages sont conservés sur le serveur : rien n'est perdu à la mise à jour. Votre session et vos préférences d'affichage restent aussi enregistrées sur l'appareil. En revanche, **désinstaller** l'application efface la session : il faudra vous reconnecter.
+
 ## Signaler un problème
 
-Aucun bouton de signalement n'est encore intégré à l'application. Écrivez-nous plutôt via le canal de support : **TODO : indiquer le canal (courriel, Discord, formulaire…)**.
+Aucun bouton de signalement n'est encore intégré à l'application. Écrivez-nous à [chatvardage@outlook.com](mailto:chatvardage@outlook.com).
+
+Si Chatvardage ne répond plus du tout, l'équipe est probablement déjà au courant : les pannes du serveur sont détectées automatiquement et nous sommes alertés aussitôt. Vous pouvez quand même nous écrire pour nous dire ce que vous avez constaté.
 
 Pour qu'on puisse corriger rapidement, indiquez dans votre message :
 
 1. **Ce que vous vouliez faire** et **ce qui s'est passé** (par exemple : « j'ai touché Envoyer, rien ne s'est passé »).
 2. **Quand** c'est arrivé (date et heure).
-3. **Votre appareil** : modèle du téléphone ou version de Windows, et la **version de Chatvardage** (celle du fichier téléchargé).
+3. **Votre appareil** : modèle du téléphone ou système de l'ordinateur, et la **version de Chatvardage** (voir [Comment savoir quelle version j'ai ?](#questions-fréquentes)).
 4. **Une capture d'écran** si possible. Cachez-y tout ce qui est privé.
 5. Si le problème est reproductible, les **étapes** pour le refaire.
 
@@ -143,11 +192,12 @@ Pour qu'on puisse corriger rapidement, indiquez dans votre message :
 ## Limites et avertissements
 
 - **BETA** : des bogues, des lenteurs et des changements sont normaux. Ne confiez pas à Chatvardage d'informations sensibles ou confidentielles. Les comptes et messages de la BETA seront conservés à la fin de la période de test.
-- **Installation hors des boutiques** : l'APK Android n'est pas publié sur le Play Store et l'installateur Windows n'est pas signé. Les avertissements Play Protect et SmartScreen décrits plus haut sont donc attendus ; n'installez que le fichier téléchargé depuis https://chatvardage.xyz.
+- **Installation hors des boutiques** : l'APK Android n'est pas publié sur le Play Store et les applications Windows et macOS ne sont pas signées. Les avertissements Play Protect, SmartScreen et macOS décrits plus haut sont donc attendus ; n'installez que le fichier téléchargé depuis https://chatvardage.xyz.
 - **Pas de notification quand l'application est fermée** (Android) : les alertes ne fonctionnent que lorsque l'application est ouverte ou active en arrière-plan. Les pastilles de non-lus restent visibles dans l'application.
 - **Connexion Internet requise** : il n'y a pas de mode hors ligne ; sans réseau, l'application affiche « Impossible de joindre le serveur ».
 - **Mises à jour manuelles** : il faut retélécharger la nouvelle version depuis le site.
-- **Plateformes** : iOS, macOS et Linux ne sont pas encore disponibles (ils apparaissent comme « Bientôt disponible »).
+- **Plateformes** : iOS n'est pas encore disponible (« Bientôt disponible »).
+- **Brouillons** : un message commencé mais non envoyé est conservé tant que l'application reste ouverte, pas après sa fermeture.
 - **Limites d'usage** : envoyer trop de messages trop vite affiche « Vous envoyez des messages trop rapidement » ; patientez un instant. Une session reste active tant que vous ne vous déconnectez pas.
 - **Supprimer son compte** : possible depuis les **Paramètres** de l'application (« Supprimer mon compte »).
 
@@ -165,6 +215,13 @@ Pour qu'on puisse corriger rapidement, indiquez dans votre message :
 
 **« Je n'ai pas reçu de notification »** : vérifiez l'autorisation dans les paramètres de l'application et du téléphone ; sur Android, l'application doit être ouverte (voir les limites).
 
-**« J'ai oublié mon mot de passe »** : TODO : indiquer la procédure de récupération, ou contacter le support.
+**« J'ai oublié mon mot de passe »** : la réinitialisation par courriel n'est pas encore activée sur la BETA : le fournisseur d'envoi reste à configurer. Écrivez à [chatvardage@outlook.com](mailto:chatvardage@outlook.com), sans jamais transmettre votre mot de passe.
 
-**« Comment savoir quelle version j'ai ? »** : comparez avec la version affichée sur la carte de votre plateforme sur https://chatvardage.xyz. Si une version plus récente est affichée, téléchargez-la et installez-la.
+**« Comment savoir quelle version j'ai ? »** :
+
+- **Android** : **Paramètres > Applications > Chatvardage** ; la version est en bas de la page.
+- **Windows** : **Paramètres > Applications > Applications installées**, ligne ChatVardage.
+- **macOS** : dans **Applications**, clic droit sur ChatVardage, **Lire les informations**.
+- **Linux** : la version figure dans le nom du fichier `.AppImage`.
+
+Comparez-la avec la version affichée sur la carte de votre plateforme sur https://chatvardage.xyz. Si le site affiche une version plus récente, [mettez à jour](#mettre-à-jour-chatvardage).

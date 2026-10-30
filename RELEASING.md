@@ -106,6 +106,10 @@ L'entrée iOS existe déjà en `coming_soon`. Le workflow _Mise à jour du manif
 
 ## 5. Déployer le site
 
+Le build Vite produit deux pages statiques : `index.html` et `guide-beta.html`. Le script de déploiement envoie les deux après leurs assets communs ; aucun fallback SPA ni changement nginx n'est requis. Vérifier aussi l'accès direct à `/guide-beta.html`, le retour aux téléchargements et le contact par courriel après publication.
+
+Pour préparer une release dans une branche feature, téléverser les fichiers sans remplacer les versions existantes et vérifier leurs SHA-256 avant de modifier le manifeste. Ne pas déployer `dist/` ni fusionner dans `main` tant que la branche reste en revue. Les fichiers peuvent déjà être hébergés dans `downloads/` ; seul le manifeste publié les présente aux visiteurs.
+
 1. Ouvrir une pull request vers `develop`, vérifier que le CI passe, puis fusionner.
 2. Fusionner `develop` dans `main` : le workflow **Déploiement** construit le site et l'envoie par `rsync` sur le serveur, puis vérifie `https://chatvardage.xyz/` et `releases.json`.
 
@@ -165,11 +169,13 @@ Voir aussi [SECURITY.md](./SECURITY.md) pour le durcissement du serveur.
 | Test depuis un poste filtré peu fiable                        | Le réseau intercepte HTTP et TLS                                                                                               | Tester avec [check-host.net](https://check-host.net) ou depuis le serveur (`ssh` puis `curl`).                    |
 | Avertissement nginx `protocol options redefined for [::]:443` | Le bloc API n'active pas `http2` sur la même adresse                                                                           | Sans effet, ignorer.                                                                                              |
 
-## État du serveur (2026-10-28)
+## État du serveur (actualisé le 30 octobre 2026)
 
 - Site déployé dans `/var/www/chatvardage/site/`, dossiers `downloads/android` et `downloads/windows` créés.
 - Courriel de contact Let's Encrypt : celui du projet (enregistré avec `certbot update_account`).
-- Pas de fichier dans `downloads/` : aucun build publié.
+- Installateurs desktop 2.2.0 disponibles dans `downloads/windows`, `downloads/macos` et `downloads/linux` ; téléchargements HTTPS, tailles et SHA-256 vérifiés. macOS : Apple Silicon arm64 uniquement ; Windows/Linux : x64. Le manifeste et le guide restent dans la branche feature, sans déploiement du site.
 - DNS (zone Cloudflare, en « DNS only ») : `A chatvardage.xyz` et `CNAME www` vers `54.39.108.185`.
 - Certificat Let's Encrypt `chatvardage.xyz` + `www` (webroot `/var/www/certbot`), renouvelé par certbot ; le hook `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` recharge nginx.
 - nginx : `deploy/nginx.conf` installé dans `sites-available/chatvardage-site`, `deploy/nginx-http-directives.conf` dans `conf.d/chatvardage-limits.conf`, et les deux snippets d'en-têtes dans `/etc/nginx/snippets/`. nginx 1.24 : pas de directive `http2 on` (utiliser `listen 443 ssl http2`). `deploy/nginx-http-temporaire.conf` ne sert plus qu'en secours (HTTP seulement).
+
+L’APK Android 1.1.0 est également hébergé dans `downloads/android` : téléchargement HTTPS, taille et SHA-256 vérifiés. Les sources, révisions et contrôles sont consignés dans [Distribution BETA](doc/distribution-beta.md).
