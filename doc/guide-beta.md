@@ -158,6 +158,19 @@ Au premier lancement, un message de bienvenue vous présente l'application. Voic
 - Sur téléphone, **appuyez longtemps** sur l'un de vos messages pour le **modifier** ou le **supprimer pour tout le monde**.
 - Les modérateurs peuvent supprimer le message d'une autre personne.
 
+### Répondre à un message
+
+- Sur ordinateur, survolez le message puis cliquez sur **Répondre**. L'aperçu de la réponse apparaît au-dessus de la zone de saisie ; la croix l'annule sans effacer votre texte.
+- Sur téléphone, **glissez** le message de l'autre personne vers la droite (le vôtre vers la gauche), ou choisissez **Répondre** dans le menu d'appui long.
+- Votre message affiche l'auteur et un extrait du message d'origine. Si ce dernier est supprimé, la réponse l'indique sans en montrer le contenu.
+
+### Réagir avec un emoji
+
+- Une personne a **une seule réaction par message**. En choisir une autre remplace la précédente ; rechoisir la même la retire.
+- Sur ordinateur, **double-cliquez** un message pour ajouter ou retirer ❤️, ou ouvrez le sélecteur d'emojis depuis la barre d'actions du message.
+- Sur téléphone, **appuyez deux fois** sur un message pour ❤️, ou **appuyez longtemps** pour choisir un emoji dans la barre ou dans le sélecteur complet.
+- Les réactions s'affichent sous le message avec leur compteur. Touchez-les pour ouvrir le panneau **Réactions** : il liste les personnes et permet de retirer la vôtre.
+
 ### Retrouver un message
 
 L'onglet **Recherche** permet de chercher dans vos conversations et vos serveurs.
