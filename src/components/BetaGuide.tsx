@@ -131,6 +131,29 @@ export function BetaGuide() {
             appuyez longtemps sur l’un de vos messages pour le modifier ou le supprimer pour tout le
             monde.
           </p>
+          <h3>Répondre à un message</h3>
+          <p>
+            Sur ordinateur, survolez le message puis cliquez sur « Répondre » : l’aperçu de la
+            réponse apparaît au-dessus de la zone de saisie, et la croix l’annule sans effacer votre
+            texte. Sur téléphone, glissez le message d’une autre personne vers la droite (le vôtre
+            vers la gauche), ou choisissez « Répondre » dans le menu d’appui long.
+          </p>
+          <p>
+            Votre message affiche l’auteur et un extrait du message d’origine. Si ce dernier est
+            supprimé, la réponse l’indique sans en montrer le contenu.
+          </p>
+          <h3>Réagir avec un emoji</h3>
+          <p>
+            Une personne a une seule réaction par message : en choisir une autre remplace la
+            précédente, et rechoisir la même la retire. Sur ordinateur, double-cliquez un message
+            pour ajouter ou retirer ❤️, ou ouvrez le sélecteur d’emojis depuis la barre d’actions du
+            message. Sur téléphone, appuyez deux fois sur un message pour ❤️, ou appuyez longtemps
+            pour choisir un emoji dans la barre ou dans le sélecteur complet.
+          </p>
+          <p>
+            Les réactions s’affichent sous le message avec leur compteur. Touchez-les pour ouvrir le
+            panneau « Réactions » : il liste les personnes et permet de retirer la vôtre.
+          </p>
         </section>
         <section
           id="autorisations"
