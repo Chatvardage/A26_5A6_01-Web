@@ -29,7 +29,23 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Vérifier les secrets de déploiement
+        id: secrets
+        env:
+          SSH_KEY: ${{ secrets.OVH_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.OVH_SSH_KNOWN_HOSTS }}
+          SSH_USER: ${{ secrets.OVH_SSH_USER }}
+          SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
+          DEPLOY_PATH: ${{ secrets.OVH_DEPLOY_PATH }}
+        run: |
+          if [ -n "$SSH_KEY" ] && [ -n "$SSH_KNOWN_HOSTS" ] && [ -n "$SSH_USER" ] && [ -n "$SSH_HOST" ] && [ -n "$DEPLOY_PATH" ]; then
+            echo "presents=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "presents=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secrets de déploiement OVH absents : le site n'est pas publié par ce workflow, utiliser scripts/deployer.sh (voir RELEASING.md)"
+          fi
       - name: Préparer SSH
+        if: ${{ steps.secrets.outputs.presents == 'true' }}
         env:
           SSH_KEY: ${{ secrets.OVH_SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.OVH_SSH_KNOWN_HOSTS }}
@@ -39,6 +55,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
       - name: Envoyer le site
+        if: ${{ steps.secrets.outputs.presents == 'true' }}
         env:
           SSH_USER: ${{ secrets.OVH_SSH_USER }}
           SSH_HOST: ${{ secrets.OVH_SSH_HOST }}
@@ -47,10 +64,11 @@ jobs:
           export DEPLOY_SSH="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
           scripts/deployer.sh "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}"
       - name: Vérifier le déploiement
+        if: ${{ steps.secrets.outputs.presents == 'true' }}
         run: |
           curl -fsS --proto '=https' https://chatvardage.xyz/ > /dev/null
           curl -fsS --proto '=https' https://chatvardage.xyz/releases.json | node -e "JSON.parse(require('fs').readFileSync(0,'utf8'))"
           curl -fsSI --proto '=https' https://chatvardage.xyz/ | grep -i '^strict-transport-security'
       - name: Supprimer la clé
-        if: always()
+        if: ${{ always() && steps.secrets.outputs.presents == 'true' }}
         run: rm -f ~/.ssh/deploy_key
