@@ -15,7 +15,7 @@ on:
 
 jobs:
   notify-discord:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, chatvardage-local]
 
     steps:
       - name: Notification Discord

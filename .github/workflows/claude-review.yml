@@ -11,7 +11,7 @@ permissions:
 jobs:
   claude-review:
     if: ${{ github.actor != 'dependabot[bot]' && (github.head_ref != 'develop' || github.base_ref != 'main') }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, chatvardage-local]
     outputs:
       fallback_required: ${{ steps.review.outcome != 'success' || steps.review.outputs.fallback_required == 'true' }}
 
@@ -48,7 +48,7 @@ jobs:
       fallback_required: ${{ steps.copilot-review.outcome != 'success' || steps.post-review.outcome != 'success' }}
     needs: claude-review
     if: ${{ always() && !cancelled() && (needs.claude-review.result == 'failure' || needs.claude-review.outputs.fallback_required == 'true') }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, chatvardage-local]
 
     steps:
       - name: Checkout code
