@@ -47,6 +47,8 @@ describe('Guide BETA', () => {
     expect(
       screen.getByRole('heading', { name: 'Créer un compte et se connecter' }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Répondre à un message' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Réagir avec un emoji' })).toBeInTheDocument();
     expect(
       screen
         .getAllByRole('link', { name: 'chatvardage@outlook.com' })

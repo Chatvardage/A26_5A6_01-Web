@@ -113,7 +113,7 @@ Pour préparer une release dans une branche feature, téléverser les fichiers s
 1. Ouvrir une pull request vers `develop`, vérifier que le CI passe, puis fusionner.
 2. Fusionner `develop` dans `main` : le workflow **Déploiement** construit le site et l'envoie par `rsync` sur le serveur, puis vérifie `https://chatvardage.xyz/` et `releases.json`.
 
-Secrets du dépôt, à créer dans l'environnement `production` : `OVH_SSH_HOST`, `OVH_SSH_USER`, `OVH_SSH_KEY` (clé privée dédiée au déploiement), `OVH_SSH_KNOWN_HOSTS` (sortie de `ssh-keyscan <hôte>`), `OVH_DEPLOY_PATH` (`/var/www/chatvardage/site`).
+Sans ces secrets, le workflow construit et teste le site, puis signale par un avertissement que la publication reste manuelle, sans échouer. Secrets du dépôt, à créer dans l'environnement `production` : `OVH_SSH_HOST`, `OVH_SSH_USER`, `OVH_SSH_KEY` (clé privée dédiée au déploiement), `OVH_SSH_KNOWN_HOSTS` (sortie de `ssh-keyscan <hôte>`), `OVH_DEPLOY_PATH` (`/var/www/chatvardage/site`).
 
 Le déploiement (workflow ou manuel) passe par `scripts/deployer.sh`, qui évite la page blanche pendant une mise à jour : les nouveaux fichiers `assets/` (noms avec empreinte) sont envoyés **en premier** sans rien supprimer, puis `index.html`, `releases.json` et les icônes sont remplacés, et seuls les assets retirés du site depuis plus de 7 jours sont purgés (`ASSET_RETENTION_DAYS`). Le fichier `assets/.courants` (non servi : nginx refuse les fichiers cachés) liste les assets du dernier déploiement. Un asset qui en disparaît est « retiré » : sa date est mise à jour à ce moment, et les 7 jours comptent depuis ce retrait, même si le site est resté longtemps sans déploiement. Les assets du déploiement courant sont retouchés à chaque fois : redéployer un ancien `dist` ne supprime jamais ses propres fichiers. Sur un site déployé avant ce suivi, la rétention démarre au premier déploiement. Un navigateur qui a encore l'ancienne page trouve donc toujours ses fichiers, et une interruption laisse un site cohérent.
 
@@ -169,13 +169,13 @@ Voir aussi [SECURITY.md](./SECURITY.md) pour le durcissement du serveur.
 | Test depuis un poste filtré peu fiable                        | Le réseau intercepte HTTP et TLS                                                                                               | Tester avec [check-host.net](https://check-host.net) ou depuis le serveur (`ssh` puis `curl`).                    |
 | Avertissement nginx `protocol options redefined for [::]:443` | Le bloc API n'active pas `http2` sur la même adresse                                                                           | Sans effet, ignorer.                                                                                              |
 
-## État du serveur (actualisé le 30 octobre 2026)
+## État du serveur (actualisé le 10 novembre 2026)
 
 - Site déployé dans `/var/www/chatvardage/site/`, dossiers `downloads/android` et `downloads/windows` créés.
 - Courriel de contact Let's Encrypt : celui du projet (enregistré avec `certbot update_account`).
-- Installateurs desktop 2.2.0 disponibles dans `downloads/windows`, `downloads/macos` et `downloads/linux` ; téléchargements HTTPS, tailles et SHA-256 vérifiés. macOS : Apple Silicon arm64 uniquement ; Windows/Linux : x64. Le manifeste et le guide restent dans la branche feature, sans déploiement du site.
+- Installateurs desktop 2.3.0 disponibles dans `downloads/windows`, `downloads/macos` et `downloads/linux` ; téléchargements HTTPS, tailles et SHA-256 vérifiés depuis le serveur. Les installateurs 2.2.0 y restent. macOS : Apple Silicon arm64 uniquement ; Windows/Linux : x64. Le manifeste de la version 1.1.0 du site, qui les annonce, est publié avec le déploiement du site.
 - DNS (zone Cloudflare, en « DNS only ») : `A chatvardage.xyz` et `CNAME www` vers `54.39.108.185`.
 - Certificat Let's Encrypt `chatvardage.xyz` + `www` (webroot `/var/www/certbot`), renouvelé par certbot ; le hook `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` recharge nginx.
 - nginx : `deploy/nginx.conf` installé dans `sites-available/chatvardage-site`, `deploy/nginx-http-directives.conf` dans `conf.d/chatvardage-limits.conf`, et les deux snippets d'en-têtes dans `/etc/nginx/snippets/`. nginx 1.24 : pas de directive `http2 on` (utiliser `listen 443 ssl http2`). `deploy/nginx-http-temporaire.conf` ne sert plus qu'en secours (HTTP seulement).
 
-L’APK Android 1.1.0 est également hébergé dans `downloads/android` : téléchargement HTTPS, taille et SHA-256 vérifiés. Les sources, révisions et contrôles sont consignés dans [Distribution BETA](doc/distribution-beta.md).
+L’APK Android 1.2.0 est également hébergé dans `downloads/android` : téléchargement HTTPS, taille et SHA-256 vérifiés depuis le serveur. L’APK 1.1.0 y reste. Les sources, révisions et contrôles sont consignés dans [Distribution BETA](doc/distribution-beta.md).
