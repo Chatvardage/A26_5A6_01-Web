@@ -11,7 +11,7 @@ permissions:
 jobs:
   claude-review:
     if: ${{ github.actor != 'dependabot[bot]' && (github.head_ref != 'develop' || github.base_ref != 'main') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_CI || '"ubuntu-latest"') }}
     outputs:
       fallback_required: ${{ steps.review.outcome != 'success' || steps.review.outputs.fallback_required == 'true' }}
 
@@ -48,7 +48,7 @@ jobs:
       fallback_required: ${{ steps.copilot-review.outcome != 'success' || steps.post-review.outcome != 'success' }}
     needs: claude-review
     if: ${{ always() && !cancelled() && (needs.claude-review.result == 'failure' || needs.claude-review.outputs.fallback_required == 'true') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.RUNNER_CI || '"ubuntu-latest"') }}
 
     steps:
       - name: Checkout code
@@ -91,7 +91,7 @@ jobs:
           && github.event.pull_request.head.repo.full_name == github.repository
           && (needs.copilot-fallback-review.result == 'failure'
               || needs.copilot-fallback-review.outputs.fallback_required == 'true') }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.RUNNER_CI || '"ubuntu-24.04"') }}
     environment: codex-review
     concurrency:
       group: codex-plus-auth-${{ github.repository }}
@@ -111,10 +111,12 @@ jobs:
 
       - name: Prepare read-only sandbox
         run: |
-          sudo apt-get update
-          sudo apt-get install -y bubblewrap apparmor-profiles apparmor-utils
-          sudo install -m 0644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/bwrap-userns-restrict
-          sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
+          if ! command -v bwrap >/dev/null || [ ! -f /etc/apparmor.d/bwrap-userns-restrict ]; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap apparmor-profiles apparmor-utils
+            sudo install -m 0644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/bwrap-userns-restrict
+            sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
+          fi
           bwrap --ro-bind / / --unshare-user --unshare-pid --unshare-net --proc /proc -- cat AGENTS.md > /dev/null
 
       - name: Install Codex CLI
