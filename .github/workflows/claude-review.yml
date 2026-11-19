@@ -111,9 +111,11 @@ jobs:
 
       - name: Prepare read-only sandbox
         run: |
-          if ! command -v bwrap >/dev/null || [ ! -f /etc/apparmor.d/bwrap-userns-restrict ]; then
+          if ! command -v bwrap >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y bubblewrap apparmor-profiles apparmor-utils
+          fi
+          if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ] && [ ! -f /etc/apparmor.d/bwrap-userns-restrict ]; then
             sudo install -m 0644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/bwrap-userns-restrict
             sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
           fi
