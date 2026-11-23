@@ -8,7 +8,7 @@ export function Footer({ updatedAt }: { updatedAt?: string }) {
         <a href="mailto:chatvardage@outlook.com">chatvardage@outlook.com</a>.
       </p>
       <p>
-        <a href="/guide-beta.html">Consulter le guide de la BETA</a>
+        <a href="/guide-beta.html">Consulter le guide d’utilisation</a>
       </p>
       {updatedAt && (
         <p>
