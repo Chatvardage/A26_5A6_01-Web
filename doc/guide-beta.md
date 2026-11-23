@@ -4,7 +4,7 @@ Ce guide s'adresse à toute personne qui veut essayer Chatvardage, sans connaiss
 
 > **BETA** : l'application est en cours de test. Des bogues sont possibles. Lisez la section [Limites et avertissements](#limites-et-avertissements) avant de commencer.
 
-Ce guide est aussi accessible depuis le site : [Guide BETA](https://chatvardage.xyz/guide-beta.html), après publication de la branche feature. La page web lit les versions et les instructions d'installation dans le manifeste, afin de suivre les fichiers réellement distribués.
+Ce guide est aussi accessible depuis le site : [Guide d’utilisation](https://chatvardage.xyz/guide-beta.html), après publication de la branche feature. La page web lit les versions et les instructions d'installation dans le manifeste, afin de suivre les fichiers réellement distribués.
 
 ## Sommaire
 

@@ -11,7 +11,7 @@ const sections = [
   ['compte', 'Créer un compte'],
   ['messages', 'Échanger des messages'],
   ['autorisations', 'Autorisations et rôles'],
-  ['limites', 'Limites de la BETA'],
+  ['limites', 'Avant de commencer'],
   ['questions', 'Questions fréquentes'],
   ['contact', 'Signaler un problème'],
 ] as const;
@@ -27,10 +27,9 @@ export function BetaGuide() {
       <Header />
       <main id="contenu" className="guide">
         <header className="hero">
-          <span className="badge badge--accent">Pour les testeurs</span>
-          <h1>Bienvenue dans la BETA</h1>
+          <h1>Guide d’utilisation</h1>
           <p className="hero__lead">
-            De l’installation au premier message, tout pour essayer Chatvardage sur votre téléphone
+            De l’installation au premier message, tout pour utiliser Chatvardage sur votre téléphone
             ou votre ordinateur.
           </p>
           <a className="button" href="/#telechargements">
@@ -193,7 +192,7 @@ export function BetaGuide() {
             </div>
             <div>
               <dt>Administrateur</dt>
-              <dd>Membre de l’équipe responsable de l’ensemble de la BETA.</dd>
+              <dd>Membre de l’équipe responsable de Chatvardage.</dd>
             </div>
           </dl>
         </section>
@@ -241,9 +240,10 @@ export function BetaGuide() {
           <details className="guide__question">
             <summary>J’ai oublié mon mot de passe</summary>
             <p>
-              La réinitialisation par courriel n’est pas encore activée sur la BETA. Contactez-nous
-              à <a href="mailto:chatvardage@outlook.com">chatvardage@outlook.com</a>. Ne nous
-              envoyez jamais votre mot de passe.
+              Utilisez « Mot de passe oublié » si cette option est offerte. Si le lien ne vous
+              parvient pas, écrivez-nous à{' '}
+              <a href="mailto:chatvardage@outlook.com">chatvardage@outlook.com</a>. Ne nous envoyez
+              jamais votre mot de passe.
             </p>
           </details>
           <details className="guide__question">
