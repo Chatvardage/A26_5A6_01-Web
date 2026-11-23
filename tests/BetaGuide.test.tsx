@@ -33,7 +33,7 @@ describe('Guide d’utilisation', () => {
       'Bientôt disponible',
     );
     expect(screen.getByRole('navigation', { name: 'Sommaire du guide' })).toBeInTheDocument();
-    expect(screen.getByText(/Mot de passe oublié.*option est offerte/)).toBeInTheDocument();
+    expect(screen.getByText(/Mot de passe oublié.*suivez le lien reçu/)).toBeInTheDocument();
   });
 
   it('garde le guide et le contact accessibles si les versions ne chargent pas', async () => {

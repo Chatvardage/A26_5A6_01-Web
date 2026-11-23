@@ -89,11 +89,13 @@ export function BetaGuide() {
             <li>Ouvrez Chatvardage, puis choisissez « Créer un compte » ou « S’inscrire ».</li>
             <li>
               Entrez un pseudo de 3 à 20 caractères (lettres, chiffres, tiret ou soulignement),
-              votre courriel et un mot de passe de 8 à 128 caractères. Confirmez le mot de passe.
+              votre courriel et un mot de passe de 8 à 128 caractères, avec des lettres et au moins
+              un chiffre ou un symbole. Confirmez le mot de passe.
             </li>
             <li>
-              Inscrivez-vous, puis connectez-vous avec votre identifiant et votre mot de passe.
-              Aucune invitation n’est nécessaire pour créer un compte.
+              Inscrivez-vous, ouvrez le lien de confirmation reçu par courriel, puis connectez-vous
+              avec votre identifiant et votre mot de passe. Aucune invitation n’est nécessaire pour
+              créer un compte.
             </li>
           </ol>
           <p>
@@ -240,8 +242,8 @@ export function BetaGuide() {
           <details className="guide__question">
             <summary>J’ai oublié mon mot de passe</summary>
             <p>
-              Utilisez « Mot de passe oublié » si cette option est offerte. Si le lien ne vous
-              parvient pas, écrivez-nous à{' '}
+              Touchez « Mot de passe oublié » à l’écran de connexion et suivez le lien reçu par
+              courriel. S’il ne vous parvient pas après quelques minutes, écrivez-nous à{' '}
               <a href="mailto:chatvardage@outlook.com">chatvardage@outlook.com</a>. Ne nous envoyez
               jamais votre mot de passe.
             </p>

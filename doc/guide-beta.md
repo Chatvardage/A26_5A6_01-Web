@@ -95,9 +95,10 @@ Chatvardage fonctionne avec un **compte** : vous le créez vous-même dans l'app
 2. Remplissez les champs :
    - **Pseudo** : 3 à 20 caractères (lettres, chiffres, `_` ou `-`). C'est le nom que les autres verront.
    - **Courriel** : une adresse valide.
-   - **Mot de passe** : de 8 à 128 caractères.
+   - **Mot de passe** : de 8 à 128 caractères, avec des lettres et au moins un chiffre ou un symbole ; les mots de passe trop courants sont refusés.
    - **Confirmation du mot de passe** : le même mot de passe.
 3. Touchez **S'inscrire**. Si le pseudo ou le courriel est déjà pris, un message vous le dit : essayez-en un autre.
+4. Ouvrez le lien de confirmation reçu par courriel, puis connectez-vous. S'il n'arrive pas, touchez **Renvoyer le lien** à l'écran de connexion.
 
 ### Se connecter
 
@@ -228,7 +229,7 @@ Pour qu'on puisse corriger rapidement, indiquez dans votre message :
 
 **« Je n'ai pas reçu de notification »** : vérifiez l'autorisation dans les paramètres de l'application et du téléphone ; sur Android, l'application doit être ouverte (voir les limites).
 
-**« J'ai oublié mon mot de passe »** : la réinitialisation par courriel n'est pas encore activée sur la BETA : le fournisseur d'envoi reste à configurer. Écrivez à [chatvardage@outlook.com](mailto:chatvardage@outlook.com), sans jamais transmettre votre mot de passe.
+**« J'ai oublié mon mot de passe »** : touchez **Mot de passe oublié** à l'écran de connexion et suivez le lien reçu par courriel. S'il ne vous parvient pas après quelques minutes, écrivez à [chatvardage@outlook.com](mailto:chatvardage@outlook.com), sans jamais transmettre votre mot de passe.
 
 **« Comment savoir quelle version j'ai ? »** :
 
