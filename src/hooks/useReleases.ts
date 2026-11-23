@@ -3,10 +3,10 @@ import { isDemoMode } from '../lib/demo';
 import { parseManifest } from '../lib/manifest';
 import type { Manifest } from '../types/release';
 
-export type ReleasesState =
+type ReleasesState =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; manifest: Manifest };
 
-export const MANIFEST_URL = '/releases.json';
+const MANIFEST_URL = '/releases.json';
 
 async function loadRaw(url: string, signal: AbortSignal): Promise<unknown> {
   if (isDemoMode()) return (await import('../../demo/releases.demo.json')).default;
