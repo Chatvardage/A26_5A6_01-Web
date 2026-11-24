@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-24T20:15:57.395Z",
+  "updatedAt": "2026-11-24T20:36:12.678Z",
   "platforms": [
     {
       "platform": "android",
@@ -16,12 +16,12 @@
         "Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version."
       ],
       "installFormat": "apk",
-      "version": "1.2.0",
-      "releaseDate": "2026-11-10",
-      "url": "https://chatvardage.xyz/downloads/android/chatvardage-1.2.0.apk",
-      "fileName": "chatvardage-1.2.0.apk",
-      "fileSize": 84824692,
-      "checksum": "sha256:da3565743ef682a2ed5cc82c8c6ec67c97a9c79fb5472320e012bf8ad38513f0",
+      "version": "1.3.0",
+      "releaseDate": "2026-11-24",
+      "url": "https://chatvardage.xyz/downloads/android/chatvardage-1.3.0.apk",
+      "fileName": "chatvardage-1.3.0.apk",
+      "fileSize": 90875626,
+      "checksum": "sha256:9e6ff893a02e1ec0efed77f729413db623d4bd2a35c28bce6a5cd238d17f18f6",
       "minOsVersion": "Android 9"
     },
     {
