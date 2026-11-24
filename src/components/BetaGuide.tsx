@@ -11,7 +11,7 @@ const sections = [
   ['compte', 'Créer un compte'],
   ['messages', 'Échanger des messages'],
   ['autorisations', 'Autorisations et rôles'],
-  ['limites', 'Limites de la BETA'],
+  ['limites', 'Avant de commencer'],
   ['questions', 'Questions fréquentes'],
   ['contact', 'Signaler un problème'],
 ] as const;
@@ -27,10 +27,9 @@ export function BetaGuide() {
       <Header />
       <main id="contenu" className="guide">
         <header className="hero">
-          <span className="badge badge--accent">Pour les testeurs</span>
-          <h1>Bienvenue dans la BETA</h1>
+          <h1>Guide d’utilisation</h1>
           <p className="hero__lead">
-            De l’installation au premier message, tout pour essayer Chatvardage sur votre téléphone
+            De l’installation au premier message, tout pour utiliser Chatvardage sur votre téléphone
             ou votre ordinateur.
           </p>
           <a className="button" href="/#telechargements">
@@ -90,11 +89,13 @@ export function BetaGuide() {
             <li>Ouvrez Chatvardage, puis choisissez « Créer un compte » ou « S’inscrire ».</li>
             <li>
               Entrez un pseudo de 3 à 20 caractères (lettres, chiffres, tiret ou soulignement),
-              votre courriel et un mot de passe de 8 à 128 caractères. Confirmez le mot de passe.
+              votre courriel et un mot de passe de 8 à 128 caractères, avec des lettres et au moins
+              un chiffre ou un symbole. Confirmez le mot de passe.
             </li>
             <li>
-              Inscrivez-vous, puis connectez-vous avec votre identifiant et votre mot de passe.
-              Aucune invitation n’est nécessaire pour créer un compte.
+              Inscrivez-vous, ouvrez le lien de confirmation reçu par courriel, puis connectez-vous
+              avec votre identifiant et votre mot de passe. Aucune invitation n’est nécessaire pour
+              créer un compte.
             </li>
           </ol>
           <p>
@@ -193,7 +194,7 @@ export function BetaGuide() {
             </div>
             <div>
               <dt>Administrateur</dt>
-              <dd>Membre de l’équipe responsable de l’ensemble de la BETA.</dd>
+              <dd>Membre de l’équipe responsable de Chatvardage.</dd>
             </div>
           </dl>
         </section>
@@ -241,9 +242,10 @@ export function BetaGuide() {
           <details className="guide__question">
             <summary>J’ai oublié mon mot de passe</summary>
             <p>
-              La réinitialisation par courriel n’est pas encore activée sur la BETA. Contactez-nous
-              à <a href="mailto:chatvardage@outlook.com">chatvardage@outlook.com</a>. Ne nous
-              envoyez jamais votre mot de passe.
+              Touchez « Mot de passe oublié » à l’écran de connexion et suivez le lien reçu par
+              courriel. S’il ne vous parvient pas après quelques minutes, écrivez-nous à{' '}
+              <a href="mailto:chatvardage@outlook.com">chatvardage@outlook.com</a>. Ne nous envoyez
+              jamais votre mot de passe.
             </p>
           </details>
           <details className="guide__question">

@@ -1,6 +1,6 @@
 import type { Platform } from '../types/release';
 
-export interface NavigatorLike {
+interface NavigatorLike {
   userAgent?: string;
   maxTouchPoints?: number;
   userAgentData?: { platform?: string };
