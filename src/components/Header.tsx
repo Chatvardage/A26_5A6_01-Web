@@ -7,7 +7,7 @@ export function Header() {
       </a>
       <nav aria-label="Navigation principale">
         <a href="/#telechargements">Téléchargements</a>
-        <a href="/guide-beta.html">Guide BETA</a>
+        <a href="/guide-beta.html">Guide d’utilisation</a>
       </nav>
     </header>
   );

@@ -4,7 +4,7 @@ import { Footer } from '../src/components/Footer';
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Guide BETA', () => {
+describe('Guide d’utilisation', () => {
   it('utilise les versions et instructions du manifeste et conserve iOS indisponible', async () => {
     vi.stubGlobal(
       'fetch',
@@ -33,9 +33,7 @@ describe('Guide BETA', () => {
       'Bientôt disponible',
     );
     expect(screen.getByRole('navigation', { name: 'Sommaire du guide' })).toBeInTheDocument();
-    expect(
-      screen.getByText(/réinitialisation par courriel n’est pas encore activée/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Mot de passe oublié.*suivez le lien reçu/)).toBeInTheDocument();
   });
 
   it('garde le guide et le contact accessibles si les versions ne chargent pas', async () => {

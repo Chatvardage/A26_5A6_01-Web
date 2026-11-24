@@ -19,15 +19,15 @@ la version, la date de publication et les instructions d'installation.
 
 ## Plateformes prises en charge
 
-| Plateforme | Canal de distribution                  | Statut                                                   |
-| ---------- | -------------------------------------- | -------------------------------------------------------- |
-| Android    | APK direct sur le serveur OVH          | APK 1.1.0 hébergé et vérifié                             |
-| Windows    | Installateur `.exe` sur le serveur OVH | 2.2.0, x64, fichier hébergé et vérifié                   |
-| macOS      | Image disque `.dmg` sur le serveur OVH | 2.2.0, arm64 (Apple Silicon), fichier hébergé et vérifié |
-| Linux      | `AppImage` sur le serveur OVH          | 2.2.0, x64, fichier hébergé et vérifié                   |
-| iOS        | App Store / TestFlight                 | Bientôt disponible                                       |
+| Plateforme | Canal de distribution                                        |
+| ---------- | ------------------------------------------------------------ |
+| Android    | APK direct sur le serveur OVH                                |
+| Windows    | Installateur `.exe` x64 sur le serveur OVH                   |
+| macOS      | Image disque `.dmg` arm64 (Apple Silicon) sur le serveur OVH |
+| Linux      | `AppImage` x64 sur le serveur OVH                            |
+| iOS        | App Store / TestFlight, bientôt disponible                   |
 
-> Le manifeste de cette branche prépare les quatre plateformes ci-dessus. Le site en production garde son ancien manifeste jusqu'au déploiement après revue et fusion. Les preuves et révisions des builds sont consignées dans [Distribution BETA](doc/distribution-beta.md) ; la procédure reste décrite dans [RELEASING.md](./RELEASING.md).
+Les versions, les dates et la disponibilité figurent dans le [manifeste de téléchargement](public/releases.json). Le [guide d’utilisation](https://chatvardage.xyz/guide-beta.html) présente les instructions d’installation. La procédure de publication est décrite dans [RELEASING.md](./RELEASING.md).
 
 ---
 
@@ -181,12 +181,12 @@ La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La m
 
 | Sujet                              | Détail                                                                                                                                                                                                                                                            | Action                                                                                                                             |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Distribution des builds            | Installateurs desktop 2.2.0 hébergés et vérifiés ; manifeste préparé dans feature/distribution-guide-beta. APK 1.1.0 hébergé et vérifié.                                                                                                                          | Fusionner la feature après validation, puis publier le site.                                                                       |
+| Distribution des builds            | Versions et fichiers déclarés dans le manifeste.                                                                                                                                                                                                                  | Publier le manifeste avec chaque nouvelle version.                                                                                 |
 | Réseau Wi-Fi qui filtre le domaine | Sur un Wi-Fi à filtre web, `http://chatvardage.xyz` est redirigé vers une page d'avertissement (`safebrowse.io`) et HTTPS échoue (`ERR_SSL_PROTOCOL_ERROR`). Le site répond 200 en LTE et depuis 6 pays testés. `api.chatvardage.xyz` peut subir le même blocage. | Faire autoriser ou catégoriser le domaine par l'administrateur du réseau. Mentionné dans [doc/guide-beta.md](./doc/guide-beta.md). |
 | Déploiement automatique inactif    | Les secrets GitHub `OVH_SSH_*` ne sont pas créés : le workflow construit et teste le site puis s'arrête avec un avertissement ; le déploiement se fait à la main (`rsync`).                                                                                       | Créer les secrets ([RELEASING.md](./RELEASING.md)).                                                                                |
 | Support et contact                 | chatvardage@outlook.com, visible sur le site et dans le guide.                                                                                                                                                                                                    | Renseigné.                                                                                                                         |
 | Lighthouse mobile                  | Pas encore mesuré (pas de navigateur dans l'environnement de développement).                                                                                                                                                                                      | Mesurer en production, viser ≥ 90.                                                                                                 |
-| Inscription et mot de passe oublié | Inscription ouverte ; guide complété. Le fournisseur de courriel reste à configurer pour la réinitialisation.                                                                                                                                                     | Activer et tester l’envoi de courriel séparément.                                                                                  |
+| Inscription et mot de passe oublié | Inscription avec confirmation du courriel et réinitialisation par lien ; elles exigent le fournisseur de courriel (`EMAIL_PROVIDER`) en production.                                                                                                               | Activer et tester l’envoi de courriel séparément.                                                                                  |
 | Licence                            | ISC supposée, à confirmer.                                                                                                                                                                                                                                        | À confirmer.                                                                                                                       |
 
 ## Critères d'acceptation
@@ -202,13 +202,13 @@ La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La m
 | Style cohérent avec le Mobile et le Frontend                   | Fait (tokens repris)                                                                 |
 | Lighthouse mobile ≥ 90                                         | À mesurer                                                                            |
 
-## Guide pour les testeurs
+## Guide d’utilisation
 
 Le [guide de la BETA](./doc/guide-beta.md) explique, pour une personne non programmeuse, comment installer Chatvardage, créer un compte, échanger des messages et signaler un problème.
 
 La page `/guide-beta.html`, accessible dans la navigation et le pied de page, reprend les informations du guide : installation, compte, messages, rôles, limites, dépannage et mises à jour. Les versions et instructions d'installation sont lues dans `public/releases.json`. Le contact [chatvardage@outlook.com](mailto:chatvardage@outlook.com) reste visible même lorsque le manifeste ne charge pas.
 
-Le build génère deux pages HTML autonomes, compatibles avec la configuration nginx actuelle. Le guide indique explicitement que la réinitialisation par courriel attend encore la configuration du fournisseur sur la BETA. Les vérifications du rendu couvrent 320, 375, 768 et 1280 px.
+Le build génère deux pages HTML autonomes, compatibles avec la configuration nginx actuelle. Les vérifications du rendu couvrent 320, 375, 768 et 1280 px.
 
 ## Design
 
