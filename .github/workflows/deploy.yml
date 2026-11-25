@@ -2,18 +2,19 @@ name: Déploiement
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploiement
+  group: deploiement-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   deployer:
+    if: github.ref_name == 'main'
     runs-on: ${{ fromJSON(vars.RUNNER_CI || '"ubuntu-latest"') }}
     environment: production
     steps:
@@ -72,3 +73,22 @@ jobs:
       - name: Supprimer la clé
         if: ${{ always() && steps.secrets.outputs.presents == 'true' }}
         run: rm -f ~/.ssh/deploy_key
+
+  dev:
+    if: github.ref_name == 'develop'
+    runs-on: [self-hosted, linux, chatvardage-dev]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: scripts/deployer.sh /var/www/chatvardage-dev/site
+      - name: Vérifier le déploiement
+        run: |
+          curl -fsS --proto '=https' https://dev.chatvardage.xyz/ > /dev/null
+          curl -fsS --proto '=https' https://dev.chatvardage.xyz/releases.json | node -e "JSON.parse(require('fs').readFileSync(0,'utf8'))"
