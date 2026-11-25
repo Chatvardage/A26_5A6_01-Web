@@ -175,6 +175,8 @@ En résumé :
 
 **Prévu** : déploiement automatique à chaque push sur `main` (workflow `.github/workflows/deploy.yml`, `rsync` par SSH vers `/var/www/chatvardage/site/`). Il n'est pas actif tant que les secrets GitHub `OVH_SSH_*` ne sont pas créés. Les pull requests passent par le CI (`.github/workflows/ci.yml`) mais n'ont pas d'aperçu.
 
+**Dev** : chaque push sur `develop` publie le site sur https://dev.chatvardage.xyz (job `dev` de `deploy.yml`). Le job tourne sur le runner `chatvardage-dev` du VPS de dev, qui copie le build dans `/var/www/chatvardage-dev/site/`. Sur ce VPS, nginx écoute seulement sur `127.0.0.1:3081` ([`deploy/nginx-dev.conf`](./deploy/nginx-dev.conf)) et le tunnel Cloudflare publie le site en HTTPS. Le snippet `/etc/nginx/snippets/chatvardage-dev-headers.conf` reprend [`deploy/nginx-security-headers-http.conf`](./deploy/nginx-security-headers-http.conf) avec en plus `add_header X-Robots-Tag "noindex, nofollow" always;`, pour que les moteurs de recherche n'indexent pas le site de dev. Les liens de téléchargement pointent vers les fichiers de production.
+
 La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La mise en place du serveur et la liste des secrets sont dans [RELEASING.md](./RELEASING.md) ; les mesures de sécurité dans [SECURITY.md](./SECURITY.md).
 
 ## Problèmes connus et points ouverts (2026-10-28)
