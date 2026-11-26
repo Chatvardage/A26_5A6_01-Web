@@ -18,6 +18,15 @@ const MODULES_REMPLACES = [
   'menu',
   'reseau',
 ];
+const LIVEKIT = ['livekit-client.umd.js', 'livekit-client.e2ee.worker.js'];
+export const ADAPTATIONS: Record<string, Array<[string, string]>> = {
+  'preload.js': [
+    [
+      'const dansSuperposition = window.top !== window;',
+      'const dansSuperposition = window.parent !== window.top;',
+    ],
+  ],
+};
 const BALISES_PONT = [
   '<script src="/app/pont.js"></script>',
   '<script src="/app/preload.js"></script>',
@@ -73,13 +82,31 @@ export function fichiersStatiques(racine: string): Map<string, string> {
   for (const chemin of listerFichiers(cadre)) {
     fichiers.set(relative(cadre, chemin).split(sep).join('/'), chemin);
   }
+  for (const nom of LIVEKIT) {
+    fichiers.set(
+      `node_modules/livekit-client/dist/${nom}`,
+      resolve(racine, 'node_modules/livekit-client/dist', nom),
+    );
+  }
   return fichiers;
+}
+
+export function adapter(relatif: string, contenu: string): string {
+  let resultat = contenu;
+  for (const [avant, apres] of ADAPTATIONS[relatif] ?? []) {
+    if (!resultat.includes(avant)) {
+      throw new Error(`Adaptation web introuvable dans ${relatif} : ${avant}`);
+    }
+    resultat = resultat.replace(avant, apres);
+  }
+  return resultat;
 }
 
 export function contenuStatique(relatif: string, chemin: string): Buffer | string {
   if (relatif.startsWith(PAGES) && relatif.endsWith('.html')) {
     return injecterPont(readFileSync(chemin, 'utf8'));
   }
+  if (ADAPTATIONS[relatif]) return adapter(relatif, readFileSync(chemin, 'utf8'));
   return readFileSync(chemin);
 }
 

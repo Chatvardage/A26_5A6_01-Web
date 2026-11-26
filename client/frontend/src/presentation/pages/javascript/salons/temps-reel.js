@@ -1,7 +1,7 @@
 const btn = document.getElementById('message-prive-btn');
 
 btn?.addEventListener('click', () => {
-  window.electronAPI.navigate('message-prive.html');
+  ouvrirSuperposition('message-prive.html');
 });
 
 const serviceNotifications = window.notifications;
@@ -22,12 +22,16 @@ if (typeof serviceNotifications?.onFocusChange === 'function') {
 }
 
 function definirConversationActivePourNotifs(conversationId) {
+  if (superpositionNotifie()) return;
   if (typeof serviceNotifications?.setActiveConversation === 'function') {
-    serviceNotifications.setActiveConversation(conversationId ?? null);
+    serviceNotifications.setActiveConversation(
+      superpositionOuverte ? null : (conversationId ?? null)
+    );
   }
 }
 
 function notifierMessageSysteme(message) {
+  if (superpositionNotifie()) return;
   if (typeof serviceNotifications?.messageReceived === 'function' && message) {
     serviceNotifications.messageReceived(message);
   }
@@ -49,7 +53,7 @@ async function ouvrirConversation(cible) {
       type: 'prive',
       id: conversationId,
     });
-    window.electronAPI.navigate('message-prive.html');
+    ouvrirSuperposition('message-prive.html');
   }
 }
 
@@ -67,7 +71,7 @@ async function ouvrirMessagePriveAvec(autre) {
       type: 'prive',
       id: conversation.id,
     });
-    window.electronAPI.navigate('message-prive.html');
+    ouvrirSuperposition('message-prive.html');
   } catch (erreur) {
     notifier(messageErreur(erreur), true);
   }
@@ -460,6 +464,11 @@ window.electronAPI.onProfilsPublicsChange?.(async () => {
 });
 const DELAI_RECHARGEMENT_SERVEURS_MS = 150;
 let minuteurRechargementServeurs = null;
+window.electronAPI.onPresenceVocaleChange?.((evenement) => {
+  if (evenement?.serveurId === etat.serveurActif?.id) {
+    rafraichirPresenceVocale();
+  }
+});
 window.electronAPI.onServeurChange?.((evenement) => {
   const nom =
     etat.serveurs.find((serveur) => serveur.id === evenement.serveurId)?.nom ??

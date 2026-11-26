@@ -11,6 +11,7 @@ const { demanderPermissionNotifications } = require('./notifications');
 require('../../frontend/src/main/preferences');
 require('../../frontend/src/main/session');
 require('../../frontend/src/main/canaux-donnees');
+require('./vocal');
 const { surveillerReseauSysteme } = require('./reseau');
 const { CLE_SESSION } = require('./stockage-session');
 const { appliquerAuxNouveauxComptes, preferencesNavigateur } = require('./preferences-navigateur');

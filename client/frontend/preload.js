@@ -64,7 +64,13 @@ function creerBoutonFenetre(nom, libelle, canal) {
   return bouton;
 }
 
+const dansSuperposition = window.top !== window;
+
 window.addEventListener('DOMContentLoaded', () => {
+  if (dansSuperposition) {
+    document.documentElement.classList.add('dans-superposition');
+    return;
+  }
   if (document.querySelector('.app-titlebar')) return;
   const barre = document.createElement('div');
   barre.className = 'app-titlebar';
@@ -215,6 +221,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () =>
       ipcRenderer.removeListener('utilisateurs:profils-change', ecouteur);
   },
+  onPresenceVocaleChange: (rappel) => {
+    const ecouteur = (_event, evenement) => rappel(evenement);
+    ipcRenderer.on('vocal:presence-change', ecouteur);
+    return () => ipcRenderer.removeListener('vocal:presence-change', ecouteur);
+  },
   onServeurChange: (rappel) => {
     const ecouteur = (_event, evenement) => rappel(evenement);
     ipcRenderer.on('serveurs:change', ecouteur);
@@ -255,6 +266,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('messages:nouveau', ecouteur);
   },
   allerAuTableauDeBord: () => ipcRenderer.invoke('navigation:tableau-de-bord'),
+  dansSuperposition: () => dansSuperposition,
+  onNavigationSuperposition: (rappel) => {
+    const ecouteur = (_event, page) => rappel(page);
+    ipcRenderer.on('navigation:superposition', ecouteur);
+    return () =>
+      ipcRenderer.removeListener('navigation:superposition', ecouteur);
+  },
   allerALaConnexion: () => ipcRenderer.invoke('navigation:connexion'),
   obtenirMotifRetourConnexion: () =>
     ipcRenderer.invoke('navigation:motif-retour-connexion'),
@@ -297,12 +315,25 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('serveurs:membres', donnees),
   membresParmi: (donnees) =>
     ipcRenderer.invoke('serveurs:membres-parmi', donnees),
+  compterInvitations: () => ipcRenderer.invoke('serveurs:compter-invitations'),
   accepterInvitation: (donnees) =>
     ipcRenderer.invoke('serveurs:accepter-invitation', donnees),
   refuserInvitation: (donnees) =>
     ipcRenderer.invoke('serveurs:refuser-invitation', donnees),
 
   creerSalon: (donnees) => ipcRenderer.invoke('salons:creer', donnees),
+  obtenirJetonVocal: (salonId) =>
+    ipcRenderer.invoke('vocal:jeton', { salonId }),
+  obtenirPresenceVocale: (serveurId) =>
+    ipcRenderer.invoke('vocal:presence', { serveurId }),
+  cleAppareilVocal: () => ipcRenderer.invoke('vocal:cle-appareil'),
+  scellerCleSalon: (donnees) =>
+    ipcRenderer.invoke('vocal:sceller-cle-salon', donnees),
+  ouvrirCleSalon: (donnees) =>
+    ipcRenderer.invoke('vocal:ouvrir-cle-salon', donnees),
+  listerSourcesEcran: () => ipcRenderer.invoke('vocal:sources-ecran'),
+  choisirSourceEcran: (sourceId) =>
+    ipcRenderer.invoke('vocal:choisir-source', { sourceId }),
   modifierSalon: (donnees) => ipcRenderer.invoke('salons:modifier', donnees),
   supprimerSalon: (salonId) =>
     ipcRenderer.invoke('salons:supprimer', { salonId }),

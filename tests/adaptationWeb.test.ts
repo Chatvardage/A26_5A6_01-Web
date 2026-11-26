@@ -125,6 +125,31 @@ describe('adaptation web des pages du client', () => {
     document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
     expect(ouvert()).toBe(false);
   });
+  it('affiche la pastille « En appel » qui ouvre le tiroir de la barre vocale', async () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"><div id="vocal-bar" hidden></div></aside>',
+    );
+    const pastille = document.querySelector<HTMLButtonElement>('.app-titlebar-appel')!;
+    expect(pastille.previousElementSibling).toHaveClass('app-titlebar-title');
+    expect(document.documentElement).not.toHaveClass('web-en-appel');
+    document.getElementById('vocal-bar')!.hidden = false;
+    await attendre();
+    expect(document.documentElement).toHaveClass('web-en-appel');
+    expect(pastille).toHaveTextContent('In a call');
+    pastille.click();
+    expect(ouvert()).toBe(true);
+    surPreferences?.({ langue: 'fr' });
+    expect(pastille).toHaveTextContent('En appel');
+    document.getElementById('vocal-bar')!.hidden = true;
+    await attendre();
+    expect(document.documentElement).not.toHaveClass('web-en-appel');
+  });
+
+  it('n’ajoute pas de pastille d’appel sans barre vocale', () => {
+    preparerPage('<nav id="server-rail"></nav><aside id="channel-sidebar"></aside>');
+    expect(document.querySelector('.app-titlebar-appel')).toBeNull();
+  });
+
   it('suit le changement de langue', async () => {
     preparerPage('');
     await attendre();

@@ -2,11 +2,12 @@
 
 (() => {
   const LIBELLES = {
-    fr: { telecharger: 'Télécharger', menu: 'Menu' },
-    en: { telecharger: 'Download', menu: 'Menu' },
+    fr: { telecharger: 'Télécharger', menu: 'Menu', appel: 'En appel' },
+    en: { telecharger: 'Download', menu: 'Menu', appel: 'In a call' },
   };
   const CLASSE_TIROIR = 'web-tiroir-ouvert';
   const CLE_TIROIR = 'chatvardage.tiroir';
+  const EVENEMENT_TIROIR = 'chatvardage:tiroir';
   const DELAI_RESTAURATION_MS = 1500;
   let restaurationJusqua = 0;
   const MOBILE = window.matchMedia('(max-width: 768px)');
@@ -18,6 +19,25 @@
   style.rel = 'stylesheet';
   style.href = '/app/adaptation-web.css';
   document.head.appendChild(style);
+
+  function superpositionVisible() {
+    const cadre = document.getElementById('superposition');
+    return cadre && !cadre.hidden ? cadre.contentWindow : null;
+  }
+
+  function suivreLaSuperposition() {
+    new MutationObserver(() => {
+      if (!document.body.classList.contains('superposition-ouverte')) return;
+      if (!tiroirOuvert()) return;
+      try {
+        sessionStorage.setItem(CLE_TIROIR, '1');
+      } catch {
+        return;
+      } finally {
+        basculerTiroir(false);
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
 
   function tiroirOuvert() {
     return racine.classList.contains(CLASSE_TIROIR);
@@ -39,7 +59,14 @@
     for (let i = 0; i < 3; i += 1) {
       bouton.appendChild(document.createElement('span'));
     }
-    bouton.addEventListener('click', () => basculerTiroir(!tiroirOuvert()));
+    bouton.addEventListener('click', () => {
+      const superposee = superpositionVisible();
+      if (superposee) {
+        superposee.dispatchEvent(new Event(EVENEMENT_TIROIR));
+        return;
+      }
+      basculerTiroir(!tiroirOuvert());
+    });
     return bouton;
   }
 
@@ -52,9 +79,10 @@
     return lien;
   }
 
-  function traduire(langue, menu, lien) {
+  function traduire(langue, menu, lien, appel) {
     const libelles = LIBELLES[langue] ?? LIBELLES.fr;
     lien.textContent = libelles.telecharger;
+    if (appel) appel.lastChild.textContent = libelles.appel;
     menu?.setAttribute('aria-label', libelles.menu);
     if (menu) menu.title = libelles.menu;
   }
@@ -188,6 +216,25 @@
     });
   }
 
+  function creerPastilleAppel() {
+    const barreVocale = document.getElementById('vocal-bar');
+    if (!barreVocale) return null;
+    const pastille = document.createElement('button');
+    pastille.type = 'button';
+    pastille.className = 'app-titlebar-appel';
+    const point = document.createElement('span');
+    point.setAttribute('aria-hidden', 'true');
+    pastille.append(point, document.createTextNode(''));
+    pastille.addEventListener('click', () => basculerTiroir(true));
+    const suivre = () => racine.classList.toggle('web-en-appel', !barreVocale.hidden);
+    new MutationObserver(suivre).observe(barreVocale, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    suivre();
+    return pastille;
+  }
+
   function installerTiroir() {
     if (!document.getElementById('server-rail')) return null;
     const voile = document.createElement('div');
@@ -199,6 +246,7 @@
     });
     MOBILE.addEventListener('change', () => basculerTiroir(false));
     window.addEventListener('pagehide', () => {
+      if (window.parent !== window.top) return;
       try {
         sessionStorage.setItem(CLE_TIROIR, tiroirOuvert() ? '1' : '0');
       } catch {
@@ -213,7 +261,9 @@
     } catch {
       restaurationJusqua = 0;
     }
+    window.addEventListener(EVENEMENT_TIROIR, () => basculerTiroir(!tiroirOuvert()));
     surveillerSelection();
+    suivreLaSuperposition();
     return creerBoutonMenu();
   }
 
@@ -225,23 +275,25 @@
     for (const liste of document.querySelectorAll('#message-list, #private-group-messages')) {
       garderLeBas(liste);
     }
+    const menu = installerTiroir();
     const barre = document.querySelector('.app-titlebar');
     const controles = barre?.querySelector('.app-titlebar-controls');
     if (!barre || !controles) return;
-    const menu = installerTiroir();
     if (menu) {
       barre.prepend(menu);
       basculerTiroir(tiroirOuvert());
     }
+    const appel = creerPastilleAppel();
+    if (appel) barre.querySelector('.app-titlebar-title')?.after(appel);
     const lien = creerLienTelecharger();
     controles.replaceChildren(lien);
-    traduire('fr', menu, lien);
+    traduire('fr', menu, lien, appel);
     window.electronAPI
       ?.obtenirLangue()
-      .then((langue) => traduire(langue, menu, lien))
+      .then((langue) => traduire(langue, menu, lien, appel))
       .catch(() => undefined);
     window.electronAPI?.onPreferencesChange?.((preferences) => {
-      if (preferences?.langue) traduire(preferences.langue, menu, lien);
+      if (preferences?.langue) traduire(preferences.langue, menu, lien, appel);
     });
   });
 })();

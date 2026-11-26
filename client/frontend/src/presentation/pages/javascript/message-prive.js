@@ -117,6 +117,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   window.electronAPI.onProfilsPublicsChange?.(async () => {
     await refreshConversations({ conserverPositionScroll: true });
+    await window.groupesPrivesDm?.actualiserProfils?.();
   });
 
   window.electronAPI.onPreferencesChange(async (nouvelles) => {
@@ -250,6 +251,12 @@ window.addEventListener('DOMContentLoaded', async () => {
 document.getElementById('home-btn')?.addEventListener('click', () => {
   window.electronAPI.navigate('index.html');
 });
+document
+  .getElementById('open-invitations')
+  ?.addEventListener('click', async () => {
+    await window.electronAPI.definirCibleNavigation({ type: 'invitations' });
+    window.electronAPI.navigate('index.html');
+  });
 document
   .getElementById('open-create-channel-rail')
   ?.addEventListener('click', async () => {

@@ -44,3 +44,48 @@ describe('processus principal web', () => {
     expect(localStorage.getItem(stockage.CLE_SESSION)).toBeNull();
   });
 });
+
+describe('canaux vocaux et superposition', () => {
+  it('relaie la voix vers la passerelle et laisse le navigateur choisir l’écran partagé', async () => {
+    const chemin = exiger.resolve('../client/web/principal/gateway.js');
+    const chatGateway = {
+      obtenirJetonVocal: vi.fn().mockResolvedValue({ jeton: 'j' }),
+      presenceVocale: vi.fn().mockResolvedValue([]),
+      cleAppareilVocal: vi.fn().mockResolvedValue('cle'),
+      scellerCleSalonVocal: vi.fn().mockResolvedValue('scellee'),
+      ouvrirCleSalonVocal: vi.fn().mockResolvedValue('ouverte'),
+    };
+    exiger.cache[chemin] = {
+      id: chemin,
+      filename: chemin,
+      loaded: true,
+      exports: { chatGateway },
+    } as never;
+    exiger('../client/web/principal/vocal.js');
+    const { invoquer } = exiger('../client/web/principal/securite.js');
+    expect(await invoquer('vocal:jeton', { salonId: 's1', autre: 1 })).toEqual({ jeton: 'j' });
+    expect(chatGateway.obtenirJetonVocal).toHaveBeenCalledWith({ salonId: 's1' });
+    await invoquer('vocal:presence', { serveurId: 'v1' });
+    expect(chatGateway.presenceVocale).toHaveBeenCalledWith({ serveurId: 'v1' });
+    expect(await invoquer('vocal:cle-appareil')).toBe('cle');
+    expect(await invoquer('vocal:sceller-cle-salon', { a: 1 })).toBe('scellee');
+    expect(await invoquer('vocal:ouvrir-cle-salon', { b: 2 })).toBe('ouverte');
+    expect(await invoquer('vocal:sources-ecran')).toBeNull();
+    expect(await invoquer('vocal:choisir-source', { sourceId: 'ecran' })).toBe(true);
+    expect(await invoquer('vocal:choisir-source', { sourceId: 3 })).toBe(false);
+  });
+
+  it('ouvre une page autorisée dans la superposition et refuse les autres', async () => {
+    exiger('../client/web/principal/fenetre.js');
+    const { invoquer, ecouter } = exiger('../client/web/principal/securite.js');
+    const pages: unknown[] = [];
+    const retirer = ecouter('navigation:superposition', (page: unknown) => pages.push(page));
+    await invoquer('navigation:superposition-demande', 'message-prive.html');
+    await expect(invoquer('navigation:superposition-demande', 'connexion.html')).rejects.toThrow(
+      'Page de navigation invalide',
+    );
+    await expect(invoquer('navigation:superposition-demande', { page: 'x' })).rejects.toThrow();
+    retirer();
+    expect(pages).toEqual(['message-prive.html']);
+  });
+});

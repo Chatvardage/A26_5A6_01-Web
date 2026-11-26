@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; img-src 'self' data:;"
+      content="default-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' wss: https: ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*; media-src 'self' blob: mediastream:;"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chatvardage</title>
@@ -69,6 +69,49 @@
         <span data-i18n="nav.invitations">Invitations</span>
         <span id="invitation-count" class="badge" hidden>0</span>
       </button>
+      <div id="vocal-bar" class="vocal-bar" hidden>
+        <div class="vocal-bar-ligne">
+          <span class="vocal-bar-signal" aria-hidden="true"></span>
+          <div class="vocal-bar-texte">
+            <span class="vocal-bar-titre" data-i18n="voice.connectedTitle"
+              >Voix connectée</span
+            >
+            <button
+              id="vocal-bar-channel"
+              class="vocal-bar-channel"
+              type="button"
+            ></button>
+            <span id="vocal-bar-server" class="vocal-bar-server"></span>
+          </div>
+          <button
+            id="vocal-bar-leave"
+            class="vocal-icon-button vocal-icon-button--quitter"
+            type="button"
+          ></button>
+        </div>
+        <div class="vocal-bar-actions">
+          <button
+            id="vocal-bar-camera"
+            class="vocal-bar-action"
+            type="button"
+          ></button>
+          <button
+            id="vocal-bar-screen"
+            class="vocal-bar-action"
+            type="button"
+          ></button>
+          <button
+            id="vocal-bar-mic"
+            class="vocal-bar-action"
+            type="button"
+          ></button>
+          <button
+            id="vocal-bar-deafen"
+            class="vocal-bar-action"
+            type="button"
+          ></button>
+        </div>
+      </div>
       <div id="user-panel">
         <div id="current-user-avatar" class="avatar user-avatar"></div>
         <div class="user-info">
@@ -77,6 +120,12 @@
             <span id="current-user-role-badge" class="role-badge" hidden></span>
           </div>
         </div>
+        <button id="user-mic" class="notif-settings-btn" type="button"></button>
+        <button
+          id="user-deafen"
+          class="notif-settings-btn"
+          type="button"
+        ></button>
         <button
           id="open-profile"
           class="notif-settings-btn"
@@ -321,6 +370,59 @@
         </div>
       </header>
 
+      <section
+        id="vocal-panel"
+        class="vocal-panel"
+        hidden
+        aria-label="Salon vocal"
+        data-i18n-aria-label="voice.panelLabel"
+      >
+        <div id="vocal-e2ee" class="vocal-e2ee" hidden></div>
+        <div class="vocal-coin">
+          <button
+            id="vocal-chat-toggle"
+            class="vocal-icon-button"
+            type="button"
+          ></button>
+          <button
+            id="vocal-fullscreen"
+            class="vocal-icon-button"
+            type="button"
+          ></button>
+        </div>
+        <div id="vocal-welcome" class="vocal-welcome">
+          <div class="vocal-welcome-icone" aria-hidden="true">🔊</div>
+          <h2 id="vocal-welcome-name"></h2>
+          <p id="vocal-status" class="vocal-status"></p>
+          <button id="vocal-join" class="primary-button" type="button"></button>
+        </div>
+        <div id="vocal-stage" class="vocal-stage" hidden></div>
+        <div id="vocal-controls" class="vocal-controls" hidden>
+          <button
+            id="vocal-camera"
+            class="vocal-control"
+            type="button"
+          ></button>
+          <button
+            id="vocal-screen"
+            class="vocal-control"
+            type="button"
+          ></button>
+          <button id="vocal-mic" class="vocal-control" type="button"></button>
+          <button
+            id="vocal-deafen"
+            class="vocal-control"
+            type="button"
+          ></button>
+          <button
+            id="vocal-leave"
+            class="vocal-control vocal-control--quitter"
+            type="button"
+          ></button>
+        </div>
+        <div id="vocal-audio" hidden></div>
+      </section>
+
       <div id="message-list" aria-live="polite"></div>
 
       <div
@@ -466,6 +568,13 @@
 
     <div id="toast" role="status" aria-live="polite"></div>
 
+    <iframe
+      id="superposition"
+      class="superposition"
+      hidden
+      title="Chatvardage"
+      src="about:blank"
+    ></iframe>
     <script src="javascript/notif-prefs.js"></script>
     <script src="javascript/i18n-browser.js"></script>
     <script src="javascript/catalogue-emojis.js"></script>
@@ -478,6 +587,9 @@
     <script src="javascript/salons/dialogues.js"></script>
     <script src="javascript/salons/session.js"></script>
     <script src="javascript/salons/temps-reel.js"></script>
+    <script src="javascript/salons/superposition.js"></script>
+    <script src="../../../node_modules/livekit-client/dist/livekit-client.umd.js"></script>
+    <script src="javascript/salons/vocal.js"></script>
     <script src="../../../renderer.js"></script>
   </body>
 </html>

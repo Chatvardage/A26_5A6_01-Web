@@ -16,8 +16,22 @@ function ecrireStockage(stockage, clef, valeur) {
 
 let serveursRail = [];
 
+async function actualiserCompteurInvitations() {
+  const compteur = document.getElementById('invitation-count');
+  if (!compteur) return;
+  let nombre = 0;
+  try {
+    nombre = (await window.electronAPI.compterInvitations?.()) ?? 0;
+  } catch {
+    return;
+  }
+  compteur.textContent = String(nombre);
+  compteur.hidden = nombre === 0;
+}
+
 async function actualiserBadgeSalons({ recharger = true } = {}) {
   if (recharger) {
+    void actualiserCompteurInvitations();
     try {
       serveursRail = (await window.electronAPI.obtenirServeurs()) ?? [];
     } catch {

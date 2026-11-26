@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import {
+  ADAPTATIONS,
   URL_API_DEVELOPPEMENT,
+  adapter,
+  contenuStatique,
   URL_API_PRODUCTION,
   construirePrincipal,
   estFichierStatiqueFrontend,
@@ -54,6 +58,32 @@ describe('pages du client', () => {
       expect(fichiers.has(attendu)).toBe(true);
     }
     expect([...fichiers.keys()].some((chemin) => chemin.includes('/connexion/'))).toBe(false);
+  });
+});
+
+describe('adaptations des fichiers du Frontend', () => {
+  it('sert LiveKit depuis les dépendances du site', () => {
+    const fichiers = fichiersStatiques(racine);
+    for (const nom of ['livekit-client.umd.js', 'livekit-client.e2ee.worker.js']) {
+      const chemin = fichiers.get(`node_modules/livekit-client/dist/${nom}`);
+      expect(chemin).toBeDefined();
+      expect(readFileSync(chemin!).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('adapte le préchargement pour la superposition imbriquée', () => {
+    const [avant, apres] = ADAPTATIONS['preload.js']![0]!;
+    expect(adapter('preload.js', `x;${avant}y;`)).toBe(`x;${apres}y;`);
+    const servi = String(
+      contenuStatique('preload.js', fichiersStatiques(racine).get('preload.js')!),
+    );
+    expect(servi).toContain(apres);
+    expect(servi).not.toContain(avant);
+    expect(adapter('autre.js', 'inchangé')).toBe('inchangé');
+  });
+
+  it('échoue quand le Frontend ne contient plus le code à adapter', () => {
+    expect(() => adapter('preload.js', 'const rien = 1;')).toThrow('Adaptation web introuvable');
   });
 });
 

@@ -71,6 +71,11 @@ module.exports = {
     ecouter('presence.changed', (evt) => this.traiterPresenceEntrante(evt));
     ecouter('profil.changed', (evt) => this.traiterProfilEntrant(evt));
     ecouter('serveur.change', (evt) => this.traiterServeurEntrant(evt));
+    ecouter('vocal.presence', (evt) => {
+      if (typeof evt?.serveurId === 'string') {
+        this.emettre('presence-vocale', { serveurId: evt.serveurId });
+      }
+    });
     ecouter('read-state.updated', (evt) => {
       void this.traiterLectureEntrante(evt);
     });

@@ -34,6 +34,7 @@ Le client web reprend **tel quel** le client Electron du [Frontend](https://gith
 | Clés d'appareil chiffrées par `safeStorage`                         | IndexedDB (`chatvardage-coffre`), chiffrées par une clé AES-GCM WebCrypto non exportable                            |
 | Notifications système, badge                                        | API Notification du navigateur (permission demandée au premier clic), compteur dans le titre de l'onglet            |
 | `net` / `powerMonitor`                                              | Événements `online` / `offline` et retour au premier plan                                                           |
+| Salons vocaux (LiveKit, `desktopCapturer`)                          | Même code LiveKit chiffré de bout en bout ; partage d'écran par le sélecteur du navigateur (`getDisplayMedia`)      |
 
 ### Interface web et téléphone
 
@@ -46,7 +47,14 @@ Le client web reprend **tel quel** le client Electron du [Frontend](https://gith
 - **Liste des messages** : quand on est en bas, elle y reste si le dernier message grandit (réaction, modification), sans gêner un saut vers un message trouvé par la recherche.
 - **Langue et thème des visiteurs** : tant que personne n'est connecté, la page de connexion suit la langue du navigateur (français ou anglais, sinon français) et son thème clair ou sombre. Un compte créé sur le web garde ces préférences, ou la langue choisie avec FR/EN sur la page de connexion ; si le courriel doit d'abord être vérifié, elles sont appliquées à la première connexion de ce courriel (mémoire `chatvardage.inscription`, effacée si l'inscription échoue). Un compte existant garde ses propres préférences. À la déconnexion, on revient aux préférences du navigateur.
 - **Écran tactile** : un toucher sur un message affiche ses actions (le survol n'existe pas) ; champs en 16 px pour éviter le zoom automatique d'iOS ; boutons d'action agrandis.
+- **Appel en cours sur téléphone** : la barre de l'appel (raccrocher, micro, casque, caméra, écran) est dans le tiroir. Une pastille « En appel » dans la barre de titre l'ouvre depuis n'importe quelle page, y compris les messages privés ouverts par-dessus un appel.
 - La couleur de la barre du navigateur mobile (`theme-color`) suit le thème de l'app.
+
+### Salons vocaux
+
+`client/web/principal/vocal.js` relaie les canaux `vocal:*` vers la passerelle, comme le processus principal d'Electron. LiveKit (`livekit-client` et son worker de chiffrement) est servi sous `/app/node_modules/livekit-client/dist/` depuis les dépendances du site : garder sa version alignée sur celle du Frontend. Le partage d'écran passe par le sélecteur du navigateur. Pendant un appel, les messages privés s'ouvrent dans une superposition (`#superposition`) au lieu de quitter la page, pour garder l'appel : `config/pluginClientWeb.ts` (`ADAPTATIONS`) adapte la détection de la superposition dans `preload.js` au cadre imbriqué, et le build échoue si le Frontend change ce code. Le cadre autorise micro, caméra et partage d'écran (`allow` de l'`iframe`, `Permissions-Policy`), et `connect-src` autorise `wss://voice.chatvardage.xyz`.
+
+En local, il faut un serveur LiveKit joignable (`LIVEKIT_URL` de la pile Compose, par exemple `ws://127.0.0.1:7880`).
 
 ### Plusieurs onglets
 

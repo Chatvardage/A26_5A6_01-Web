@@ -87,7 +87,14 @@ exposerCanal('navigate', (page) => {
   naviguerVers(`${RACINE_PAGES}${page}`);
 });
 
-const TYPES_CIBLE_NAVIGATION = new Set(['salon', 'prive', 'ajout-serveur']);
+const TYPES_CIBLE_NAVIGATION = new Set(['salon', 'prive', 'ajout-serveur', 'invitations']);
+
+exposerCanal('navigation:superposition-demande', (page) => {
+  if (typeof page !== 'string' || !PAGES_AUTORISEES.has(page)) {
+    throw new Error('Page de navigation invalide');
+  }
+  envoyer('navigation:superposition', page);
+});
 
 exposerCanal('navigation:definir-cible', ({ type, id }) => {
   if (!TYPES_CIBLE_NAVIGATION.has(type)) {

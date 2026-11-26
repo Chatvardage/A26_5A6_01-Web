@@ -34,8 +34,12 @@ function cleanText(value, maxLength) {
 }
 
 function envoyerVersRenderer(canal, donnees) {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send(canal, donnees);
+  if (!etat.mainWindow || etat.mainWindow.isDestroyed()) return;
+  const contenu = etat.mainWindow.webContents;
+  contenu.send(canal, donnees);
+  const { isAppUrl } = require('./securite');
+  for (const cadre of contenu.mainFrame?.frames ?? []) {
+    if (isAppUrl(cadre.url)) cadre.send(canal, donnees);
   }
 }
 

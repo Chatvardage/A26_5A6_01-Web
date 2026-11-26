@@ -1,7 +1,8 @@
 'use strict';
 
 (() => {
-  const hote = window.parent === window ? null : window.parent.chatvardagePont;
+  const hote = window.top === window ? null : window.top.chatvardagePont;
+  const dansSuperposition = window.parent !== window.top;
   if (!hote) {
     window.location.replace('/');
     return;
@@ -11,8 +12,10 @@
 
   const ipcRenderer = {
     invoke(canal, donnees) {
+      const nom =
+        dansSuperposition && canal === 'navigate' ? 'navigation:superposition-demande' : canal;
       return new Promise((resoudre, rejeter) => {
-        hote.invoquer(canal, donnees).then(
+        hote.invoquer(nom, donnees).then(
           (resultat) => resoudre(cloner(resultat)),
           (erreur) => rejeter(new Error(String(erreur?.message ?? erreur ?? ''))),
         );

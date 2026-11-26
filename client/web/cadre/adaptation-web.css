@@ -81,6 +81,42 @@
   transform: translateY(-5px) rotate(-45deg);
 }
 
+.app-titlebar-appel {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(61, 220, 151, 0.16);
+  color: var(--accent-start, #3ddc97);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-titlebar-appel span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: web-appel-pulsation 1.6s ease-in-out infinite;
+}
+
+@keyframes web-appel-pulsation {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+#devices-changed-ok {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .web-voile {
   display: none;
 }
@@ -180,6 +216,14 @@
     display: flex;
   }
 
+  :root.web.web-en-appel .app-titlebar-appel {
+    display: inline-flex;
+  }
+
+  :root.web .devices-changed {
+    flex-wrap: wrap;
+  }
+
   :root.web .app-titlebar::before {
     display: none;
   }
@@ -215,6 +259,12 @@
   :root.web:not(.web-tiroir-ouvert) #dm-sidebar {
     visibility: hidden;
     transform: translateX(calc(-100% - 72px));
+  }
+
+  :root.web body.superposition-ouverte #vocal-bar {
+    position: absolute;
+    left: 0;
+    width: 100%;
   }
 
   :root.web .web-voile {
@@ -301,6 +351,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-titlebar-appel span {
+    animation: none;
+  }
+
   :root.web #server-rail,
   :root.web #channel-sidebar,
   :root.web #dm-sidebar,

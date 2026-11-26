@@ -409,4 +409,52 @@ module.exports = {
       });
     this.fileDm.set(id, tache);
   },
+
+  serviceChiffrementVocal() {
+    const service = this.serviceChiffrement();
+    if (!service) throw new Error('ERR_ENCRYPTION_UNAVAILABLE');
+    return service;
+  },
+
+  async cleAppareilVocal() {
+    return this.serviceChiffrementVocal().cleAppareil();
+  },
+
+  async scellerCleSalonVocal({ salonId, cleSalon, destinataires } = {}) {
+    const valides =
+      typeof salonId === 'string' &&
+      Number.isInteger(cleSalon?.index) &&
+      cleSalon.index >= 0 &&
+      cleSalon.index <= 255 &&
+      typeof cleSalon.cle === 'string' &&
+      CLE_VALIDE.test(cleSalon.cle) &&
+      Array.isArray(destinataires) &&
+      destinataires.every(
+        (appareil) =>
+          typeof appareil?.idUtilisateur === 'string' &&
+          typeof appareil?.cle === 'string' &&
+          CLE_VALIDE.test(appareil.cle)
+      );
+    if (!valides) throw new Error('ERR_CLE_SALON_INVALIDE');
+    return this.serviceChiffrementVocal().scellerCleSalon(
+      salonId,
+      { index: cleSalon.index, cle: cleSalon.cle },
+      destinataires.map(({ idUtilisateur, cle }) => ({ idUtilisateur, cle }))
+    );
+  },
+
+  async ouvrirCleSalonVocal({ salonId, contenu, emetteurId } = {}) {
+    if (
+      typeof salonId !== 'string' ||
+      typeof contenu !== 'string' ||
+      typeof emetteurId !== 'string'
+    ) {
+      return null;
+    }
+    return this.serviceChiffrementVocal().ouvrirCleSalon(
+      salonId,
+      contenu,
+      emetteurId
+    );
+  },
 };

@@ -141,6 +141,83 @@ export function numeroSecurite(
 const MAX_CLES_SAUVEGARDE = 12;
 const FORMAT_CLE = /^[A-Za-z0-9+/]{43}=$/;
 
+const TYPE_CLE_SALON = 'cle-salon';
+const INDEX_CLE_SALON_MAX = 255;
+
+export type CleSalon = { index: number; cle: string };
+
+type ContenuCleSalon = { t?: unknown; s?: unknown; i?: unknown; k?: unknown };
+
+function indexCleSalonValide(index: unknown): index is number {
+  return (
+    typeof index === 'number' &&
+    Number.isInteger(index) &&
+    index >= 0 &&
+    index <= INDEX_CLE_SALON_MAX
+  );
+}
+
+function cleSalonValide(cleSalon: CleSalon): boolean {
+  return indexCleSalonValide(cleSalon.index) && FORMAT_CLE.test(cleSalon.cle);
+}
+
+export function genererCleSalon(index: number): CleSalon {
+  if (!indexCleSalonValide(index)) {
+    throw new RangeError('Index de clé de salon invalide');
+  }
+  return {
+    index,
+    cle: encodeBase64(nacl.randomBytes(nacl.secretbox.keyLength)),
+  };
+}
+
+export function scellerCleSalon(
+  cleSalon: CleSalon,
+  salonId: string,
+  emetteur: PaireCles,
+  destinataires: readonly string[]
+): string {
+  if (!cleSalonValide(cleSalon)) {
+    throw new RangeError('Clé de salon invalide');
+  }
+  return chiffrerMessage(
+    JSON.stringify({
+      t: TYPE_CLE_SALON,
+      s: salonId,
+      i: cleSalon.index,
+      k: cleSalon.cle,
+    }),
+    emetteur,
+    destinataires
+  );
+}
+
+export function ouvrirCleSalon(
+  contenu: string,
+  salonId: string,
+  destinataire: PaireCles,
+  clesEmetteur: readonly string[]
+): CleSalon | null {
+  const texte = dechiffrerMessage(contenu, destinataire, clesEmetteur);
+  if (texte === null) return null;
+  let valeur: ContenuCleSalon | null;
+  try {
+    valeur = JSON.parse(texte) as ContenuCleSalon | null;
+  } catch {
+    return null;
+  }
+  if (
+    valeur?.t !== TYPE_CLE_SALON ||
+    valeur.s !== salonId ||
+    typeof valeur.k !== 'string' ||
+    !indexCleSalonValide(valeur.i)
+  ) {
+    return null;
+  }
+  const cleSalon = { index: valeur.i, cle: valeur.k };
+  return cleSalonValide(cleSalon) ? cleSalon : null;
+}
+
 export class CodeRecuperationInvalide extends Error {
   constructor() {
     super('RECOVERY_CODE_INVALID');
@@ -301,7 +378,20 @@ export type ChiffrementDm = {
     code: string
   ): Promise<void>;
   oublier(): void;
+  cleAppareil(): Promise<string>;
+  scellerCleSalon(
+    salonId: string,
+    cleSalon: CleSalon,
+    destinataires: readonly AppareilSalon[]
+  ): Promise<{ contenu: string | null; refuses: string[] }>;
+  ouvrirCleSalon(
+    salonId: string,
+    contenu: string,
+    emetteurId: string
+  ): Promise<CleSalon | null>;
 };
+
+export type AppareilSalon = { idUtilisateur: string; cle: string };
 
 export function creerChiffrementDm(
   coffre: CoffreCles,
@@ -477,6 +567,41 @@ export function creerChiffrementDm(
     async preuveSignalement(message) {
       if (!message.chiffre) return null;
       return ouvrirAvecAnnuaire(message, cleDuMessage);
+    },
+
+    async cleAppareil() {
+      return (await maPaire()).publique;
+    },
+
+    async scellerCleSalon(salonId, cleSalon, destinataires) {
+      const moi = await maPaire();
+      const verifiees: string[] = [];
+      const refuses: string[] = [];
+      for (const { idUtilisateur, cle } of destinataires) {
+        let connues = await clesDe(idUtilisateur);
+        if (!connues.includes(cle)) {
+          cles.delete(idUtilisateur);
+          connues = await clesDe(idUtilisateur);
+        }
+        if (connues.includes(cle)) verifiees.push(cle);
+        else refuses.push(idUtilisateur);
+      }
+      return {
+        contenu: verifiees.length
+          ? scellerCleSalon(cleSalon, salonId, moi, verifiees)
+          : null,
+        refuses,
+      };
+    },
+
+    async ouvrirCleSalon(salonId, contenu, emetteurId) {
+      const moi = await maPaire();
+      const tenter = async () =>
+        ouvrirCleSalon(contenu, salonId, moi, await clesDe(emetteurId));
+      const essai = await tenter();
+      if (essai !== null) return essai;
+      cles.delete(emetteurId);
+      return tenter();
     },
 
     async numeroSecurite(monId, autreId) {

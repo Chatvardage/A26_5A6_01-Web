@@ -1,4 +1,8 @@
-const { etat, MODE_NOTIFICATION_PAR_DEFAUT } = require('./contexte');
+const {
+  etat,
+  MODE_NOTIFICATION_PAR_DEFAUT,
+  envoyerVersRenderer,
+} = require('./contexte');
 const { chatGateway } = require('./gateway');
 const { exposerCanal } = require('./securite');
 const { afficherPageConnexion } = require('./fenetre');
@@ -80,55 +84,40 @@ chatGateway.on('session-expiree', (details) => {
 });
 
 chatGateway.on('etat-connexion', (etatConnexion) => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('reseau:etat-change', etatConnexion);
-  }
+  envoyerVersRenderer('reseau:etat-change', etatConnexion);
 });
 chatGateway.on('profils-publics', (ids) => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('utilisateurs:profils-change', ids);
-  }
+  envoyerVersRenderer('utilisateurs:profils-change', ids);
 });
 chatGateway.on('serveur-change', (evenement) => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('serveurs:change', evenement);
-  }
+  envoyerVersRenderer('serveurs:change', evenement);
+});
+chatGateway.on('presence-vocale', (evenement) => {
+  envoyerVersRenderer('vocal:presence-change', evenement);
 });
 
 chatGateway.on('presence', (presence) => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('presence:change', presence);
-  }
+  envoyerVersRenderer('presence:change', presence);
 });
 
 chatGateway.on('message-modifie', (message) => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('messages:modifie-change', message);
-  }
+  envoyerVersRenderer('messages:modifie-change', message);
 });
 
 chatGateway.on('message-supprime', (message) => {
   retirerNotificationMessage(message?.messageId);
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('messages:supprime-change', message);
-  }
+  envoyerVersRenderer('messages:supprime-change', message);
 });
 chatGateway.on('reaction', (reaction) => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('messages:reaction-change', reaction);
-  }
+  envoyerVersRenderer('messages:reaction-change', reaction);
 });
 
 chatGateway.on('message-recu', (payload) => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('messages:nouveau', payload);
-  }
+  envoyerVersRenderer('messages:nouveau', payload);
 });
 
 chatGateway.on('lecture', (lecture) => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('messages:lecture-change', lecture);
-  }
+  envoyerVersRenderer('messages:lecture-change', lecture);
 });
 
 chatGateway.on('synchronisation-requise', () => {

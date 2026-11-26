@@ -1092,6 +1092,11 @@
     totalNonLus: () =>
       groupes.reduce((total, groupe) => total + (groupe.nonLus ?? 0), 0),
     marquerLu: () => void marquerLu(),
+    async actualiserProfils() {
+      if (!selection) return;
+      await chargerDetails().catch(() => null);
+      rendreMessages({ forcer: true });
+    },
     demarrer() {
       void actualiserGroupes();
       setInterval(() => {

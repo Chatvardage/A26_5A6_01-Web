@@ -67,7 +67,7 @@ el.formulaire.addEventListener('submit', async (event) => {
 });
 
 el.profil?.addEventListener('click', () => {
-  window.electronAPI.navigate('profil.html');
+  ouvrirSuperposition('profil.html');
 });
 
 el.logout?.addEventListener('click', async () => {
@@ -109,11 +109,13 @@ async function initialiser() {
     const cible = await window.electronAPI.prendreCibleNavigation([
       'salon',
       'ajout-serveur',
+      'invitations',
     ]);
     if (cible?.type === 'salon' && cible.id) salonActifId = cible.id;
     await NotifPrefs.chargerNonLus(window.electronAPI);
     await actualiser();
     if (cible?.type === 'ajout-serveur') el.creerRail.click();
+    if (cible?.type === 'invitations') el.invitations.click();
   } catch (erreur) {
     notifier(messageErreur(erreur), true);
   } finally {

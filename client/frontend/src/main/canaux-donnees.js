@@ -69,6 +69,9 @@ exposerCanal('serveurs:membres', (donnees) =>
 exposerCanal('serveurs:membres-parmi', (donnees) =>
   chatGateway.membresParmi(donnees)
 );
+exposerCanal('serveurs:compter-invitations', () =>
+  chatGateway.compterInvitations()
+);
 exposerCanal('serveurs:accepter-invitation', (donnees) =>
   chatGateway.accepterInvitation(donnees)
 );

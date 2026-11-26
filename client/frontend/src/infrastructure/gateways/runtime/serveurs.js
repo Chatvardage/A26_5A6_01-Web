@@ -13,6 +13,23 @@ function auteursAResoudre(messages) {
   );
 }
 
+const HOTES_LOCAUX = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function urlVocaleValide(url) {
+  if (typeof url !== 'string') return false;
+  let analysee;
+  try {
+    analysee = new URL(url);
+  } catch {
+    return false;
+  }
+  if (analysee.username || analysee.password) return false;
+  return (
+    analysee.protocol === 'wss:' ||
+    (analysee.protocol === 'ws:' && HOTES_LOCAUX.has(analysee.hostname))
+  );
+}
+
 module.exports = {
   mapperSalon(brut) {
     const reserve = brut.acces === 'moderateurs';
@@ -25,6 +42,7 @@ module.exports = {
       acces: brut.acces,
       ecriture: brut.ecriture,
       peutEcrire: brut.peutEcrire,
+      vocal: brut.vocal === true,
       visibilite: reserve ? 'prive' : 'public',
       creeParId: brut.creePar ?? null,
     };
@@ -331,6 +349,11 @@ module.exports = {
     );
   },
 
+  async compterInvitations() {
+    const invitations = await this.appelHttp('/api/servers/invitations/me');
+    return Array.isArray(invitations) ? invitations.length : 0;
+  },
+
   async accepterInvitation({ serveurId }) {
     return this.appelHttp(
       `/api/servers/${encodeURIComponent(serveurId)}/invitations/accept`,
@@ -346,10 +369,12 @@ module.exports = {
     return { serveurId };
   },
 
-  async creerSalon({ serveurId, nom, acces, ecriture }) {
+  async creerSalon({ serveurId, nom, acces, ecriture, vocal }) {
+    const corps = { nom, acces, ecriture };
+    if (vocal === true) corps.vocal = true;
     const brut = await this.appelHttp(
       `/api/servers/${encodeURIComponent(serveurId)}/channels`,
-      { methode: 'POST', corps: { nom, acces, ecriture } }
+      { methode: 'POST', corps }
     );
     this.salonVersServeur.set(brut.id, serveurId);
     this.assurerAdhesionSocketSeulement(brut.id);
@@ -376,5 +401,56 @@ module.exports = {
     this.roomsSocketRejointes.delete(salonId);
     this.salonVersServeur.delete(salonId);
     return { salonId };
+  },
+
+  async obtenirJetonVocal({ salonId }) {
+    let brut;
+    try {
+      brut = await this.appelHttp(
+        `/api/channels/${encodeURIComponent(salonId)}/vocal/jeton`,
+        { methode: 'POST' }
+      );
+    } catch (erreur) {
+      if (erreur.statut === 503) throw new Error('ERR_VOCAL_INDISPONIBLE');
+      throw erreur;
+    }
+    if (typeof brut?.jeton !== 'string' || !urlVocaleValide(brut.url)) {
+      throw new Error('ERR_VOCAL_INDISPONIBLE');
+    }
+    return {
+      url: brut.url,
+      jeton: brut.jeton,
+      salonId: brut.salonId,
+      peutParler: brut.peutParler === true,
+    };
+  },
+
+  async presenceVocale({ serveurId } = {}) {
+    if (typeof serveurId !== 'string') return {};
+    let brut;
+    try {
+      brut = await this.appelHttp(
+        `/api/servers/${encodeURIComponent(serveurId)}/vocal`
+      );
+    } catch {
+      return {};
+    }
+    const salons = brut?.salons;
+    if (!salons || typeof salons !== 'object') return {};
+    const presence = {};
+    for (const [salonId, liste] of Object.entries(salons)) {
+      if (!Array.isArray(liste)) continue;
+      presence[salonId] = liste
+        .filter((p) => typeof p?.utilisateurId === 'string')
+        .map((p) => ({
+          utilisateurId: p.utilisateurId,
+          nom: typeof p.nom === 'string' ? p.nom : p.utilisateurId,
+          microCoupe: p.microCoupe === true,
+          sourdine: p.sourdine === true,
+          camera: p.camera === true,
+          enDirect: p.enDirect === true,
+        }));
+    }
+    return presence;
   },
 };

@@ -3,6 +3,15 @@
 const canaux = new Map();
 const ecouteurs = new Map();
 
+function isAppUrl(url) {
+  try {
+    const analysee = new URL(url, window.location.href);
+    return analysee.origin === window.location.origin && analysee.pathname.startsWith('/app/');
+  } catch {
+    return false;
+  }
+}
+
 function exposerCanal(nom, action) {
   canaux.set(nom, action);
 }
@@ -42,6 +51,7 @@ function oublierEcouteurs() {
 
 module.exports = {
   exposerCanal,
+  isAppUrl,
   envelopperCanal,
   invoquer,
   ecouter,

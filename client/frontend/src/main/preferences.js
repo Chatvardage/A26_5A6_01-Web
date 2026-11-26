@@ -6,6 +6,7 @@ const {
   THEME_PAR_DEFAUT,
   THEMES_SUPPORTEES,
   MODES_NOTIFICATION,
+  envoyerVersRenderer,
 } = require('./contexte');
 const { chatGateway } = require('./gateway');
 const { exposerCanal } = require('./securite');
@@ -23,12 +24,7 @@ function preferencesCourantes() {
 }
 
 function diffuserPreferences() {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send(
-      'preferences:change',
-      preferencesCourantes()
-    );
-  }
+  envoyerVersRenderer('preferences:change', preferencesCourantes());
 }
 
 function appliquerPreferencesLocales(donnees) {

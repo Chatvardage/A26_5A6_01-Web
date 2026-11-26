@@ -51,7 +51,11 @@ function contenuMessage(message) {
 }
 
 function remplirLabelSalon(element, salon) {
-  if (salon.visibilite === 'prive') {
+  if (salon.vocal) {
+    const icone = iconeVocale('hautParleur');
+    icone.classList.add('icone-salon-vocal');
+    element.replaceChildren(icone, document.createTextNode(nomSalon(salon)));
+  } else if (salon.visibilite === 'prive') {
     element.replaceChildren(
       creerIconeCadenas(),
       document.createTextNode(` ${nomSalon(salon)}`)
@@ -181,11 +185,21 @@ function afficherSalons() {
     bouton.addEventListener('click', () => {
       salonActifId = salon.id;
       afficherTout();
+      if (salon.vocal && vocal.salonId !== salon.id) rejoindreVocal(salon);
     });
     item.appendChild(bouton);
+    if (salon.vocal) {
+      item.appendChild(
+        creerEl('ul', {
+          classe: 'vocal-participants',
+          dataset: { salonId: salon.id },
+        })
+      );
+    }
     el.salons.appendChild(item);
   });
 
+  afficherParticipantsBarreLaterale();
   if (el.nomServeur) el.nomServeur.textContent = etat.serveurActif?.nom ?? '';
   if (!etatCharge) return;
   const pastilles = serveursAvecNonLus();
@@ -761,6 +775,7 @@ function afficherTout(options = {}) {
   afficherMessages(options);
   afficherSalons();
   afficherActions();
+  afficherVocal();
   mettreAJourBadgeApplication();
   actualiserIndicateurSaisie();
 }

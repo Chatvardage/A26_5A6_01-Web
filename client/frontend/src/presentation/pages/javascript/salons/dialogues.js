@@ -57,6 +57,7 @@ el.creer.addEventListener('click', () => {
   const champNom = creerEl('input', { attrs: { maxlength: '80' } });
   const reserve = creerCaseACocher(t('channels.moderatorsOnlyLabel'));
   const lectureSeule = creerCaseACocher(t('channels.writeModeratorsLabel'));
+  const vocalCase = creerCaseACocher(t('voice.channelTypeLabel'));
 
   ouvrirDialogue(t('channels.createChannelTitle'), [
     creerEl('label', {
@@ -67,6 +68,7 @@ el.creer.addEventListener('click', () => {
     }),
     reserve.ligne,
     lectureSeule.ligne,
+    vocalCase.ligne,
     creerBouton(t('channels.create'), 'primary-button full-width', () => {
       if (!champNom.value.trim()) {
         notifier(t('channels.nameRequired'), true);
@@ -78,6 +80,7 @@ el.creer.addEventListener('click', () => {
           nom: champNom.value,
           acces: reserve.champ.checked ? 'moderateurs' : 'tous',
           ecriture: lectureSeule.champ.checked ? 'moderateurs' : 'tous',
+          vocal: vocalCase.champ.checked,
         });
         salonActifId = salon.id;
       }, t('channels.channelCreated'));
