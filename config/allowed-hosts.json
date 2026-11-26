@@ -1,6 +1,12 @@
 {
-  "downloadHosts": ["chatvardage.xyz", "testflight.apple.com", "apps.apple.com", "play.google.com"],
-  "ownHost": "chatvardage.xyz",
+  "downloadHosts": [
+    "chatvardage.xyz",
+    "dev.chatvardage.xyz",
+    "testflight.apple.com",
+    "apps.apple.com",
+    "play.google.com"
+  ],
+  "ownHosts": ["chatvardage.xyz", "dev.chatvardage.xyz"],
   "fileExtensions": {
     "android": [".apk"],
     "windows": [".exe"],

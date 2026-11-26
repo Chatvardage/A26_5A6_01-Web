@@ -104,6 +104,30 @@ Remplacer `"status": "coming_soon"` par `"status": "available"` et ajouter `vers
 
 L'entrée iOS existe déjà en `coming_soon`. Le workflow _Mise à jour du manifeste_ accepte directement le lien TestFlight ou App Store. Pour TestFlight ou l'App Store, `url` est le lien d'invitation ou de la fiche, sans `fileName`, `fileSize` ni `checksum`, et `installSteps` explique l'installation de TestFlight puis l'ouverture du lien d'invitation.
 
+### Édition dev (dev.chatvardage.xyz)
+
+La page de dev lit son propre manifeste, `/var/www/chatvardage-dev/releases.json`, et ses builds dans `/var/www/chatvardage-dev/downloads/<plateforme>/`, sur le VPS de dev. Les deux sont hors de `site/` : le déploiement automatique du site sur `develop` ne les touche pas, et `public/releases.json` (production) ne les remplace pas. Les builds de l'édition dev visent `api-dev.chatvardage.xyz` (`node scripts/configurer-build-dev.mjs` dans Frontend ; paquet `ca.chatvardage.mobile.dev` et `EXPO_PUBLIC_API_URL=https://api-dev.chatvardage.xyz` dans Mobile).
+
+```bash
+# 1. Déposer le build.
+scp Chatvardage-Dev-android-1.3.0.apk <utilisateur>@<vps-dev>:/tmp/
+ssh <utilisateur>@<vps-dev> 'sudo install -D -o dev -g dev -m 644 /tmp/Chatvardage-Dev-android-1.3.0.apk /var/www/chatvardage-dev/downloads/android/Chatvardage-Dev-android-1.3.0.apk'
+
+# 2. Récupérer le manifeste dev en service (sans lui : partir de public/releases.json).
+ssh <utilisateur>@<vps-dev> 'cat /var/www/chatvardage-dev/releases.json' > releases-dev.json
+
+# 3. Le mettre à jour.
+npm run release:add -- --manifest ./releases-dev.json --platform android --version 1.3.0 \
+  --url https://dev.chatvardage.xyz/downloads/android/Chatvardage-Dev-android-1.3.0.apk \
+  --file ./Chatvardage-Dev-android-1.3.0.apk
+
+# 4. Le remettre en service (une copie de l'ancien est gardée).
+scp releases-dev.json <utilisateur>@<vps-dev>:/tmp/
+ssh <utilisateur>@<vps-dev> 'sudo cp /var/www/chatvardage-dev/releases.json /var/www/chatvardage-dev/releases.json.precedent && sudo install -o dev -g dev -m 644 /tmp/releases-dev.json /var/www/chatvardage-dev/releases.json'
+```
+
+`releases-dev.json` reste local : ne pas le committer. Une plateforme sans build dev garde le lien de production, qui vise l'API de production.
+
 ## 5. Déployer le site
 
 Le build Vite produit deux pages statiques : `index.html` et `guide-beta.html`. Le script de déploiement envoie les deux après leurs assets communs ; aucun fallback SPA ni changement nginx n'est requis. Vérifier aussi l'accès direct à `/guide-beta.html`, le retour aux téléchargements et le contact par courriel après publication.
