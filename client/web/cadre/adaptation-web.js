@@ -112,29 +112,28 @@
         appliquerNomDm();
       })
       .catch(() => undefined);
-    const observateur = new MutationObserver((mutations) => {
-      if (Date.now() < restaurationJusqua) return;
-      const cible = mutations[0]?.target;
-      const element = cible?.nodeType === Node.ELEMENT_NODE ? cible : cible?.parentElement;
-      if (nomDm && element?.closest('#topbar .user-name') === nomDm) {
+    const surveilles = ['#active-channel-name', '#topbar .user-name', '#private-group-title']
+      .map((selecteur) => document.querySelector(selecteur))
+      .filter(Boolean);
+    const textes = new Map(surveilles.map((element) => [element, element.textContent.trim()]));
+    const observateur = new MutationObserver(() => {
+      const changes = surveilles.filter(
+        (element) => element.textContent.trim() !== textes.get(element),
+      );
+      for (const element of changes) textes.set(element, element.textContent.trim());
+      if (Date.now() < restaurationJusqua || changes.length === 0) return;
+      if (nomDm && changes.includes(nomDm)) {
         appliquerNomDm();
-      } else if (element?.textContent.trim()) {
+      } else if (changes.some((element) => textes.get(element))) {
         basculerTiroir(false);
       }
     });
-    for (const selecteur of [
-      '#active-channel-name',
-      '#topbar .user-name',
-      '#private-group-title',
-    ]) {
-      const element = document.querySelector(selecteur);
-      if (element) {
-        observateur.observe(element, {
-          childList: true,
-          characterData: true,
-          subtree: true,
-        });
-      }
+    for (const element of surveilles) {
+      observateur.observe(element, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
     }
   }
 

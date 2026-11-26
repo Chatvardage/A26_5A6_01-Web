@@ -108,6 +108,23 @@ describe('adaptation web des pages du client', () => {
     expect(ouvert()).toBe(false);
   });
 
+  it('garde le tiroir ouvert quand le salon actif est seulement réaffiché', async () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><main id="main"><span id="active-channel-name"># général</span><header id="topbar"><div class="user-name">Alice</div></header></main>',
+    );
+    await attendre();
+    document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
+    const nom = document.getElementById('active-channel-name')!;
+    nom.replaceChildren(document.createTextNode('# général'));
+    const dm = document.querySelector('#topbar .user-name')!;
+    dm.textContent = 'Alice';
+    await attendre();
+    expect(ouvert()).toBe(true);
+    nom.replaceChildren(document.createTextNode('# annonces'));
+    await attendre();
+    expect(ouvert()).toBe(false);
+  });
+
   it('ouvre le tiroir des messages privés tant qu’aucune conversation n’est choisie', async () => {
     preparerPage(
       '<nav id="server-rail"></nav><aside id="dm-sidebar"><ul id="conversation-list"></ul></aside><main id="main"><header id="topbar"><div class="user-name">Pick a conversation</div></header></main>',
