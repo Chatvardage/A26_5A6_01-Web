@@ -192,6 +192,7 @@ describe('ajouter-release', () => {
       expect(formatOf('https://apps.apple.com/ca/app/chatvardage/id1')).toBe('appstore');
       expect(formatOf('https://play.google.com/store/apps/details?id=x')).toBe('playstore');
       expect(formatOf('https://chatvardage.xyz/downloads/android/a.APK')).toBe('apk');
+      expect(formatOf('https://dev.chatvardage.xyz/downloads/linux/a.AppImage')).toBe('appimage');
     });
 
     it('refuse le passage de TestFlight à l’App Store sans nouvelles instructions', () => {
@@ -233,6 +234,7 @@ describe('ajouter-release', () => {
     [{ url: 'https://u:p@chatvardage.xyz/a.apk' }],
     [{ url: 'https://chatvardage.xyz:8443/a.apk' }],
     [{ url: 'https://chatvardage.xyz/downloads/android/chatvardage-1.0.2.zip' }],
+    [{ url: 'https://dev.chatvardage.xyz/downloads/android/chatvardage-1.0.2.zip' }],
     [{ fileName: 'chatvardage-1.0.2.zip' }],
     [{ fileName: '../chatvardage.apk' }],
     [{ fileName: 'build.bin' }],
