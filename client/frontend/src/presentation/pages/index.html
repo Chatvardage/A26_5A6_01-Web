@@ -120,12 +120,74 @@
             <span id="current-user-role-badge" class="role-badge" hidden></span>
           </div>
         </div>
-        <button id="user-mic" class="notif-settings-btn" type="button"></button>
-        <button
-          id="user-deafen"
-          class="notif-settings-btn"
-          type="button"
-        ></button>
+        <div class="audio-groupe">
+          <button
+            id="user-mic"
+            class="notif-settings-btn"
+            type="button"
+          ></button>
+          <button
+            id="user-mic-options"
+            class="audio-options"
+            type="button"
+            aria-haspopup="menu"
+            title="Options d’entrée"
+            aria-label="Options d’entrée"
+            data-i18n-title="voiceSettings.inputOptions"
+            data-i18n-aria-label="voiceSettings.inputOptions"
+          >
+            <svg
+              viewBox="0 0 10 10"
+              width="10"
+              height="10"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2 3.5 5 6.5 8 3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="audio-groupe">
+          <button
+            id="user-deafen"
+            class="notif-settings-btn"
+            type="button"
+          ></button>
+          <button
+            id="user-deafen-options"
+            class="audio-options"
+            type="button"
+            aria-haspopup="menu"
+            title="Options de sortie"
+            aria-label="Options de sortie"
+            data-i18n-title="voiceSettings.outputOptions"
+            data-i18n-aria-label="voiceSettings.outputOptions"
+          >
+            <svg
+              viewBox="0 0 10 10"
+              width="10"
+              height="10"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2 3.5 5 6.5 8 3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
         <button
           id="open-profile"
           class="notif-settings-btn"
@@ -589,6 +651,7 @@
     <script src="javascript/salons/temps-reel.js"></script>
     <script src="javascript/salons/superposition.js"></script>
     <script src="../../../node_modules/livekit-client/dist/livekit-client.umd.js"></script>
+    <script src="javascript/audio-vocal.js"></script>
     <script src="javascript/salons/vocal.js"></script>
     <script src="../../../renderer.js"></script>
   </body>

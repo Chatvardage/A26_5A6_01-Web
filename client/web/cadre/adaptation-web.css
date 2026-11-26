@@ -288,6 +288,32 @@
     width: 100%;
   }
 
+  :root.web .vocal-menu-sous {
+    top: auto;
+    right: 0;
+    bottom: calc(100% + 4px);
+    left: 0;
+    width: auto;
+    max-height: min(320px, 50vh);
+  }
+
+  :root.web .vocal-menu-entree::after {
+    display: none;
+  }
+
+  :root.web .voix-test-ligne {
+    gap: 12px;
+  }
+
+  :root.web .voix-niveau {
+    gap: 1px;
+    overflow: hidden;
+  }
+
+  :root.web .voix-niveau > span {
+    min-width: 0;
+  }
+
   :root.web #topbar,
   :root.web #private-group-topbar {
     gap: 8px;

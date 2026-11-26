@@ -3428,3 +3428,188 @@ body.superposition-ouverte #vocal-bar {
 html.dans-superposition {
   --titlebar-height: 0px;
 }
+
+/* ---- Menus rapides micro / sortie (panneau utilisateur, façon Discord) ---- */
+.audio-groupe {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-radius: 7px;
+}
+
+.audio-groupe:hover {
+  background: var(--hover-strong);
+}
+
+.audio-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 26px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 7px 7px 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.audio-options:hover,
+.audio-options:focus-visible {
+  color: var(--text-primary);
+}
+
+.audio-options:focus-visible {
+  outline: 2px solid var(--accent-start);
+  outline-offset: 1px;
+}
+
+.vocal-menu-audio {
+  gap: 2px;
+  width: 220px;
+  padding: 6px;
+}
+
+.vocal-menu-entree {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: default;
+}
+
+.vocal-menu-entree:hover,
+.vocal-menu-entree:focus-within {
+  background: var(--hover-strong);
+  outline: none;
+}
+
+.vocal-menu-entree-texte {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vocal-menu-entree-texte b,
+.vocal-menu-option span {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vocal-menu-entree-texte small,
+.vocal-menu-option small {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vocal-menu-chevron {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.vocal-menu-sous {
+  position: absolute;
+  top: -6px;
+  left: calc(100% + 4px);
+  z-index: 1;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 240px;
+  max-height: 320px;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.vocal-menu-entree:hover > .vocal-menu-sous,
+.vocal-menu-entree:focus-within > .vocal-menu-sous {
+  display: flex;
+}
+
+/* Pont invisible au-dessus de l'espace entre l'entrée et son sous-menu :
+   porté par l'entrée (le sous-menu, qui défile, le découperait), il garde la
+   souris « sur » l'entrée pendant qu'elle traverse. */
+.vocal-menu-entree::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -10px;
+  bottom: 0;
+  width: 10px;
+}
+
+.vocal-menu-option {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 8px 7px 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.vocal-menu-option.actif {
+  background:
+    radial-gradient(
+        circle at 13px 50%,
+        var(--accent-start) 0 4px,
+        transparent 5px
+      )
+      no-repeat,
+    transparent;
+}
+
+.vocal-menu-option:hover,
+.vocal-menu-option:focus-visible {
+  background-color: var(--hover-strong);
+  outline: none;
+}
+
+.vocal-menu-separateur {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.vocal-menu-audio .vocal-menu-volume {
+  padding: 4px 8px 6px;
+}
+
+.vocal-menu-audio .vocal-menu-volume > span {
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.vocal-menu-parametres {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+}
+
+.vocal-menu-rouage {
+  font-size: 1rem;
+  line-height: 1;
+}

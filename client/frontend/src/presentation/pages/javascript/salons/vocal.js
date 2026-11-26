@@ -147,6 +147,7 @@ const vocal = {
   contexteAudio: null,
   menu: null,
   chiffrement: null,
+  processeurGain: null,
   presence: {},
   presenceServeurId: null,
   minuteriePresence: null,
@@ -1021,8 +1022,301 @@ function enregistrerReglageVolume(identite, reglage) {
 function appliquerVolume(participant) {
   if (!participant || estLocal(participant)) return;
   const { volume, muet } = reglageVolume(participant.identity);
-  participant.setVolume?.(muet ? 0 : volume);
+  const sortie = reglagesAudio().volumeSortie / 100;
+  participant.setVolume?.(muet ? 0 : volume * sortie);
 }
+
+// ---- Périphériques et traitements choisis dans le profil (« Voix et vidéo »)
+
+function reglagesAudio() {
+  return (
+    window.AudioVocal?.lire() ?? {
+      micro: 'default',
+      sortie: 'default',
+      volumeMicro: 100,
+      volumeSortie: 100,
+    }
+  );
+}
+
+function optionsCaptureMicro(reglages = reglagesAudio()) {
+  return window.AudioVocal?.contrainteMicro(reglages) ?? {};
+}
+
+function pisteMicroLocale() {
+  const local = vocal.salle?.localParticipant;
+  return local
+    ? (publicationDe(local, sourcesVocales().Microphone)?.track ?? null)
+    : null;
+}
+
+/** Volume d'entrée : gain appliqué avant l'envoi (100 % = aucun traitement). */
+async function appliquerVolumeMicro(reglages = reglagesAudio()) {
+  const piste = pisteMicroLocale();
+  if (!piste?.setProcessor) return;
+  const gain = reglages.volumeMicro / 100;
+  try {
+    if (gain === 1) {
+      if (vocal.processeurGain) {
+        vocal.processeurGain = null;
+        await piste.stopProcessor?.();
+      }
+    } else if (vocal.processeurGain && piste.getProcessor?.()) {
+      vocal.processeurGain.regler(gain);
+    } else {
+      vocal.processeurGain = window.AudioVocal.creerProcesseurGain(gain);
+      await piste.setProcessor(vocal.processeurGain);
+    }
+  } catch {
+    vocal.processeurGain = null;
+  }
+}
+
+/**
+ * Applique les réglages et rend ceux réellement en place : une bascule de
+ * périphérique qui échoue garde l'ancien, pour être retentée ensuite.
+ */
+async function appliquerReglagesAudio(precedents, reglages) {
+  const salle = vocal.salle;
+  if (!salle) return reglages;
+  const appliques = { ...reglages };
+  const basculer = async (type, id) =>
+    (await salle.switchActiveDevice?.(type, id).catch(() => false)) !== false;
+  if (
+    precedents.sortie !== reglages.sortie &&
+    !(await basculer('audiooutput', reglages.sortie))
+  ) {
+    appliques.sortie = precedents.sortie;
+  }
+  const traitementsChanges =
+    JSON.stringify(window.AudioVocal?.traitements(precedents)) !==
+    JSON.stringify(window.AudioVocal?.traitements(reglages));
+  const piste = pisteMicroLocale();
+  if (
+    precedents.micro !== reglages.micro &&
+    !(await basculer('audioinput', reglages.micro))
+  ) {
+    appliques.micro = precedents.micro;
+  }
+  // Micro et profil changés ensemble : la bascule de périphérique ne
+  // reprend pas les nouveaux traitements, on relance donc aussi la piste.
+  if (traitementsChanges && piste?.restartTrack) {
+    await piste
+      .restartTrack(optionsCaptureMicro(reglages))
+      .catch(() => undefined);
+  }
+  await appliquerVolumeMicro(reglages);
+  for (const participant of salle.remoteParticipants.values()) {
+    appliquerVolume(participant);
+  }
+  return appliques;
+}
+
+function changerReglagesAudio(changements) {
+  const reglages = window.AudioVocal.ecrire(changements);
+  planifierReglagesAudio();
+  return reglages;
+}
+
+/**
+ * Les changements (curseur glissé, micro puis profil…) s'appliquent un par
+ * un, chacun avec les derniers réglages enregistrés : une application lente
+ * ne peut pas remettre un état dépassé après une plus récente.
+ */
+let fileReglagesAudio = Promise.resolve();
+function planifierReglagesAudio() {
+  fileReglagesAudio = fileReglagesAudio
+    .then(async () => {
+      const reglages = reglagesAudio();
+      reglagesAudioAppliques = await appliquerReglagesAudio(
+        reglagesAudioAppliques,
+        reglages
+      );
+    })
+    .catch(() => undefined);
+  return fileReglagesAudio;
+}
+
+// ---- Menus rapides du panneau utilisateur (flèches à côté du micro et du
+// casque), comme sur Discord.
+
+function creerEntreeSousMenu(titre, sousTitre, options, choisir) {
+  const liste = creerEl('div', {
+    classe: 'vocal-menu-sous',
+    attrs: { role: 'menu' },
+    enfants: options.map((option) => {
+      const bouton = creerEl('button', {
+        classe: `vocal-menu-option${option.actif ? ' actif' : ''}`,
+        attrs: {
+          type: 'button',
+          role: 'menuitemradio',
+          'aria-checked': String(option.actif),
+        },
+        enfants: [
+          creerEl('span', { texte: option.nom }),
+          option.detail ? creerEl('small', { texte: option.detail }) : null,
+        ],
+      });
+      bouton.addEventListener('click', () => {
+        choisir(option.id);
+        fermerMenuVocal();
+      });
+      return bouton;
+    }),
+  });
+  return creerEl('div', {
+    classe: 'vocal-menu-entree',
+    attrs: { tabindex: '0', role: 'menuitem', 'aria-haspopup': 'menu' },
+    enfants: [
+      creerEl('span', {
+        classe: 'vocal-menu-entree-texte',
+        enfants: [
+          creerEl('b', { texte: titre }),
+          creerEl('small', { texte: sousTitre }),
+        ],
+      }),
+      creerEl('span', { classe: 'vocal-menu-chevron', texte: '›' }),
+      liste,
+    ],
+  });
+}
+
+function creerCurseurMenuAudio(cleTitre, valeur, changer) {
+  const curseur = creerEl('input', {
+    attrs: {
+      type: 'range',
+      min: '0',
+      max: '200',
+      step: '1',
+      'aria-label': t(cleTitre),
+    },
+  });
+  curseur.value = String(valeur);
+  curseur.addEventListener('input', () => changer(Number(curseur.value)));
+  return creerEl('label', {
+    classe: 'vocal-menu-volume',
+    enfants: [creerEl('span', { texte: t(cleTitre) }), curseur],
+  });
+}
+
+const PROFILS_ENTREE = {
+  isolement: [
+    'voiceSettings.profileIsolation',
+    'voiceSettings.profileIsolationHint',
+  ],
+  studio: ['voiceSettings.profileStudio', 'voiceSettings.profileStudioHint'],
+  perso: ['voiceSettings.profileCustom', 'voiceSettings.profileCustomHint'],
+};
+
+async function ouvrirMenuAudio(bouton, type) {
+  if (!window.AudioVocal) return;
+  const entree = type === 'entree';
+  const reglages = reglagesAudio();
+  const { entrees, sorties } = await window.AudioVocal.peripheriques();
+  // Repli sur le texte prévu si la traduction manque (clé renvoyée telle quelle).
+  const traduire = (cle, repli) => {
+    const texte = t(cle);
+    return texte === cle ? repli : texte;
+  };
+  const bruts = entree ? entrees : sorties;
+  const appareils = (bruts.length ? bruts : [{ id: 'default', nom: '' }]).map(
+    (appareil, index) => ({
+      id: appareil.id,
+      nom: window.AudioVocal.nomAffiche(appareil, index, traduire),
+    })
+  );
+  const choisi = entree ? reglages.micro : reglages.sortie;
+  const actuel =
+    appareils.find((appareil) => appareil.id === choisi)?.nom ??
+    t('voiceSettings.systemDefault');
+  fermerMenuVocal();
+  const elements = [
+    creerEntreeSousMenu(
+      t(
+        entree
+          ? 'voiceSettings.inputDeviceMenu'
+          : 'voiceSettings.outputDeviceMenu'
+      ),
+      actuel,
+      appareils.map((appareil) => ({
+        ...appareil,
+        actif: appareil.id === choisi,
+      })),
+      (id) => changerReglagesAudio(entree ? { micro: id } : { sortie: id })
+    ),
+  ];
+  if (entree) {
+    elements.push(
+      creerEntreeSousMenu(
+        t('voiceSettings.inputProfile'),
+        t(PROFILS_ENTREE[reglages.profil][0]),
+        Object.entries(PROFILS_ENTREE).map(([id, [nom, detail]]) => ({
+          id,
+          nom: t(nom),
+          detail: t(detail),
+          actif: id === reglages.profil,
+        })),
+        (id) => changerReglagesAudio({ profil: id })
+      )
+    );
+  }
+  elements.push(
+    creerEl('hr', { classe: 'vocal-menu-separateur' }),
+    entree
+      ? creerCurseurMenuAudio(
+          'voiceSettings.inputVolumeMenu',
+          reglages.volumeMicro,
+          (v) => changerReglagesAudio({ volumeMicro: v })
+        )
+      : creerCurseurMenuAudio(
+          'voiceSettings.outputVolumeMenu',
+          reglages.volumeSortie,
+          (v) => changerReglagesAudio({ volumeSortie: v })
+        ),
+    creerEl('hr', { classe: 'vocal-menu-separateur' })
+  );
+  const parametres = creerEl('button', {
+    classe: 'vocal-menu-action vocal-menu-parametres',
+    attrs: { type: 'button' },
+    enfants: [
+      creerEl('span', { classe: 'vocal-menu-rouage', texte: '⚙' }),
+      creerEl('span', { texte: t('voiceSettings.openSettings') }),
+    ],
+  });
+  parametres.addEventListener('click', () => {
+    fermerMenuVocal();
+    ouvrirSuperposition('profil.html#section-voix');
+  });
+  elements.push(parametres);
+  const menu = creerEl('div', {
+    classe: 'vocal-menu vocal-menu-audio',
+    attrs: { role: 'menu' },
+    enfants: elements,
+  });
+  menu.addEventListener('click', (e) => e.stopPropagation());
+  document.body.append(menu);
+  const cadre = bouton.getBoundingClientRect();
+  const hauteur = menu.offsetHeight || 220;
+  const largeur = menu.offsetWidth || 240;
+  menu.style.left = `${Math.max(8, Math.min(cadre.left - 8, window.innerWidth - largeur - 8))}px`;
+  menu.style.top = `${Math.max(8, cadre.top - hauteur - 8)}px`;
+  vocal.menu = menu;
+}
+
+for (const [selecteur, type] of [
+  ['#user-mic-options', 'entree'],
+  ['#user-deafen-options', 'sortie'],
+]) {
+  document.querySelector(selecteur)?.addEventListener('click', (evenement) => {
+    evenement.stopPropagation();
+    void ouvrirMenuAudio(evenement.currentTarget, type);
+  });
+}
+
+let reglagesAudioAppliques = reglagesAudio();
+window.AudioVocal?.surChangement(() => {
+  void planifierReglagesAudio();
+});
 
 function fermerMenuVocal() {
   vocal.menu?.remove();
@@ -1170,6 +1464,7 @@ function reinitialiserVocal() {
   vocal.nomSalon = '';
   vocal.nomServeur = '';
   vocal.peutParler = false;
+  vocal.processeurGain = null;
   for (const erreur of vocal.chiffrement?.erreurs.values() ?? []) {
     clearTimeout(erreur.oubli);
   }
@@ -1246,7 +1541,9 @@ async function appliquerEtatAudioMaintenant() {
   ).catch(() => undefined);
   if (vocal.peutParler) {
     try {
-      await local.setMicrophoneEnabled(!vocal.microCoupe && !vocal.sourdine);
+      const actif = !vocal.microCoupe && !vocal.sourdine;
+      await local.setMicrophoneEnabled(actif, optionsCaptureMicro());
+      if (actif) await appliquerVolumeMicro();
     } catch {
       notifier(t('voice.micDenied'), true);
     }
@@ -1284,10 +1581,13 @@ async function rejoindreVocal(salon) {
       throw new Error('ERR_VOCAL_CHIFFREMENT_IMPOSSIBLE');
     }
     const fournisseur = creerFournisseurClesVocal(bibliotheque);
+    const audio = reglagesAudio();
     salle = new bibliotheque.Room({
       adaptiveStream: true,
       dynacast: true,
       webAudioMix: true,
+      audioCaptureDefaults: optionsCaptureMicro(audio),
+      audioOutput: { deviceId: audio.sortie },
       e2ee: {
         keyProvider: fournisseur,
         worker: new Worker(CHEMIN_WORKER_CHIFFREMENT),

@@ -695,3 +695,287 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* ---- Voix et vidéo (disposition inspirée de Discord) ---- */
+.voix-reglages {
+  gap: 16px;
+}
+
+.voix-sous-titre {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.voix-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+
+.voix-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.voix-champ > label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.voix-select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel-alt);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.voix-select:focus-visible,
+.voix-curseur:focus-visible,
+.voix-test-bouton:focus-visible {
+  outline: 2px solid var(--accent-start);
+  outline-offset: 2px;
+}
+
+.voix-curseur {
+  --remplissage: 50%;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.voix-curseur::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--accent-start) var(--remplissage),
+    var(--border) var(--remplissage)
+  );
+}
+
+.voix-curseur::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  appearance: none;
+}
+
+.voix-test-ligne {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.voix-test-bouton {
+  flex: none;
+  min-width: 120px;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent-start);
+  color: #062a22;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.voix-test-bouton:hover {
+  filter: brightness(1.08);
+}
+
+.voix-test-bouton.en-cours {
+  background: var(--danger);
+  color: #fff;
+}
+
+.voix-niveau {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  height: 24px;
+}
+
+.voix-niveau > span {
+  flex: 1;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--border);
+  transition: background 60ms linear;
+}
+
+.voix-niveau > span.actif {
+  background: var(--online, var(--accent-start));
+}
+
+.voix-message {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: 0.85rem;
+}
+
+.voix-separateur {
+  width: 100%;
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.voix-profil {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.voix-profil > legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.voix-radio {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.voix-radio input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  border: 2px solid var(--text-muted);
+  border-radius: 50%;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.voix-radio input:checked {
+  border-color: var(--accent-start);
+  background: radial-gradient(
+    circle,
+    var(--accent-start) 0 45%,
+    transparent 50%
+  );
+}
+
+.voix-radio input:focus-visible {
+  outline: 2px solid var(--accent-start);
+  outline-offset: 2px;
+}
+
+.voix-radio span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.voix-radio b {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.voix-radio small {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.voix-interrupteurs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.voix-interrupteurs[hidden] {
+  display: none;
+}
+
+.voix-interrupteur {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.voix-interrupteur input {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--border);
+  appearance: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.voix-interrupteur input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.voix-interrupteur input:checked {
+  background: var(--accent-start);
+}
+
+.voix-interrupteur input:checked::after {
+  transform: translateX(18px);
+}
+
+.voix-interrupteur input:focus-visible {
+  outline: 2px solid var(--accent-start);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .voix-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voix-niveau > span,
+  .voix-interrupteur input,
+  .voix-interrupteur input::after {
+    transition: none;
+  }
+}

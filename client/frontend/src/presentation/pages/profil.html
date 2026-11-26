@@ -142,6 +142,13 @@
             </button>
             <button
               type="button"
+              data-target="section-voix"
+              data-i18n="voiceSettings.title"
+            >
+              Voix et vidéo
+            </button>
+            <button
+              type="button"
               data-target="section-preferences"
               data-i18n="profile.preferencesSectionTitle"
             >
@@ -463,6 +470,162 @@
             </section>
 
             <section
+              id="section-voix"
+              class="profile-section"
+              aria-labelledby="voix-title"
+            >
+              <header class="section-header">
+                <h2 id="voix-title" data-i18n="voiceSettings.title">
+                  Voix et vidéo
+                </h2>
+                <p data-i18n="voiceSettings.hint">
+                  Ces réglages valent pour cet ordinateur et s’appliquent tout
+                  de suite, même pendant un appel.
+                </p>
+              </header>
+              <div class="section-body voix-reglages">
+                <h3 class="voix-sous-titre" data-i18n="voiceSettings.voice">
+                  Voix
+                </h3>
+                <div class="voix-grille">
+                  <div class="voix-champ">
+                    <label
+                      for="voix-micro"
+                      data-i18n="voiceSettings.inputDevice"
+                      >Micro</label
+                    >
+                    <select id="voix-micro" class="voix-select"></select>
+                  </div>
+                  <div class="voix-champ">
+                    <label
+                      for="voix-sortie"
+                      data-i18n="voiceSettings.outputDevice"
+                      >Haut-parleur</label
+                    >
+                    <select id="voix-sortie" class="voix-select"></select>
+                  </div>
+                  <div class="voix-champ">
+                    <label
+                      for="voix-volume-micro"
+                      data-i18n="voiceSettings.inputVolume"
+                      >Volume du micro</label
+                    >
+                    <input
+                      id="voix-volume-micro"
+                      class="voix-curseur"
+                      type="range"
+                      min="0"
+                      max="200"
+                      step="1"
+                    />
+                  </div>
+                  <div class="voix-champ">
+                    <label
+                      for="voix-volume-sortie"
+                      data-i18n="voiceSettings.outputVolume"
+                      >Volume du haut-parleur</label
+                    >
+                    <input
+                      id="voix-volume-sortie"
+                      class="voix-curseur"
+                      type="range"
+                      min="0"
+                      max="200"
+                      step="1"
+                    />
+                  </div>
+                </div>
+
+                <div class="voix-test-ligne">
+                  <button
+                    id="voix-test"
+                    class="voix-test-bouton"
+                    type="button"
+                    data-i18n="voiceSettings.micTestStart"
+                  >
+                    Test du micro
+                  </button>
+                  <div
+                    id="voix-niveau"
+                    class="voix-niveau"
+                    role="meter"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    data-i18n-aria-label="voiceSettings.micLevel"
+                    aria-label="Niveau du micro"
+                  ></div>
+                </div>
+                <p class="field-hint" data-i18n="voiceSettings.micTestHint">
+                  Lance le test et dis quelque chose : on te repasse ta voix
+                  pour que tu entendes ce que les autres entendent.
+                </p>
+                <p id="voix-message" class="voix-message" hidden></p>
+
+                <hr class="voix-separateur" />
+
+                <fieldset class="voix-profil">
+                  <legend data-i18n="voiceSettings.inputProfile">
+                    Profil d’entrée audio
+                  </legend>
+                  <label class="voix-radio">
+                    <input type="radio" name="voix-profil" value="isolement" />
+                    <span>
+                      <b data-i18n="voiceSettings.profileIsolation"
+                        >Isolement de la voix</b
+                      >
+                      <small data-i18n="voiceSettings.profileIsolationHint"
+                        >Rien que ta voix : les bruits parasites sont
+                        filtrés.</small
+                      >
+                    </span>
+                  </label>
+                  <label class="voix-radio">
+                    <input type="radio" name="voix-profil" value="studio" />
+                    <span>
+                      <b data-i18n="voiceSettings.profileStudio">Studio</b>
+                      <small data-i18n="voiceSettings.profileStudioHint"
+                        >Audio pur : micro ouvert sans aucun traitement.</small
+                      >
+                    </span>
+                  </label>
+                  <label class="voix-radio">
+                    <input type="radio" name="voix-profil" value="perso" />
+                    <span>
+                      <b data-i18n="voiceSettings.profileCustom"
+                        >Personnalisés</b
+                      >
+                      <small data-i18n="voiceSettings.profileCustomHint"
+                        >Mode avancé : tu choisis chaque réglage.</small
+                      >
+                    </span>
+                  </label>
+                </fieldset>
+
+                <div id="voix-perso" class="voix-interrupteurs" hidden>
+                  <label class="voix-interrupteur">
+                    <span data-i18n="voiceSettings.noiseSuppression"
+                      >Suppression du bruit</span
+                    >
+                    <input id="voix-bruit" type="checkbox" role="switch" />
+                  </label>
+                  <label class="voix-interrupteur">
+                    <span data-i18n="voiceSettings.echoCancellation"
+                      >Annulation d’écho</span
+                    >
+                    <input id="voix-echo" type="checkbox" role="switch" />
+                  </label>
+                  <label class="voix-interrupteur">
+                    <span data-i18n="voiceSettings.autoGain"
+                      >Contrôle automatique du gain</span
+                    >
+                    <input id="voix-gain" type="checkbox" role="switch" />
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <section
               id="section-preferences"
               class="profile-section"
               aria-labelledby="preferences-title"
@@ -659,5 +822,7 @@
 
     <script src="javascript/i18n-browser.js"></script>
     <script src="javascript/profil.js"></script>
+    <script src="javascript/audio-vocal.js"></script>
+    <script src="javascript/profil-voix.js"></script>
   </body>
 </html>
