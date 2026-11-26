@@ -182,7 +182,8 @@ sudo install -m 644 deploy/nginx-dev-headers.conf /etc/nginx/snippets/chatvardag
 sudo install -m 644 deploy/nginx-dev.conf /etc/nginx/sites-available/chatvardage-dev-site
 sudo ln -sf /etc/nginx/sites-available/chatvardage-dev-site /etc/nginx/sites-enabled/chatvardage-dev-site
 sudo install -d -o dev -g dev -m 755 /var/www/chatvardage-dev/site /var/www/chatvardage-dev/downloads
-sudo install -o dev -g dev -m 644 public/releases.json /var/www/chatvardage-dev/releases.json
+# Manifeste de départ, seulement s'il n'existe pas encore (ne jamais écraser celui de l'édition dev).
+[ -e /var/www/chatvardage-dev/releases.json ] || sudo install -o dev -g dev -m 644 public/releases.json /var/www/chatvardage-dev/releases.json
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
