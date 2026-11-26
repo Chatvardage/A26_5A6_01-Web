@@ -13,3 +13,10 @@ body {
   height: 100dvh;
   border: 0;
 }
+
+@media (prefers-color-scheme: light) {
+  html,
+  body {
+    background: #e3f6ef;
+  }
+}

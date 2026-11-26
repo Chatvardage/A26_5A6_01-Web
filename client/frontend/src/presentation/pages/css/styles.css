@@ -1682,7 +1682,9 @@ button.reactions-ligne:focus-visible {
 
 .emoji-picker-grille {
   display: grid;
-  max-height: 240px;
+  height: 240px;
+  box-sizing: border-box;
+  align-content: start;
   grid-template-columns: repeat(8, 1fr);
   gap: 2px;
   padding: 6px;

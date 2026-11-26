@@ -113,9 +113,16 @@
 }
 
 :root.web .message-row:hover .message-actions,
-:root.web .message-actions:focus-within,
+:root.web .message-actions:has(:focus-visible),
 :root.web .message-row.web-actions-visibles .message-actions {
+  opacity: 1;
   pointer-events: auto;
+}
+
+:root.web
+  .message-row:not(:hover, .web-actions-visibles, .non-livre)
+  .message-actions:not(.confirming-delete, :has(:focus-visible)) {
+  opacity: 0;
 }
 
 :root.web .message-row.non-livre .message-actions:not(.confirming-delete) {

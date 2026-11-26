@@ -114,6 +114,16 @@
     document.addEventListener('click', (evenement) => {
       if (!TACTILE.matches) return;
       const cible = evenement.target;
+      const action = cible.closest?.('.message-action');
+      if (action) {
+        const rangee = action.closest('.message-row');
+        setTimeout(() => {
+          if (!rangee?.querySelector('.confirming-delete')) {
+            rangee?.classList.remove('web-actions-visibles');
+          }
+        }, 0);
+        return;
+      }
       if (cible.closest?.('button, a, input, textarea, [role="button"]')) return;
       const ligne = cible.closest?.('.message-row');
       for (const autre of document.querySelectorAll('.message-row.web-actions-visibles')) {
@@ -134,6 +144,47 @@
       attributes: true,
       attributeFilter: ['class'],
       subtree: true,
+    });
+  }
+
+  function garderLeBas(liste) {
+    const SEUIL_BAS_PX = 48;
+    const identifiant = (ligne) => ligne?.dataset?.messageId ?? null;
+    const mesurer = () => {
+      const lignes = liste.querySelectorAll('.message-row');
+      return {
+        enBas: liste.scrollHeight - liste.scrollTop - liste.clientHeight <= SEUIL_BAS_PX,
+        premier: identifiant(lignes[0]),
+        dernier: identifiant(lignes[lignes.length - 1]),
+        defilement: liste.scrollTop,
+        hauteur: liste.scrollHeight,
+      };
+    };
+    let etat = mesurer();
+    liste.addEventListener(
+      'scroll',
+      () => {
+        etat = mesurer();
+      },
+      { passive: true },
+    );
+    new MutationObserver(() => {
+      const apres = mesurer();
+      if (
+        etat.enBas &&
+        apres.hauteur > etat.hauteur &&
+        apres.defilement === etat.defilement &&
+        etat.premier === apres.premier &&
+        etat.dernier === apres.dernier
+      ) {
+        liste.scrollTop = liste.scrollHeight;
+      }
+      etat = mesurer();
+    }).observe(liste, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
     });
   }
 
@@ -171,6 +222,9 @@
     delete window.process;
     surveillerActionsTactiles();
     surveillerConfirmations();
+    for (const liste of document.querySelectorAll('#message-list, #private-group-messages')) {
+      garderLeBas(liste);
+    }
     const barre = document.querySelector('.app-titlebar');
     const controles = barre?.querySelector('.app-titlebar-controls');
     if (!barre || !controles) return;

@@ -33,12 +33,12 @@ function executerScript() {
   }
 }
 
-function preparerPage(corps: string, mobile = true) {
+function preparerPage(corps: string, mobile = true, tactile = false) {
   document.documentElement.className = '';
   document.head.innerHTML = '';
   document.body.innerHTML = `<div class="app-titlebar"><span class="app-titlebar-title">ChatVardage</span><div class="app-titlebar-controls"><button>x</button></div></div>${corps}`;
   window.matchMedia = vi.fn().mockImplementation((requete: string) => ({
-    matches: requete.includes('max-width') ? mobile : false,
+    matches: requete.includes('max-width') ? mobile : requete.includes('hover: none') && tactile,
     addEventListener: vi.fn(),
   })) as unknown as typeof window.matchMedia;
   Object.defineProperty(window, 'electronAPI', {
@@ -64,6 +64,10 @@ const ouvert = () => document.documentElement.classList.contains('web-tiroir-ouv
 const attendre = () => new Promise((resoudre) => setTimeout(resoudre, 0));
 
 describe('adaptation web des pages du client', () => {
+  beforeAll(() => {
+    Element.prototype.scrollIntoView ??= () => undefined;
+  });
+
   it('remplace les boutons de fenêtre par le lien de téléchargement traduit', async () => {
     preparerPage('');
     const lien = document.querySelector('.app-titlebar-telecharger');
@@ -157,5 +161,73 @@ describe('adaptation web des pages du client', () => {
     actions?.classList.add('confirming-delete');
     await attendre();
     expect(defiler).toHaveBeenCalledWith({ block: 'nearest' });
+  });
+  it('replie la barre d’actions après une action au toucher, sauf pendant une confirmation', async () => {
+    preparerPage(
+      '<div class="message-row"><p class="text">Bonjour</p><div class="message-actions"><button class="message-action">❤️</button></div></div>',
+      true,
+      true,
+    );
+    const ligne = document.querySelector<HTMLElement>('.message-row')!;
+    const actions = document.querySelector<HTMLElement>('.message-actions')!;
+    ligne.querySelector<HTMLElement>('.text')!.click();
+    expect(ligne).toHaveClass('web-actions-visibles');
+    ligne.querySelector<HTMLElement>('.message-action')!.click();
+    await new Promise((resoudre) => setTimeout(resoudre, 5));
+    expect(ligne).not.toHaveClass('web-actions-visibles');
+    ligne.querySelector<HTMLElement>('.text')!.click();
+    actions.classList.add('confirming-delete');
+    ligne.querySelector<HTMLElement>('.message-action')!.click();
+    await new Promise((resoudre) => setTimeout(resoudre, 5));
+    expect(ligne).toHaveClass('web-actions-visibles');
+  });
+
+  it('ignore les touchers quand l’écran n’est pas tactile', () => {
+    preparerPage('<div class="message-row"><p class="text">Bonjour</p></div>', false, false);
+    document.querySelector<HTMLElement>('.text')!.click();
+    expect(document.querySelector('.message-row')).not.toHaveClass('web-actions-visibles');
+  });
+
+  it('reste en bas de la liste quand le dernier message grandit, sans gêner un saut', async () => {
+    preparerPage(
+      '<div id="message-list"><div class="message-row" data-message-id="a"></div><div class="message-row" data-message-id="b"><span class="contenu"></span></div></div>',
+    );
+    const liste = document.getElementById('message-list')!;
+    let hauteur = 500;
+    Object.defineProperty(liste, 'scrollHeight', { configurable: true, get: () => hauteur });
+    Object.defineProperty(liste, 'clientHeight', { configurable: true, get: () => 200 });
+    const contenu = liste.querySelector<HTMLElement>('.contenu')!;
+    const scroller = (valeur: number) => {
+      liste.scrollTop = valeur;
+      liste.dispatchEvent(new Event('scroll'));
+    };
+
+    scroller(300);
+    hauteur = 540;
+    contenu.textContent = 'réaction';
+    await attendre();
+    expect(liste.scrollTop).toBe(540);
+
+    scroller(100);
+    hauteur = 580;
+    contenu.textContent = 'autre réaction';
+    await attendre();
+    expect(liste.scrollTop).toBe(100);
+
+    scroller(380);
+    hauteur = 620;
+    liste.scrollTop = 50;
+    contenu.textContent = 'saut vers un message';
+    await attendre();
+    expect(liste.scrollTop).toBe(50);
+
+    scroller(420);
+    hauteur = 700;
+    const nouveau = document.createElement('div');
+    nouveau.className = 'message-row';
+    nouveau.dataset.messageId = 'c';
+    liste.appendChild(nouveau);
+    await attendre();
+    expect(liste.scrollTop).toBe(420);
   });
 });

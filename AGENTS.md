@@ -182,6 +182,7 @@ Pour une nouvelle version, seul `public/releases.json` devrait changer (plus év
 ## Choix délibérés (ne pas « corriger »)
 
 - **Session du client web dans `localStorage`** : comme Discord sur le web. Le chiffrement par une clé WebCrypto ne protégerait pas d'un script injecté dans la page, qui pourrait l'utiliser ; la CSP stricte (`script-src 'self'`) est la protection. Les clés d'appareil, elles, sont chiffrées dans IndexedDB par une clé non exportable pour ne pas apparaître en clair dans le profil du navigateur.
+- **Barre d'actions des messages et focus** : elle reste affichée quand un de ses boutons a le focus clavier (`:focus-visible`), y compris après Échap dans le sélecteur d'émojis, pour la navigation au clavier ; un focus donné par la souris ne la retient pas.
 - **Un seul compte par navigateur** : tous les onglets partagent la session, comme sur Discord. Ne pas isoler la session par onglet (`sessionStorage`) : la rotation du jeton de rafraîchissement ferait révoquer la session d'un onglet par l'autre ; la coordination est dans `client/web/principal/sessions-onglets.js`.
 - **Cadre de même origine** : la page hôte garde la passerelle et la connexion Socket.IO, les pages du client s'affichent dans un `iframe`, comme le processus principal et la fenêtre d'Electron. D'où `frame-src 'self'`, `frame-ancestors 'self'` et `X-Frame-Options: SAMEORIGIN`.
 

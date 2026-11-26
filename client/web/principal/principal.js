@@ -1,10 +1,10 @@
 'use strict';
 
 const { etat, THEMES_SUPPORTEES } = require('../../frontend/src/main/contexte');
-const { LANGUES_SUPPORTEES } = require('../../frontend/src/i18n/i18n.js');
+const { LANGUES_SUPPORTEES, LANGUE_PAR_DEFAUT } = require('../../frontend/src/i18n/i18n.js');
 require('./telemetrie-electron');
 const { chatGateway, configurationApi } = require('./gateway');
-const { invoquer, ecouter } = require('./securite');
+const { invoquer, ecouter, envelopperCanal } = require('./securite');
 const { createWindow, afficherPageConnexion } = require('./fenetre');
 const { coordonnerSessions } = require('./sessions-onglets');
 const { demanderPermissionNotifications } = require('./notifications');
@@ -12,6 +12,8 @@ require('../../frontend/src/main/preferences');
 require('../../frontend/src/main/session');
 require('../../frontend/src/main/canaux-donnees');
 const { surveillerReseauSysteme } = require('./reseau');
+const { CLE_SESSION } = require('./stockage-session');
+const { appliquerAuxNouveauxComptes, preferencesNavigateur } = require('./preferences-navigateur');
 
 const CLE_PREFERENCES = 'chatvardage.preferences';
 
@@ -29,6 +31,54 @@ function restaurerPreferencesLocales() {
   }
 }
 
+function preferencesVisiteur() {
+  return preferencesNavigateur({
+    supportees: LANGUES_SUPPORTEES,
+    parDefaut: LANGUE_PAR_DEFAUT,
+  });
+}
+
+function sessionMemorisee() {
+  try {
+    return Boolean(window.localStorage.getItem(CLE_SESSION));
+  } catch {
+    return false;
+  }
+}
+
+function initialiserPreferences() {
+  if (sessionMemorisee()) {
+    restaurerPreferencesLocales();
+    return;
+  }
+  const { langue, theme } = preferencesVisiteur();
+  etat.langueActuelle = langue;
+  etat.themeActuel = theme;
+}
+
+function revenirAuxPreferencesVisiteur() {
+  const { langue, theme } = preferencesVisiteur();
+  etat.langueChoisieAvantConnexion = null;
+  invoquer('preferences:modifier', { langue, theme }).catch(() => undefined);
+}
+
+function suivreLesDeconnexions() {
+  for (const canal of [
+    'session:deconnexion',
+    'session:deconnexion-partout',
+    'profil:supprimer-compte',
+  ]) {
+    envelopperCanal(canal, (action) => async (donnees) => {
+      const resultat = await action(donnees);
+      if (!chatGateway.obtenirUtilisateurConnecte()) {
+        revenirAuxPreferencesVisiteur();
+      }
+      return resultat;
+    });
+  }
+  chatGateway.on('session-expiree', revenirAuxPreferencesVisiteur);
+}
+
 function memoriserPreferencesLocales() {
   try {
     window.localStorage.setItem(
@@ -41,7 +91,9 @@ function memoriserPreferencesLocales() {
 }
 
 function demarrer(cadre) {
-  restaurerPreferencesLocales();
+  initialiserPreferences();
+  appliquerAuxNouveauxComptes({ envelopperCanal, invoquer, etat });
+  suivreLesDeconnexions();
   window.chatvardagePont = Object.freeze({
     invoquer,
     ecouter,

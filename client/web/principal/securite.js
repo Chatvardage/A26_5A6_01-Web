@@ -30,12 +30,19 @@ function envoyer(canal, donnees) {
   }
 }
 
+function envelopperCanal(nom, enveloppe) {
+  const action = canaux.get(nom);
+  if (!action) throw new Error(`Canal inconnu : ${nom}`);
+  canaux.set(nom, enveloppe(action));
+}
+
 function oublierEcouteurs() {
   ecouteurs.clear();
 }
 
 module.exports = {
   exposerCanal,
+  envelopperCanal,
   invoquer,
   ecouter,
   envoyer,

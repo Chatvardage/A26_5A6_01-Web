@@ -1091,6 +1091,10 @@
       try {
         const recues = await charger();
         if (mienne !== sequence) return;
+        if (donnees && recues.total === 0) {
+          if (panneauReactions?.voile === voile) fermerPanneauReactions();
+          return;
+        }
         donnees = recues;
         parEmoji.clear();
         await preparerFiltre();
@@ -1203,6 +1207,10 @@
   }
 
   function ouvrirSelecteurEmojis({ ancre, t, surChoix }) {
+    if (selecteurOuvert && selecteurOuvert.ancre === ancre) {
+      fermerSelecteurEmojis();
+      return;
+    }
     fermerSelecteurEmojis();
     fermerPanneauReactions();
     const catalogue = window.CatalogueEmojis.construire();
