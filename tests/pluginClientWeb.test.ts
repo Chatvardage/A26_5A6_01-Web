@@ -20,7 +20,7 @@ describe('pages du client', () => {
     const pont = html.indexOf('/app/pont.js');
     expect(pont).toBeGreaterThan(html.indexOf('a.css'));
     expect(pont).toBeLessThan(html.indexOf('/app/preload.js'));
-    expect(html.indexOf('/app/barre-web.js')).toBeLessThan(html.indexOf('b.js'));
+    expect(html.indexOf('/app/adaptation-web.js')).toBeLessThan(html.indexOf('b.js'));
   });
 
   it('ajoute le pont en fin de <head> quand la page n’a pas de script', () => {
@@ -42,8 +42,8 @@ describe('pages du client', () => {
     const fichiers = fichiersStatiques(racine);
     for (const attendu of [
       'pont.js',
-      'barre-web.js',
-      'barre-web.css',
+      'adaptation-web.js',
+      'adaptation-web.css',
       'preload.js',
       'renderer.js',
       'assets/icon.png',

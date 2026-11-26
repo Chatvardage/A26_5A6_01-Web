@@ -29,11 +29,21 @@ Le client web reprend **tel quel** le client Electron du [Frontend](https://gith
 | Processus principal (passerelle HTTP + Socket.IO, canaux `ipcMain`) | Page hôte `/` (`client/web/principal/`), assemblée par esbuild dans le plugin Vite `config/pluginClientWeb.ts`      |
 | `BrowserWindow` qui charge les pages                                | Cadre (`iframe`) de même origine ; la page hôte garde la connexion d'une page à l'autre                             |
 | `preload.js` + `contextBridge`                                      | `client/web/cadre/pont.js` fournit `ipcRenderer` et `contextBridge`, puis le même `preload.js` expose `electronAPI` |
-| Boutons de fenêtre de la barre de titre                             | Bouton **Télécharger** (`client/web/cadre/barre-web.js`)                                                            |
+| Boutons de fenêtre de la barre de titre                             | Bouton **Télécharger** (`client/web/cadre/adaptation-web.js`)                                                       |
 | Session chiffrée par `safeStorage`                                  | `localStorage` (`chatvardage.session`)                                                                              |
 | Clés d'appareil chiffrées par `safeStorage`                         | IndexedDB (`chatvardage-coffre`), chiffrées par une clé AES-GCM WebCrypto non exportable                            |
 | Notifications système, badge                                        | API Notification du navigateur (permission demandée au premier clic), compteur dans le titre de l'onglet            |
 | `net` / `powerMonitor`                                              | Événements `online` / `offline` et retour au premier plan                                                           |
+
+### Interface web et téléphone
+
+`client/web/cadre/adaptation-web.css` et `adaptation-web.js` adaptent les pages du Frontend au navigateur sans les modifier, en gardant les couleurs, rayons et polices de l'app :
+
+- **Ordinateur** (plus de 1024 px) : la mise en page de l'app desktop, inchangée.
+- **Tablette** (769 à 1024 px) : même mise en page, barre latérale ramenée à 240 px.
+- **Téléphone** (768 px et moins) : un bouton menu apparaît dans la barre de titre. Les serveurs et la liste des salons ou des conversations s'ouvrent en tiroir par-dessus la conversation, comme Discord sur mobile ; le tiroir se ferme au choix d'un salon ou d'une conversation, en touchant le voile ou avec Échap. Sur la page des messages privés, il est ouvert tant qu'aucune conversation n'est choisie. Barre du haut compacte (icônes seules), messages et dialogues à la largeur de l'écran, carte de connexion ajustée jusqu'à 320 px.
+- **Écran tactile** : un toucher sur un message affiche ses actions (le survol n'existe pas) ; champs en 16 px pour éviter le zoom automatique d'iOS ; boutons d'action agrandis.
+- La couleur de la barre du navigateur mobile (`theme-color`) suit le thème de l'app.
 
 Les sources copiées sont dans `client/frontend/` (commit d'origine dans `client/frontend/source.json`). **Ne pas les modifier ici** : corriger dans le Frontend, puis resynchroniser :
 
@@ -233,7 +243,6 @@ La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La m
 | Lighthouse mobile                  | Pas encore mesuré (pas de navigateur dans l'environnement de développement).                                                                                                                                                                                      | Mesurer en production, viser ≥ 90.                                                                                                             |
 | Inscription et mot de passe oublié | Inscription avec confirmation du courriel et réinitialisation par lien ; elles exigent le fournisseur de courriel (`EMAIL_PROVIDER`) en production.                                                                                                               | Activer et tester l’envoi de courriel séparément.                                                                                              |
 | Client web : CORS de l'API         | Le client web appelle l'API depuis `https://chatvardage.xyz` : sans cette origine dans `CORS_ORIGINS` (Infra), la connexion échoue.                                                                                                                               | Ajouter `https://chatvardage.xyz` (prod) et `https://dev.chatvardage.xyz` (dev) à `CORS_ORIGINS`, puis réinstaller les en-têtes nginx du site. |
-| Client web sur téléphone           | L'interface est celle du desktop (largeur minimale prévue 960 px) ; sur téléphone, l'application mobile reste conseillée.                                                                                                                                         | À décider.                                                                                                                                     |
 | Licence                            | ISC supposée, à confirmer.                                                                                                                                                                                                                                        | À confirmer.                                                                                                                                   |
 
 ## Critères d'acceptation

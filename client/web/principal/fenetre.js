@@ -36,6 +36,7 @@ function createWindow(element) {
     flashFrame() {},
     setBackgroundColor(couleur) {
       document.documentElement.style.backgroundColor = couleur;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', couleur);
     },
     webContents: { send: envoyer },
   };

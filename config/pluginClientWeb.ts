@@ -21,7 +21,7 @@ const MODULES_REMPLACES = [
 const BALISES_PONT = [
   '<script src="/app/pont.js"></script>',
   '<script src="/app/preload.js"></script>',
-  '<script src="/app/barre-web.js"></script>',
+  '<script src="/app/adaptation-web.js"></script>',
 ].join('\n    ');
 const TYPES_MIME: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',

@@ -1,0 +1,152 @@
+'use strict';
+
+(() => {
+  const LIBELLES = {
+    fr: { telecharger: 'Télécharger', menu: 'Menu' },
+    en: { telecharger: 'Download', menu: 'Menu' },
+  };
+  const CLASSE_TIROIR = 'web-tiroir-ouvert';
+  const MOBILE = window.matchMedia('(max-width: 768px)');
+  const TACTILE = window.matchMedia('(hover: none)');
+  const racine = document.documentElement;
+
+  racine.classList.add('web');
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = '/app/adaptation-web.css';
+  document.head.appendChild(style);
+
+  function tiroirOuvert() {
+    return racine.classList.contains(CLASSE_TIROIR);
+  }
+
+  function basculerTiroir(ouvrir) {
+    racine.classList.toggle(CLASSE_TIROIR, ouvrir && MOBILE.matches);
+    document
+      .querySelector('.app-titlebar-menu')
+      ?.setAttribute('aria-expanded', String(tiroirOuvert()));
+  }
+
+  function creerBoutonMenu() {
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'app-titlebar-menu';
+    bouton.setAttribute('aria-controls', 'server-rail');
+    bouton.setAttribute('aria-expanded', 'false');
+    for (let i = 0; i < 3; i += 1) {
+      bouton.appendChild(document.createElement('span'));
+    }
+    bouton.addEventListener('click', () => basculerTiroir(!tiroirOuvert()));
+    return bouton;
+  }
+
+  function creerLienTelecharger() {
+    const lien = document.createElement('a');
+    lien.className = 'app-titlebar-telecharger';
+    lien.href = '/telechargement/';
+    lien.target = '_blank';
+    lien.rel = 'noopener';
+    return lien;
+  }
+
+  function traduire(langue, menu, lien) {
+    const libelles = LIBELLES[langue] ?? LIBELLES.fr;
+    lien.textContent = libelles.telecharger;
+    menu?.setAttribute('aria-label', libelles.menu);
+    if (menu) menu.title = libelles.menu;
+  }
+
+  function surveillerSelection() {
+    document.addEventListener('click', (evenement) => {
+      if (
+        evenement.target.closest?.('#channel-list > *, #conversation-list > *, #open-invitations')
+      ) {
+        basculerTiroir(false);
+      }
+    });
+    const invites = new Set();
+    const nomDm = document.querySelector('#topbar .user-name');
+    const appliquerNomDm = () => {
+      const texte = nomDm?.textContent.trim() ?? '';
+      if (texte) basculerTiroir(invites.has(texte));
+    };
+    window.electronAPI
+      ?.obtenirDictionnairesI18n()
+      .then((dictionnaires) => {
+        for (const dictionnaire of Object.values(dictionnaires ?? {})) {
+          const invite = dictionnaire?.dm?.selectConversation;
+          if (typeof invite === 'string') invites.add(invite);
+        }
+        appliquerNomDm();
+      })
+      .catch(() => undefined);
+    const observateur = new MutationObserver((mutations) => {
+      const cible = mutations[0]?.target;
+      const element = cible?.nodeType === Node.ELEMENT_NODE ? cible : cible?.parentElement;
+      if (nomDm && element?.closest('#topbar .user-name') === nomDm) {
+        appliquerNomDm();
+      } else if (element?.textContent.trim()) {
+        basculerTiroir(false);
+      }
+    });
+    for (const selecteur of [
+      '#active-channel-name',
+      '#topbar .user-name',
+      '#private-group-title',
+    ]) {
+      const element = document.querySelector(selecteur);
+      if (element) {
+        observateur.observe(element, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      }
+    }
+  }
+
+  function surveillerActionsTactiles() {
+    document.addEventListener('click', (evenement) => {
+      if (!TACTILE.matches) return;
+      const cible = evenement.target;
+      if (cible.closest?.('button, a, input, textarea, [role="button"]')) return;
+      const ligne = cible.closest?.('.message-row');
+      for (const autre of document.querySelectorAll('.message-row.web-actions-visibles')) {
+        if (autre !== ligne) autre.classList.remove('web-actions-visibles');
+      }
+      ligne?.classList.toggle('web-actions-visibles');
+    });
+  }
+
+  function installerTiroir() {
+    if (!document.getElementById('server-rail')) return null;
+    const voile = document.createElement('div');
+    voile.className = 'web-voile';
+    voile.addEventListener('click', () => basculerTiroir(false));
+    document.body.appendChild(voile);
+    document.addEventListener('keydown', (evenement) => {
+      if (evenement.key === 'Escape' && tiroirOuvert()) basculerTiroir(false);
+    });
+    MOBILE.addEventListener('change', () => basculerTiroir(false));
+    surveillerSelection();
+    return creerBoutonMenu();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    delete window.require;
+    delete window.process;
+    surveillerActionsTactiles();
+    const barre = document.querySelector('.app-titlebar');
+    const controles = barre?.querySelector('.app-titlebar-controls');
+    if (!barre || !controles) return;
+    const menu = installerTiroir();
+    if (menu) barre.prepend(menu);
+    const lien = creerLienTelecharger();
+    controles.replaceChildren(lien);
+    traduire('fr', menu, lien);
+    window.electronAPI
+      ?.obtenirLangue()
+      .then((langue) => traduire(langue, menu, lien))
+      .catch(() => undefined);
+  });
+})();
