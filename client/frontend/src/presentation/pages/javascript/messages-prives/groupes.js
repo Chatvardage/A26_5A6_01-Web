@@ -433,7 +433,7 @@
           (membre) => membre !== personne.id && membre !== groupe.hoteId
         ),
       });
-      notifier(t('servers.memberRemoved'));
+      notifier(t('roomSettings.memberRemoved'));
       await afficherMembres();
       void actualiserGroupes();
     } catch (erreur) {

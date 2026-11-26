@@ -5,7 +5,8 @@ const { LANGUES_SUPPORTEES } = require('../../frontend/src/i18n/i18n.js');
 require('./telemetrie-electron');
 const { chatGateway, configurationApi } = require('./gateway');
 const { invoquer, ecouter } = require('./securite');
-const { createWindow } = require('./fenetre');
+const { createWindow, afficherPageConnexion } = require('./fenetre');
+const { coordonnerSessions } = require('./sessions-onglets');
 const { demanderPermissionNotifications } = require('./notifications');
 require('../../frontend/src/main/preferences');
 require('../../frontend/src/main/session');
@@ -54,6 +55,15 @@ function demarrer(cadre) {
     envoyerOrigine(canal, donnees);
   };
   surveillerReseauSysteme();
+  coordonnerSessions(chatGateway, {
+    quandDeconnecte: () => {
+      invoquer('session:deconnexion')
+        .catch(() => undefined)
+        .finally(afficherPageConnexion);
+    },
+    quandAutreCompte: () => window.location.reload(),
+    quandConnecte: () => window.location.reload(),
+  });
   console.log(`[ChatVardage] Gateway actif : ${configurationApi.baseUrlHttp}`);
   return chatGateway;
 }

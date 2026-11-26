@@ -42,8 +42,13 @@ Le client web reprend **tel quel** le client Electron du [Frontend](https://gith
 - **Ordinateur** (plus de 1024 px) : la mise en page de l'app desktop, inchangée.
 - **Tablette** (769 à 1024 px) : même mise en page, barre latérale ramenée à 240 px.
 - **Téléphone** (768 px et moins) : un bouton menu apparaît dans la barre de titre. Les serveurs et la liste des salons ou des conversations s'ouvrent en tiroir par-dessus la conversation, comme Discord sur mobile ; le tiroir se ferme au choix d'un salon ou d'une conversation, en touchant le voile ou avec Échap. Sur la page des messages privés, il est ouvert tant qu'aucune conversation n'est choisie. Barre du haut compacte (icônes seules), messages et dialogues à la largeur de l'écran, carte de connexion ajustée jusqu'à 320 px.
+- **Messages** : les actions (réagir, répondre, modifier, supprimer, signaler) apparaissent dans une barre flottante au survol, comme sur Discord, au lieu d'occuper une ligne vide sous chaque message ; la confirmation de suppression et les messages non livrés restent affichés en place.
 - **Écran tactile** : un toucher sur un message affiche ses actions (le survol n'existe pas) ; champs en 16 px pour éviter le zoom automatique d'iOS ; boutons d'action agrandis.
 - La couleur de la barre du navigateur mobile (`theme-color`) suit le thème de l'app.
+
+### Plusieurs onglets
+
+Un seul compte par navigateur, comme sur Discord : la session est partagée par tous les onglets (`client/web/principal/sessions-onglets.js`). Se connecter, se déconnecter ou changer de compte dans un onglet est suivi par les autres. Les opérations qui font tourner le jeton de rafraîchissement (renouvellement, changement de mot de passe, « Déconnecter les autres appareils ») passent par un même verrou Web Locks : un onglet en retard reprend les nouveaux jetons au lieu de présenter un jeton déjà consommé, ce qui ferait révoquer la session par l'API. Un onglet n'efface la session partagée que si c'est encore la sienne.
 
 Les sources copiées sont dans `client/frontend/` (commit d'origine dans `client/frontend/source.json`). **Ne pas les modifier ici** : corriger dans le Frontend, puis resynchroniser :
 

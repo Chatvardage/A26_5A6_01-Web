@@ -6,6 +6,9 @@
     en: { telecharger: 'Download', menu: 'Menu' },
   };
   const CLASSE_TIROIR = 'web-tiroir-ouvert';
+  const CLE_TIROIR = 'chatvardage.tiroir';
+  const DELAI_RESTAURATION_MS = 1500;
+  let restaurationJusqua = 0;
   const MOBILE = window.matchMedia('(max-width: 768px)');
   const TACTILE = window.matchMedia('(hover: none)');
   const racine = document.documentElement;
@@ -67,6 +70,7 @@
     const invites = new Set();
     const nomDm = document.querySelector('#topbar .user-name');
     const appliquerNomDm = () => {
+      if (Date.now() < restaurationJusqua) return;
       const texte = nomDm?.textContent.trim() ?? '';
       if (texte) basculerTiroir(invites.has(texte));
     };
@@ -81,6 +85,7 @@
       })
       .catch(() => undefined);
     const observateur = new MutationObserver((mutations) => {
+      if (Date.now() < restaurationJusqua) return;
       const cible = mutations[0]?.target;
       const element = cible?.nodeType === Node.ELEMENT_NODE ? cible : cible?.parentElement;
       if (nomDm && element?.closest('#topbar .user-name') === nomDm) {
@@ -118,6 +123,20 @@
     });
   }
 
+  function surveillerConfirmations() {
+    new MutationObserver((mutations) => {
+      for (const { target } of mutations) {
+        if (target.classList?.contains('confirming-delete')) {
+          target.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }).observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class'],
+      subtree: true,
+    });
+  }
+
   function installerTiroir() {
     if (!document.getElementById('server-rail')) return null;
     const voile = document.createElement('div');
@@ -128,6 +147,21 @@
       if (evenement.key === 'Escape' && tiroirOuvert()) basculerTiroir(false);
     });
     MOBILE.addEventListener('change', () => basculerTiroir(false));
+    window.addEventListener('pagehide', () => {
+      try {
+        sessionStorage.setItem(CLE_TIROIR, tiroirOuvert() ? '1' : '0');
+      } catch {
+        return;
+      }
+    });
+    try {
+      if (sessionStorage.getItem(CLE_TIROIR) === '1' && MOBILE.matches) {
+        restaurationJusqua = Date.now() + DELAI_RESTAURATION_MS;
+        basculerTiroir(true);
+      }
+    } catch {
+      restaurationJusqua = 0;
+    }
     surveillerSelection();
     return creerBoutonMenu();
   }
@@ -136,11 +170,15 @@
     delete window.require;
     delete window.process;
     surveillerActionsTactiles();
+    surveillerConfirmations();
     const barre = document.querySelector('.app-titlebar');
     const controles = barre?.querySelector('.app-titlebar-controls');
     if (!barre || !controles) return;
     const menu = installerTiroir();
-    if (menu) barre.prepend(menu);
+    if (menu) {
+      barre.prepend(menu);
+      basculerTiroir(tiroirOuvert());
+    }
     const lien = creerLienTelecharger();
     controles.replaceChildren(lien);
     traduire('fr', menu, lien);
@@ -148,5 +186,8 @@
       ?.obtenirLangue()
       .then((langue) => traduire(langue, menu, lien))
       .catch(() => undefined);
+    window.electronAPI?.onPreferencesChange?.((preferences) => {
+      if (preferences?.langue) traduire(preferences.langue, menu, lien);
+    });
   });
 })();

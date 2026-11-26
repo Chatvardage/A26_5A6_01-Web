@@ -85,6 +85,60 @@
   display: none;
 }
 
+:root.web .message-row {
+  position: relative;
+  margin: 0 -10px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  transition: background 0.12s ease;
+}
+
+:root.web .message-row:hover,
+:root.web .message-row.web-actions-visibles {
+  background: rgba(127, 127, 127, 0.08);
+}
+
+:root.web .message-actions:not(.confirming-delete) {
+  position: absolute;
+  top: -10px;
+  right: 8px;
+  z-index: 2;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+:root.web .message-row:hover .message-actions,
+:root.web .message-actions:focus-within,
+:root.web .message-row.web-actions-visibles .message-actions {
+  pointer-events: auto;
+}
+
+:root.web .message-row.non-livre .message-actions:not(.confirming-delete) {
+  position: static;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+:root.web .message-action {
+  border-color: transparent;
+}
+
+:root.web .message-action:hover {
+  border-color: var(--border);
+}
+
+:root.web #message-list,
+:root.web #private-group-messages {
+  gap: 8px;
+}
+
 @media (hover: none) {
   .message-row.web-actions-visibles .message-actions {
     opacity: 1;

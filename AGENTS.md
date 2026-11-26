@@ -182,6 +182,7 @@ Pour une nouvelle version, seul `public/releases.json` devrait changer (plus év
 ## Choix délibérés (ne pas « corriger »)
 
 - **Session du client web dans `localStorage`** : comme Discord sur le web. Le chiffrement par une clé WebCrypto ne protégerait pas d'un script injecté dans la page, qui pourrait l'utiliser ; la CSP stricte (`script-src 'self'`) est la protection. Les clés d'appareil, elles, sont chiffrées dans IndexedDB par une clé non exportable pour ne pas apparaître en clair dans le profil du navigateur.
+- **Un seul compte par navigateur** : tous les onglets partagent la session, comme sur Discord. Ne pas isoler la session par onglet (`sessionStorage`) : la rotation du jeton de rafraîchissement ferait révoquer la session d'un onglet par l'autre ; la coordination est dans `client/web/principal/sessions-onglets.js`.
 - **Cadre de même origine** : la page hôte garde la passerelle et la connexion Socket.IO, les pages du client s'affichent dans un `iframe`, comme le processus principal et la fenêtre d'Electron. D'où `frame-src 'self'`, `frame-ancestors 'self'` et `X-Frame-Options: SAMEORIGIN`.
 
 - **Le guide décrit la réinitialisation par courriel comme disponible** (revue de la PR #11) : le guide décrit la version de production, où Authentification exige un fournisseur de courriel (`EMAIL_PROVIDER`) pour la confirmation de l'inscription comme pour la réinitialisation. Configurer ce fournisseur fait partie de la mise en production ; d'ici là, le guide garde le recours au support si le lien n'arrive pas.
