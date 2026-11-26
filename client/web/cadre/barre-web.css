@@ -1,0 +1,28 @@
+.app-titlebar-controls {
+  align-items: center;
+  margin-right: 0;
+}
+
+.app-titlebar-telecharger {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--primary, #168f70);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: filter 0.15s ease;
+}
+
+.app-titlebar-telecharger:hover {
+  filter: brightness(1.12);
+}
+
+.app-titlebar-telecharger:focus-visible {
+  outline: 2px solid var(--titlebar-text-strong, #eef5f2);
+  outline-offset: 2px;
+}
