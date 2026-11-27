@@ -11,6 +11,7 @@ const sections = [
   ['compte', 'Créer un compte'],
   ['messages', 'Échanger des messages'],
   ['autorisations', 'Autorisations et rôles'],
+  ['assistant', 'Connecter un assistant IA'],
   ['limites', 'Avant de commencer'],
   ['questions', 'Questions fréquentes'],
   ['contact', 'Signaler un problème'],
@@ -171,9 +172,15 @@ export function BetaGuide() {
             Chatvardage ne demande pas d’accès à votre micro, à votre caméra ni à votre position. La
             galerie est utilisée seulement lorsque vous choisissez une photo de profil.
           </p>
+          <p>
+            Chaque serveur a ses propres rôles, comme sur Discord. Les personnes qui en ont la
+            permission créent des rôles avec un nom, une couleur et des permissions, puis les
+            donnent aux membres. Les permissions de plusieurs rôles s’additionnent, et on ne gère
+            que les rôles placés sous le sien.
+          </p>
           <dl className="guide__roles">
             <div>
-              <dt>Membre</dt>
+              <dt>@everyone</dt>
               <dd>
                 Lire et écrire, modifier ou supprimer ses propres messages, quitter le serveur.
               </dd>
@@ -181,15 +188,19 @@ export function BetaGuide() {
             <div>
               <dt>Modérateur</dt>
               <dd>
-                Créer des salons, inviter des personnes, expulser un membre et supprimer les
-                messages d’autres personnes.
+                Créé avec chaque serveur : gérer les salons, inviter, expulser ou bannir un membre
+                de rang inférieur et supprimer les messages d’autres personnes.
               </dd>
+            </div>
+            <div>
+              <dt>Rôles créés</dt>
+              <dd>Les permissions choisies par la personne qui les crée.</dd>
             </div>
             <div>
               <dt>Propriétaire</dt>
               <dd>
-                Gérer le serveur, sa visibilité et ses modérateurs. Vous obtenez ce rôle en créant
-                un serveur.
+                Toutes les permissions ; garde toujours le rôle Modérateur. Vous obtenez ce rôle en
+                créant un serveur.
               </dd>
             </div>
             <div>
@@ -197,6 +208,32 @@ export function BetaGuide() {
               <dd>Membre de l’équipe responsable de Chatvardage.</dd>
             </div>
           </dl>
+        </section>
+        <section id="assistant" className="guide__section" aria-labelledby="titre-assistant">
+          <h2 id="titre-assistant">Connecter un assistant IA</h2>
+          <p>
+            Sur ordinateur, un assistant IA (Claude Desktop, Claude Code, Cursor, VS Code ou tout
+            client MCP) peut consulter et gérer les rôles de vos serveurs en votre nom.
+            L’application installée contient tout ce qu’il faut : rien d’autre à télécharger.
+          </p>
+          <ol>
+            <li>
+              Ouvrez votre profil, section <strong>Assistant IA</strong>, entrez votre mot de passe
+              et choisissez <strong>Connecter un assistant</strong>.
+            </li>
+            <li>
+              Pour Claude Desktop, choisissez <strong>Ajouter à Claude Desktop</strong>, puis
+              relancez Claude Desktop.
+            </li>
+            <li>
+              Pour un autre assistant, choisissez <strong>Copier la configuration</strong> et
+              collez-la dans ses serveurs MCP.
+            </li>
+          </ol>
+          <p>
+            L’assistant agit avec vos permissions, jamais plus.{' '}
+            <strong>Déconnecter l’assistant</strong> ferme sa session à tout moment.
+          </p>
         </section>
         <section id="limites" className="guide__section" aria-labelledby="titre-limites">
           <h2 id="titre-limites">Avant de commencer</h2>

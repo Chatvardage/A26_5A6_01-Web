@@ -47,6 +47,7 @@ describe('Guide d’utilisation', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Répondre à un message' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Réagir avec un emoji' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Connecter un assistant IA' })).toBeInTheDocument();
     expect(
       screen
         .getAllByRole('link', { name: 'chatvardage@outlook.com' })
