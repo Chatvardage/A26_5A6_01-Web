@@ -28,7 +28,7 @@ run_on_site() {
   fi
 }
 
-current_assets="$(cd "$src/assets" && find . -type f -printf '%P\n' | sort)"
+current_assets="$(cd "$src/assets" && find . -type f | sed 's|^\./||' | sort)"
 if printf '%s\n' "$current_assets" | grep -qv '^[A-Za-z0-9._/-]*$'; then
   echo "Nom d'asset inattendu, déploiement annulé"
   exit 1
@@ -47,12 +47,13 @@ SCRIPT
   printf '%s\n' "$current_assets"
   cat <<'SCRIPT'
 LIST_EOF
-sed -i '/^$/d' "$new"
+sed '/^$/d' "$new" > "$new.liste"
+mv "$new.liste" "$new"
 if [ -f "$state" ]; then
   previous="$state"
 else
   previous=$(mktemp)
-  find . -type f ! -name "$state" -printf '%P\n' | sort > "$previous"
+  find . -type f ! -name "$state" | sed 's|^\./||' | sort > "$previous"
 fi
 comm -23 "$previous" "$new" | while IFS= read -r removed; do
   if [ -e "$removed" ]; then touch -- "$removed"; fi

@@ -85,6 +85,7 @@ describe('parseManifest', () => {
     ['fileName sans extension', { fileName: 'build.bin' }],
     ['port non standard', { url: 'https://chatvardage.xyz:8443/a.apk' }],
     ['url javascript', { url: 'javascript:alert(1)' }],
+    ['url illisible', { url: 'pas une url' }],
     ['version invalide', { version: 'abc' }],
     ['date invalide', { releaseDate: 'demain' }],
     ['checksum invalide', { checksum: 'sha256:123' }],

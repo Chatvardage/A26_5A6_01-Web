@@ -58,16 +58,17 @@ Le site est alors accessible sur http://localhost:5173.
 
 ## Scripts disponibles
 
-| Commande               | Description                                                             |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`          | Lance le serveur de développement                                       |
-| `npm run build`        | Génère la version de production dans `dist/`                            |
-| `npm run preview`      | Sert localement le build de production                                  |
-| `npm run lint`         | Vérifie le code avec ESLint                                             |
-| `npm run format:check` | Vérifie le format avec Prettier                                         |
-| `npm run typecheck`    | Vérifie les types TypeScript                                            |
-| `npm run release:add`  | Met à jour `public/releases.json` (voir [RELEASING.md](./RELEASING.md)) |
-| `npm test`             | Lance les tests                                                         |
+| Commande                | Description                                                             |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`           | Lance le serveur de développement                                       |
+| `npm run build`         | Génère la version de production dans `dist/`                            |
+| `npm run preview`       | Sert localement le build de production                                  |
+| `npm run lint`          | Vérifie le code avec ESLint                                             |
+| `npm run format:check`  | Vérifie le format avec Prettier                                         |
+| `npm run typecheck`     | Vérifie les types TypeScript                                            |
+| `npm run release:add`   | Met à jour `public/releases.json` (voir [RELEASING.md](./RELEASING.md)) |
+| `npm test`              | Lance les tests                                                         |
+| `npm run test:coverage` | Tests avec couverture, seuil de 100 %                                   |
 
 ---
 

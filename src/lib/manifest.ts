@@ -42,7 +42,7 @@ const optionalString = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value : undefined;
 
 const hasAllowedExtension = (platform: Platform, name: string): boolean =>
-  (fileExtensions[platform] ?? []).some((extension) => name.toLowerCase().endsWith(extension));
+  fileExtensions[platform].some((extension) => name.toLowerCase().endsWith(extension));
 
 const isOwnDirectFile = (platform: Platform, url: unknown): boolean => {
   try {
