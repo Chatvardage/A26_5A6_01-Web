@@ -1,4 +1,11 @@
-import { comingSoonLabel, downloadLabel, formatDate, formatSize } from '../src/lib/format';
+import {
+  comingSoonLabel,
+  downloadLabel,
+  formatDate,
+  formatSize,
+  versionDownloadLabel,
+  versionDownloadName,
+} from '../src/lib/format';
 import type { AvailableRelease } from '../src/types/release';
 
 const release: AvailableRelease = {
@@ -30,6 +37,11 @@ describe('format', () => {
     expect(downloadLabel(release)).toBe('Télécharger Chatvardage 1.4.2 pour Windows (x64)');
     expect(downloadLabel({ ...release, architecture: undefined })).toBe(
       'Télécharger Chatvardage 1.4.2 pour Windows',
+    );
+    expect(versionDownloadLabel(release)).toBe('Télécharger la version 1.4.2');
+    expect(versionDownloadName(release)).toBe('Télécharger la version 1.4.2 pour Windows (x64)');
+    expect(versionDownloadName({ ...release, architecture: undefined })).toBe(
+      'Télécharger la version 1.4.2 pour Windows',
     );
     expect(comingSoonLabel({ ...release, status: 'coming_soon' } as never)).toBe(
       'Bientôt disponible sur Windows',

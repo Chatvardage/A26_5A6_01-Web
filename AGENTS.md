@@ -32,7 +32,7 @@ Le CI (`.github/workflows/ci.yml`) exécute les mêmes étapes avec la couvertur
    Toute donnée de release passe par le manifeste et par le type `Release` (`src/types/`).
 
 2. **Jamais de lien mort.**
-   Une plateforme avec `status: "coming_soon"` affiche un badge « Bientôt disponible » et un bouton désactivé.
+   Une plateforme avec `status: "coming_soon"` affiche un bouton désactivé « Bientôt disponible sur … », sans badge qui le répète.
    N'affiche jamais un bouton actif sans `url` valide.
 
 3. **Ne fabrique pas de données.**
@@ -129,14 +129,14 @@ Le texte vient de `installSteps` et `restrictions` dans le manifeste. Points à 
 
 - Mobile-first ; teste au minimum à 320 px, 375 px, 768 px et 1280 px.
 - WCAG 2.1 AA : contrastes, navigation au clavier, focus visible, HTML sémantique (`<main>`, `<section>`, `<button>`, `<a>`).
-- Les boutons de téléchargement ont un libellé explicite, par ex. « Télécharger Chatvardage 1.4.2 pour Windows (x64) ».
+- Les boutons de téléchargement ont un libellé explicite, par ex. « Télécharger Chatvardage 1.4.2 pour Windows (x64) ». Dans une carte, le texte visible est « Télécharger la version 1.4.2 » et le nom accessible le complète (« … pour Windows (x64) »).
 - Les icônes décoratives ont `aria-hidden="true"` ; les icônes porteuses de sens ont un texte alternatif.
 - Respecte `prefers-reduced-motion` et `prefers-color-scheme` (si l'app a un mode sombre).
 
 ## Tests attendus
 
 - `lib/` : détection d'OS (Windows, macOS, iPad, iPhone, Android, Linux, inconnu), formatage, validation du manifeste.
-- Composants : carte `available` (version, date et lien affichés) et carte `coming_soon` (badge et bouton désactivé).
+- Composants : carte `available` (version, date et lien affichés) et carte `coming_soon` (bouton désactivé « Bientôt disponible sur … », sans badge en double).
 - Un manifeste invalide ou incomplet ne fait pas planter l'application.
 
 ## Publication des builds

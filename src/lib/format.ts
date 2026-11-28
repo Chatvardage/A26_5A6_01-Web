@@ -37,6 +37,15 @@ export function downloadLabel(release: AvailableRelease): string {
   return `Télécharger Chatvardage ${release.version} pour ${target}${arch}`;
 }
 
+export function versionDownloadLabel(release: AvailableRelease): string {
+  return `Télécharger la version ${release.version}`;
+}
+
+export function versionDownloadName(release: AvailableRelease): string {
+  const arch = release.architecture ? ` (${release.architecture})` : '';
+  return `${versionDownloadLabel(release)} pour ${PLATFORM_LABELS[release.platform]}${arch}`;
+}
+
 export function comingSoonLabel(release: Release): string {
   return `Bientôt disponible sur ${PLATFORM_LABELS[release.platform]}`;
 }

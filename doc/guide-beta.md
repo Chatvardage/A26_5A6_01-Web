@@ -47,7 +47,7 @@ Une carte qui affiche « Bientôt disponible » n'a pas encore de fichier à té
 Vous aurez besoin d'un téléphone Android (la version minimale est indiquée sur la carte Android du site).
 
 1. Ouvrez https://chatvardage.xyz **depuis le navigateur du téléphone**.
-2. Dans la carte **Android**, touchez le bouton **Télécharger Chatvardage … pour Android**. Un fichier se termine par `.apk`.
+2. Dans la carte **Android**, touchez le bouton **Télécharger la version …**. Un fichier se termine par `.apk`.
 3. Une fois le téléchargement terminé, touchez la notification ou ouvrez le fichier depuis le dossier **Téléchargements**.
 4. Si Android affiche « Pour votre sécurité, l'installation d'applications inconnues est bloquée » :
    - touchez **Paramètres** ;
@@ -61,7 +61,7 @@ Les mises à jour ne sont pas automatiques : pour obtenir une nouvelle version, 
 ### Sur Windows
 
 1. Ouvrez https://chatvardage.xyz dans votre navigateur.
-2. Dans la carte **Windows**, cliquez sur **Télécharger Chatvardage … pour Windows**. Un fichier se termine par `.exe`.
+2. Dans la carte **Windows**, cliquez sur **Télécharger la version …**. Un fichier se termine par `.exe`.
 3. Ouvrez le fichier téléchargé (double-clic). Si le navigateur affiche « Ce fichier n'est pas couramment téléchargé », choisissez de le **conserver**.
 4. Si Windows affiche **« Windows a protégé votre ordinateur »** (SmartScreen), cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Cet avertissement apparaît parce que l'installateur n'est pas encore signé numériquement.
 5. Suivez l'assistant d'installation, puis lancez **Chatvardage** depuis le menu Démarrer.
@@ -69,7 +69,7 @@ Les mises à jour ne sont pas automatiques : pour obtenir une nouvelle version, 
 ### Sur macOS
 
 1. Ouvrez https://chatvardage.xyz dans votre navigateur.
-2. Dans la carte **macOS**, cliquez sur **Télécharger Chatvardage … pour macOS**. Un fichier se termine par `.dmg`.
+2. Dans la carte **macOS**, cliquez sur **Télécharger la version …**. Un fichier se termine par `.dmg`.
 3. Ouvrez le fichier `.dmg`, puis glissez **ChatVardage** dans le dossier **Applications**.
 4. Ouvrez **ChatVardage** depuis le dossier **Applications**. Comme l'application n'est pas encore signée par Apple, macOS refuse de l'ouvrir la première fois :
    - fermez le message ;
@@ -80,7 +80,7 @@ Les mises à jour ne sont pas automatiques : pour obtenir une nouvelle version, 
 ### Sur Linux
 
 1. Ouvrez https://chatvardage.xyz dans votre navigateur.
-2. Dans la carte **Linux**, cliquez sur **Télécharger Chatvardage … pour Linux**. Un fichier se termine par `.AppImage`.
+2. Dans la carte **Linux**, cliquez sur **Télécharger la version …**. Un fichier se termine par `.AppImage`.
 3. Rendez le fichier exécutable : clic droit sur le fichier, **Propriétés > Permissions**, cochez **Autoriser l'exécution du fichier comme un programme**.
 4. Double-cliquez sur le fichier pour lancer Chatvardage. Il n'y a rien d'autre à installer.
 
