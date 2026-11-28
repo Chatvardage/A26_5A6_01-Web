@@ -32,7 +32,7 @@ Le CI (`.github/workflows/ci.yml`) exécute les mêmes étapes avec la couvertur
    Toute donnée de release passe par le manifeste et par le type `Release` (`src/types/`).
 
 2. **Jamais de lien mort.**
-   Une plateforme avec `status: "coming_soon"` affiche un badge « Bientôt disponible » et un bouton désactivé.
+   Une plateforme avec `status: "coming_soon"` affiche un bouton désactivé « Bientôt disponible sur … », sans badge qui le répète.
    N'affiche jamais un bouton actif sans `url` valide.
 
 3. **Ne fabrique pas de données.**
@@ -136,7 +136,7 @@ Le texte vient de `installSteps` et `restrictions` dans le manifeste. Points à 
 ## Tests attendus
 
 - `lib/` : détection d'OS (Windows, macOS, iPad, iPhone, Android, Linux, inconnu), formatage, validation du manifeste.
-- Composants : carte `available` (version, date et lien affichés) et carte `coming_soon` (badge et bouton désactivé).
+- Composants : carte `available` (version, date et lien affichés) et carte `coming_soon` (bouton désactivé « Bientôt disponible sur … », sans badge en double).
 - Un manifeste invalide ou incomplet ne fait pas planter l'application.
 
 ## Publication des builds

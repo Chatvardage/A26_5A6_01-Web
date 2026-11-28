@@ -44,10 +44,10 @@ describe('PlatformCard', () => {
     ).toBeInTheDocument();
   });
 
-  it('affiche un badge et un bouton désactivé, sans lien, quand le build arrive bientôt', () => {
+  it('affiche un seul bouton désactivé, sans lien, quand le build arrive bientôt', () => {
     render(<PlatformCard release={comingSoon} />);
     const card = screen.getByRole('article', { name: 'Windows' });
-    expect(within(card).getByText('Bientôt disponible')).toBeInTheDocument();
+    expect(within(card).queryByText('Bientôt disponible')).not.toBeInTheDocument();
     expect(
       within(card).getByRole('button', { name: 'Bientôt disponible sur Windows' }),
     ).toBeDisabled();

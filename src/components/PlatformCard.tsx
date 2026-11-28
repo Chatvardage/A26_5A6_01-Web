@@ -14,7 +14,6 @@ export function PlatformCard({
 }) {
   const name = PLATFORM_LABELS[release.platform];
   const titleId = `plateforme-${release.platform}`;
-  const available = release.status === 'available';
 
   return (
     <article
@@ -26,7 +25,6 @@ export function PlatformCard({
         <PlatformIcon platform={release.platform} />
         <h3 id={titleId}>{name}</h3>
         {recommended && <Badge tone="accent">Recommandé pour votre appareil</Badge>}
-        {!available && <Badge>Bientôt disponible</Badge>}
       </header>
 
       <dl className="card__meta">
