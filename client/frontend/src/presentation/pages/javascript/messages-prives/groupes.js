@@ -1,0 +1,1103 @@
+'use strict';
+
+(() => {
+  const dialogue = document.getElementById('private-groups-dialog');
+  if (!dialogue) return;
+  const select = (id) => document.getElementById(id);
+  const api = window.electronAPI;
+  const LI = window.LogiqueInterface;
+  const vueMembres = select('private-group-members-view');
+  const titre = select('private-groups-title');
+  const creation = select('private-group-create');
+  const discussion = select('private-group-chat');
+  const statutConnexion = select('connection-status');
+  const actionsDm = statutConnexion?.parentElement;
+  const actionsGroupe = select('private-group-topbar')?.querySelector(
+    '.topbar-actions'
+  );
+  const liste = select('private-group-messages');
+  const statut = select('private-group-chat-status');
+  const statutDialogue = select('private-group-status');
+  const selecteur = select('private-group-picker');
+  const invites = select('private-group-selected');
+  const envoyer = select('private-group-send');
+  const champ = select('private-group-input');
+  const mode = select('private-group-encrypt');
+  const soumettreMessage = envoyer.querySelector('button[type="submit"]');
+  const apercuReponse = select('private-group-reply-preview');
+  const photoFichier = select('private-group-photo-file');
+  const photoApercu = select('private-group-photo-preview');
+  const photoTitre = select('private-group-photo');
+  const photoRetirer = select('private-group-remove-photo');
+  const boutonReglages = select('private-group-settings');
+  const compteMembres = select('private-group-member-count');
+  const dialogueRecherche = select('group-search-dialog');
+  const champRecherche = dialogueRecherche.querySelector('.search-input');
+  const statutRecherche = dialogueRecherche.querySelector('.search-status');
+  const resultatsRecherche = dialogueRecherche.querySelector('.search-results');
+  const membres = new Map();
+  let avatarCourant = '';
+  let photoVersion = 0;
+  let photoEnCours = false;
+  let creationEnCours = false;
+  let rechercheVersion = 0;
+  let minuteurRecherche = null;
+  let selection = null;
+  let details = null;
+  let generation = 0;
+  let curseur = null;
+  let attente = false;
+  let envoi = false;
+  let groupes = [];
+  let edition = null;
+  let messages = [];
+  let signature = '';
+  let reponseEnCours = null;
+  let controleur = null;
+  let dernierMarque = null;
+  let relireApres = false;
+  let numeroListe = 0;
+  let marquageEnCours = false;
+
+  const reseau = () => etatReseau;
+
+  const apiMessagesGroupe = {
+    async modifierMessage(donnees) {
+      await api.modifierMessage(donnees);
+      messages = LI.actualiserExtraitsReponses(
+        messages.map((message) =>
+          message.id === donnees.messageId
+            ? { ...message, contenu: donnees.contenu, modifie: true }
+            : message
+        ),
+        { id: donnees.messageId, contenu: donnees.contenu }
+      );
+      rendreMessages({ forcer: true });
+    },
+    async supprimerMessage(donnees) {
+      await api.supprimerMessage(donnees);
+      messages = LI.marquerReponsesIndisponibles(
+        messages.filter((message) => message.id !== donnees.messageId),
+        donnees.messageId
+      );
+      rendreMessages({ forcer: true });
+    },
+  };
+
+  function versLocal(message) {
+    return {
+      id: message.id,
+      auteurId: message.senderId,
+      contenu: message.content,
+      envoi: Date.parse(message.createdAt),
+      chiffre: message.chiffre === true,
+      illisible: message.illisible === true,
+      modifie: message.modifie === true,
+      pseudo: message.pseudo,
+      avatar: message.avatar ?? null,
+      ...(message.reponseA ? { reponseA: message.reponseA } : {}),
+      reactions: message.reactions ?? [],
+      maReaction: message.maReaction ?? null,
+    };
+  }
+
+  function avantDans(a, b) {
+    return a.envoi < b.envoi || (a.envoi === b.envoi && a.id < b.id);
+  }
+
+  function oublierSupprimes(recus, avant) {
+    const presents = new Set(recus.map((message) => message.id));
+    const borne =
+      avant && recus.length
+        ? recus.reduce((min, message) =>
+            avantDans(message, min) ? message : min
+          )
+        : null;
+    messages = messages.filter(
+      (message) =>
+        presents.has(message.id) || (borne && avantDans(message, borne))
+    );
+  }
+
+  function fusionner(nouveaux) {
+    const index = new Map(messages.map((message) => [message.id, message]));
+    for (const message of nouveaux) index.set(message.id, message);
+    messages = [...index.values()]
+      .map((message) => {
+        const cite = message.reponseA?.id
+          ? index.get(message.reponseA.id)
+          : null;
+        if (!cite || message.reponseA.extrait || cite.illisible) return message;
+        return {
+          ...message,
+          reponseA: {
+            ...message.reponseA,
+            extrait: LI.creerReponseEnCours(cite).extrait,
+          },
+        };
+      })
+      .sort(
+        (a, b) => a.envoi - b.envoi || Number(a.id > b.id) - Number(a.id < b.id)
+      );
+  }
+
+  function initiale(nom) {
+    return (nom || '?').charAt(0).toUpperCase();
+  }
+
+  function nomAuteur(utilisateurId) {
+    if (utilisateurId === state.currentUserId) return t('dm.me');
+    return (
+      details?.personnes?.find((personne) => personne.id === utilisateurId)
+        ?.pseudo ??
+      messages.find((message) => message.auteurId === utilisateurId)?.pseudo ??
+      t('channels.unknownUser')
+    );
+  }
+
+  function reactions() {
+    controleur ??= ChatUiShared.creerControleurReactions({
+      api,
+      t,
+      notifier,
+      messageErreur,
+      getEtatReseau: reseau,
+      utilisateurActuelId: () => state.currentUserId,
+      transformer(messageId, transformer) {
+        let visible = false;
+        messages = messages.map((message) => {
+          if (message.id !== messageId) return message;
+          visible = true;
+          return transformer(message);
+        });
+        return visible;
+      },
+      rafraichir: () => rendreMessages({ forcer: true }),
+    });
+    return controleur;
+  }
+
+  async function actualiserGroupes() {
+    const numero = ++numeroListe;
+    try {
+      const reponse = await api.listerGroupesPrives();
+      if (numero !== numeroListe) return;
+      groupes = Array.isArray(reponse) ? reponse : [];
+      if (selection && !groupes.some((groupe) => groupe.id === selection.id)) {
+        fermerDiscussion();
+        notifier(t('privateGroups.removedFromGroup'), true);
+        renderConversationList();
+      } else {
+        rendreGroupes();
+      }
+      mettreAJourBadgeApplication();
+      void marquerLu();
+    } catch {
+      return;
+    }
+  }
+
+  function listeEstEnBas() {
+    return liste.scrollHeight - liste.scrollTop - liste.clientHeight < 60;
+  }
+
+  async function marquerLu() {
+    const id = selection?.id;
+    const dernier = messages.at(-1)?.id;
+    if (!id || !dernier || marquageEnCours || !fenetreEstFocusee) return;
+    if (!listeEstEnBas()) return;
+    const groupe = groupes.find((item) => item.id === id);
+    if (!(groupe?.nonLus > 0) && dernierMarque === dernier) return;
+    const dernierListe = groupe?.dernierMessage?.id;
+    if (dernierListe && dernierListe !== dernier) return;
+    marquageEnCours = true;
+    try {
+      const reponse = await api.marquerGroupePriveLu({
+        id,
+        messageId: dernier,
+      });
+      if (selection?.id === id) dernierMarque = dernier;
+      const actuel = groupes.find((item) => item.id === id);
+      if (actuel && Number.isInteger(reponse?.nonLus)) {
+        actuel.nonLus = reponse.nonLus;
+      }
+      rendreGroupes();
+      mettreAJourBadgeApplication();
+    } catch {
+      return;
+    } finally {
+      marquageEnCours = false;
+      if (selection && selection.id !== id) void marquerLu();
+    }
+  }
+
+  function rendreGroupes() {
+    const conteneur = select('conversation-list');
+    conteneur
+      .querySelectorAll('[data-groupe-prive]')
+      .forEach((ligne) => ligne.remove());
+    if (!groupes.length || state.currentFilter !== 'all') return;
+    for (const groupe of groupes) {
+      const ligne = document.createElement('li');
+      ligne.dataset.groupePrive = groupe.id;
+      ligne.className = 'conversation';
+      ligne.classList.toggle('active', selection?.id === groupe.id);
+      const avatar = document.createElement('span');
+      avatar.className = 'avatar group-conversation-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = initiale(groupe.nom);
+      ChatUiShared.remplirAvatar(avatar, groupe.avatar);
+      const nom = document.createElement('button');
+      nom.type = 'button';
+      nom.className = 'group-conversation-name';
+      nom.addEventListener('click', () => ouvrirGroupe(groupe));
+      const info = document.createElement('span');
+      info.className = 'conversation-info';
+      const nomAffiche = document.createElement('span');
+      nomAffiche.className = 'username';
+      nomAffiche.textContent = groupe.nom;
+      const apercu = document.createElement('span');
+      apercu.className = 'last-message';
+      apercu.textContent = groupe.dernierMessage?.illisible
+        ? t('messages.unreadable')
+        : (groupe.dernierMessage?.content ?? t('dm.noMessage'));
+      info.append(nomAffiche, apercu);
+      const compteur = document.createElement('span');
+      compteur.classList.add('notif-count', 'notif-count--conversation');
+      NotifPrefs.remplirCompteur(
+        compteur,
+        groupe.nonLus ?? 0,
+        NotifPrefs.afficheRonds(state.currentUserId)
+      );
+      nom.append(avatar, info, compteur);
+      ligne.append(nom);
+      conteneur.append(ligne);
+    }
+    const dater = (ligne) => {
+      const groupe = groupes.find(
+        (item) => item.id === ligne.dataset.groupePrive
+      );
+      if (groupe) return Date.parse(groupe.actifLe);
+      return (
+        state.conversations.find(
+          (item) => item.id === ligne.dataset.conversationId
+        )?.lastMessage?.envoi ?? 0
+      );
+    };
+    [...conteneur.querySelectorAll('li.conversation')]
+      .sort((a, b) => dater(b) - dater(a))
+      .forEach((ligne) =>
+        conteneur.insertBefore(
+          ligne,
+          conteneur.querySelector('.conversation-more')
+        )
+      );
+  }
+
+  function creerAvatarPersonne(classe, personne, initiale = true) {
+    const avatar = document.createElement('span');
+    avatar.className = classe;
+    avatar.setAttribute('aria-hidden', 'true');
+    if (initiale)
+      avatar.textContent = (personne.pseudo ?? '?').charAt(0).toUpperCase();
+    ChatUiShared.remplirAvatar(avatar, personne.avatar);
+    return avatar;
+  }
+
+  function afficherInvites() {
+    invites.replaceChildren(
+      ...Array.from(membres.values(), (personne) => {
+        const puce = document.createElement('span');
+        puce.className = 'group-chip';
+        const nom = document.createElement('span');
+        nom.className = 'group-chip-name';
+        nom.textContent = personne.pseudo;
+        const retirer = document.createElement('button');
+        retirer.type = 'button';
+        retirer.className = 'group-chip-remove';
+        retirer.textContent = '×';
+        retirer.setAttribute(
+          'aria-label',
+          t('privateGroups.removePerson', { name: personne.pseudo })
+        );
+        retirer.addEventListener('click', () => basculerPersonne(personne));
+        puce.append(
+          creerAvatarPersonne('avatar small', personne),
+          nom,
+          retirer
+        );
+        return puce;
+      })
+    );
+    select('private-group-help').hidden = Boolean(edition) || membres.size >= 2;
+    afficherPhoto();
+  }
+
+  function basculerPersonne(personne) {
+    if (membres.has(personne.id)) membres.delete(personne.id);
+    else if (membres.size < 9) membres.set(personne.id, personne);
+    for (const ligne of selecteur.querySelectorAll('.user-choice')) {
+      const choisi = membres.has(ligne.dataset.userId);
+      ligne.classList.toggle('group-choice-selected', choisi);
+      const action = ligne.querySelector('.user-choice-action');
+      if (action)
+        action.textContent = t(
+          choisi ? 'privateGroups.added' : 'privateGroups.add'
+        );
+    }
+    afficherInvites();
+  }
+
+  function preparerSelecteur() {
+    selecteur.replaceChildren(
+      ...ChatUiShared.creerSelecteurUtilisateurs({
+        t,
+        messageErreur,
+        obtenirSuggestions: () => api.obtenirSuggestionsDm(),
+        rechercher: async (texte) =>
+          (await api.rechercherUtilisateurs(texte)).filter(
+            (personne) => personne.id !== state.currentUserId
+          ),
+        garderSuggestion: (personne) => personne.id !== state.currentUserId,
+        decrireAction: (personne) => ({
+          libelle: t(
+            membres.has(personne.id)
+              ? 'privateGroups.added'
+              : 'privateGroups.add'
+          ),
+        }),
+        surChoix: (personne) =>
+          basculerPersonne({
+            id: personne.id,
+            pseudo: ChatUiShared.nomAffiche(personne) || personne.id,
+            avatar: personne.avatar ?? null,
+          }),
+        messageAucuneSuggestion: t('dm.noSuggestions'),
+      })
+    );
+  }
+
+  new MutationObserver(() => {
+    for (const ligne of selecteur.querySelectorAll('.user-choice')) {
+      ligne.classList.toggle(
+        'group-choice-selected',
+        membres.has(ligne.dataset.userId)
+      );
+    }
+  }).observe(selecteur, { childList: true, subtree: true });
+
+  function afficherCreation(groupe = null) {
+    edition = groupe;
+    statutDialogue.textContent = '';
+    vueMembres.hidden = true;
+    creation.hidden = false;
+    creation.reset();
+    titre.textContent = t(
+      groupe ? 'privateGroups.edit' : 'privateGroups.create'
+    );
+    select('private-group-submit').textContent = t(
+      groupe ? 'privateGroups.save' : 'privateGroups.create'
+    );
+    select('private-group-name').value = groupe?.nom ?? '';
+    ++photoVersion;
+    photoEnCours = false;
+    avatarCourant = groupe?.avatar ?? '';
+    membres.clear();
+    for (const personne of groupe?.personnes ?? []) {
+      if (personne.id !== groupe.hoteId) membres.set(personne.id, personne);
+    }
+    preparerSelecteur();
+    afficherInvites();
+    if (!dialogue.open) dialogue.showModal();
+    select('private-group-name').focus();
+  }
+
+  async function chargerDetails() {
+    const id = selection?.id;
+    if (!id) return null;
+    const groupe = await api.obtenirGroupePrive({ id });
+    if (id !== selection?.id) return null;
+    details = groupe;
+    afficherIdentite(groupe);
+    return groupe;
+  }
+
+  async function retirerMembre(groupe, personne) {
+    try {
+      await api.modifierGroupePrive({
+        id: groupe.id,
+        nom: groupe.nom,
+        avatar: groupe.avatar ?? '',
+        revision: groupe.revision,
+        membres: groupe.membres.filter(
+          (membre) => membre !== personne.id && membre !== groupe.hoteId
+        ),
+      });
+      notifier(t('servers.memberRemoved'));
+      await afficherMembres();
+      void actualiserGroupes();
+    } catch (erreur) {
+      statutDialogue.textContent = messageErreur(erreur);
+    }
+  }
+
+  function ligneMembre(groupe, personne) {
+    const ligne = document.createElement('div');
+    ligne.className = 'member-row';
+    const avatar = creerAvatarPersonne(
+      'avatar member-avatar group-member-avatar',
+      personne.id === state.currentUserId
+        ? { ...personne, avatar: state.preferences?.avatar ?? personne.avatar }
+        : personne,
+      false
+    );
+    const identite = document.createElement('div');
+    identite.className = 'member-identity';
+    const nom = document.createElement('span');
+    nom.className = 'member-name';
+    nom.textContent =
+      personne.id === state.currentUserId
+        ? `${personne.pseudo} (${t('dm.me')})`
+        : personne.pseudo;
+    identite.append(nom);
+    if (personne.id === groupe.hoteId) {
+      const detailsMembre = document.createElement('div');
+      detailsMembre.className = 'member-details';
+      const role = document.createElement('span');
+      role.className = 'member-role member-role--proprietaire';
+      role.textContent = t('privateGroups.host');
+      detailsMembre.append(role);
+      identite.append(detailsMembre);
+    }
+    ligne.append(avatar, identite);
+    if (
+      groupe.hoteId === state.currentUserId &&
+      personne.id !== state.currentUserId
+    ) {
+      const actions = document.createElement('div');
+      actions.className = 'member-actions';
+      const retirer = document.createElement('button');
+      retirer.type = 'button';
+      retirer.className = 'member-action danger';
+      retirer.textContent = t('privateGroups.remove');
+      retirer.addEventListener('click', () => retirerMembre(groupe, personne));
+      actions.append(retirer);
+      ligne.append(actions);
+    }
+    return ligne;
+  }
+
+  function boutonConfirme(libelle, confirmation, action) {
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'secondary-button danger';
+    bouton.textContent = t(libelle);
+    bouton.addEventListener('click', async () => {
+      if (bouton.dataset.confirme !== 'true') {
+        bouton.dataset.confirme = 'true';
+        bouton.textContent = t(confirmation);
+        return;
+      }
+      bouton.disabled = true;
+      try {
+        await action();
+      } catch (erreur) {
+        statutDialogue.textContent = messageErreur(erreur);
+        bouton.disabled = false;
+      }
+    });
+    return bouton;
+  }
+
+  function actionsConversation(groupe) {
+    const actions = document.createElement('div');
+    actions.className = 'group-danger-actions';
+    const terminer = async (operation, message) => {
+      await operation({ id: groupe.id });
+      dialogue.close();
+      fermerDiscussion();
+      notifier(t(message));
+      void actualiserGroupes();
+    };
+    actions.append(
+      boutonConfirme('privateGroups.leave', 'privateGroups.leaveConfirm', () =>
+        terminer(api.quitterGroupePrive, 'privateGroups.left')
+      )
+    );
+    if (groupe.hoteId === state.currentUserId) {
+      actions.append(
+        boutonConfirme(
+          'privateGroups.delete',
+          'privateGroups.deleteConfirm',
+          () => terminer(api.supprimerGroupePrive, 'privateGroups.deleted')
+        )
+      );
+    }
+    return actions;
+  }
+
+  async function afficherMembres() {
+    if (!selection) return;
+    edition = null;
+    creation.hidden = true;
+    vueMembres.hidden = false;
+    statutDialogue.textContent = '';
+    titre.textContent = t('privateGroups.members');
+    if (!dialogue.open) dialogue.showModal();
+    try {
+      const groupe = await chargerDetails();
+      if (!groupe || !dialogue.open || creation.hidden === false) return;
+      titre.textContent = `${t('privateGroups.members')} — ${groupe.personnes.length}`;
+      const ordre = [...groupe.personnes].sort(
+        (a, b) =>
+          Number(b.id === groupe.hoteId) - Number(a.id === groupe.hoteId) ||
+          String(a.pseudo).localeCompare(String(b.pseudo))
+      );
+      vueMembres.replaceChildren(
+        ...ordre.map((personne) => ligneMembre(groupe, personne)),
+        actionsConversation(groupe)
+      );
+    } catch {
+      if (dialogue.open) statutDialogue.textContent = t('privateGroups.error');
+    }
+  }
+
+  async function afficherReglages() {
+    try {
+      const groupe = (await chargerDetails()) ?? details;
+      if (groupe) afficherCreation(groupe);
+    } catch {
+      notifier(t('privateGroups.error'), true);
+    }
+  }
+
+  function fermerDiscussion() {
+    if (!selection) return;
+    ++generation;
+    selection = null;
+    details = null;
+    messages = [];
+    signature = '';
+    reponseEnCours = null;
+    ++rechercheVersion;
+    resultatsRecherche.replaceChildren();
+    champRecherche.value = '';
+    if (dialogueRecherche.open) dialogueRecherche.close();
+    discussion.hidden = true;
+    if (statutConnexion) actionsDm?.append(statutConnexion);
+    select('main').classList.remove('group-conversation-open');
+  }
+
+  function afficherPhoto() {
+    ChatUiShared.remplirAvatar(photoApercu, avatarCourant);
+    photoRetirer.hidden = !avatarCourant;
+    const bloque = creationEnCours || photoEnCours;
+    photoRetirer.disabled = creationEnCours;
+    select('private-group-choose-photo').disabled = bloque;
+    select('private-group-submit').disabled =
+      bloque || (!edition && membres.size < 2);
+  }
+
+  select('private-group-choose-photo').addEventListener('click', () =>
+    photoFichier.click()
+  );
+  photoRetirer.addEventListener('click', () => {
+    ++photoVersion;
+    photoEnCours = false;
+    avatarCourant = '';
+    afficherPhoto();
+  });
+  photoFichier.addEventListener('change', async () => {
+    const fichier = photoFichier.files?.[0];
+    photoFichier.value = '';
+    if (!fichier) return;
+    const courant = ++photoVersion;
+    photoEnCours = true;
+    afficherPhoto();
+    try {
+      const donnees = await window.AvatarImage.redimensionner(fichier);
+      if (courant === photoVersion) avatarCourant = donnees;
+    } catch (erreur) {
+      if (courant === photoVersion) {
+        statutDialogue.textContent = t(
+          erreur.message === 'AVATAR_TROP_GRAND'
+            ? 'profile.avatarTooLarge'
+            : 'profile.avatarInvalid'
+        );
+      }
+    } finally {
+      if (courant === photoVersion) {
+        photoEnCours = false;
+        afficherPhoto();
+      }
+    }
+  });
+
+  creation.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const soumettre = select('private-group-submit');
+    if (!edition && membres.size < 2) {
+      statutDialogue.textContent = t('privateGroups.people');
+      return;
+    }
+    if (soumettre.disabled) return;
+    creationEnCours = true;
+    afficherPhoto();
+    const courant = generation;
+    try {
+      const donnees = {
+        nom: select('private-group-name').value.trim(),
+        membres: [...membres.keys()],
+        avatar: avatarCourant,
+      };
+      const groupe = edition
+        ? await api.modifierGroupePrive({
+            ...donnees,
+            id: edition.id,
+            revision: edition.revision,
+          })
+        : await api.creerGroupePrive(donnees);
+      if (courant === generation && dialogue.open) {
+        dialogue.close();
+        if (edition && selection?.id === groupe.id) {
+          selection = groupe;
+          void chargerDetails();
+        } else {
+          ouvrirGroupe(groupe);
+        }
+      }
+      void actualiserGroupes();
+    } catch (erreur) {
+      if (courant === generation)
+        statutDialogue.textContent =
+          messageErreur(erreur) || t('privateGroups.error');
+    } finally {
+      creationEnCours = false;
+      afficherPhoto();
+    }
+  });
+
+  function ouvrirGroupe(groupe) {
+    selection = groupe;
+    details = null;
+    dernierMarque = null;
+    ++generation;
+    ++rechercheVersion;
+    resultatsRecherche.replaceChildren();
+    champRecherche.value = '';
+    attente = false;
+    relireApres = false;
+    envoi = false;
+    curseur = null;
+    messages = [];
+    signature = '';
+    reponseEnCours = null;
+    actualiserApercuReponse();
+    liste.replaceChildren();
+    statut.textContent = '';
+    select('main').classList.add('group-conversation-open');
+    discussion.hidden = false;
+    if (statutConnexion) actionsGroupe?.append(statutConnexion);
+    definirConversationActivePourNotifs(null);
+    afficherIdentite(groupe);
+    renderConversationList();
+    envoyer.reset();
+    mode.setAttribute('aria-pressed', 'false');
+    mode.disabled = false;
+    soumettreMessage.disabled = false;
+    void chargerDetails().catch(() => {});
+    void chargerMessages();
+    champ.focus();
+  }
+
+  async function chargerMessages(plusAnciens = false, forcer = false) {
+    if (!selection || (plusAnciens && !curseur)) return false;
+    if (attente) {
+      if (forcer) relireApres = true;
+      return false;
+    }
+    const courant = generation;
+    attente = true;
+    try {
+      const page = await api.historiqueGroupePrive({
+        id: selection.id,
+        avant: plusAnciens ? curseur : undefined,
+      });
+      if (courant !== generation) return false;
+      if (plusAnciens || messages.length === 0) curseur = page.avant;
+      afficherIdentite(page.groupe);
+      const recus = page.messages.map(versLocal);
+      if (!plusAnciens) oublierSupprimes(recus, page.avant);
+      fusionner(recus);
+      rendreMessages(
+        plusAnciens ? { conserverPosition: true } : { suivre: true }
+      );
+      if (!plusAnciens) void marquerLu();
+      return true;
+    } catch {
+      if (courant === generation) statut.textContent = t('privateGroups.error');
+      return false;
+    } finally {
+      if (courant === generation) {
+        attente = false;
+        if (relireApres) {
+          relireApres = false;
+          void chargerMessages();
+        }
+      }
+    }
+  }
+
+  function creerLigne(message) {
+    const ligne = document.createElement('article');
+    const propre = message.auteurId === state.currentUserId;
+    ligne.className = 'message-row';
+    ligne.dataset.messageId = message.id;
+    if (propre) ligne.classList.add('own-message');
+    if (ChatUiShared.estMessageCible(message.id))
+      ligne.classList.add('message-cible');
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = initiale(
+      propre
+        ? state.preferences?.alias || state.utilisateurActuel?.pseudo
+        : nomAuteur(message.auteurId)
+    );
+    ChatUiShared.remplirAvatar(
+      avatar,
+      propre ? state.preferences?.avatar : message.avatar
+    );
+    if (!propre) {
+      ChatUiShared.rendreAvatarCliquable(avatar, {
+        utilisateurId: message.auteurId,
+        nom: nomAuteur(message.auteurId),
+        t,
+        ouvrir: ouvrirProfilDm,
+      });
+    }
+    const corps = document.createElement('div');
+    corps.className = 'message-body';
+    const meta = document.createElement('div');
+    meta.className = 'message-meta';
+    const auteur = document.createElement('span');
+    auteur.className = 'author';
+    auteur.textContent = nomAuteur(message.auteurId);
+    const heure = document.createElement('span');
+    heure.className = 'timestamp';
+    heure.textContent = new Date(message.envoi).toLocaleTimeString(
+      ChatUiShared.localeApp(),
+      { hour: '2-digit', minute: '2-digit' }
+    );
+    meta.append(auteur, heure);
+    if (message.modifie) {
+      const modifie = document.createElement('span');
+      modifie.className = 'edited-label';
+      modifie.textContent = `(${t('messages.edited')})`;
+      meta.append(modifie);
+    }
+    if (message.chiffre) meta.append(ChatUiShared.creerMarqueChiffre(t));
+    corps.append(meta);
+    const citation = ChatUiShared.creerCitationReponse({
+      message,
+      nomAuteur,
+      t,
+      surAller: (id) => void allerAuMessage(id),
+    });
+    if (citation) corps.append(citation);
+    const texte = document.createElement('p');
+    texte.className = 'text';
+    ChatUiShared.remplirTexteMessage(
+      texte,
+      message.illisible ? t('messages.unreadable') : message.contenu
+    );
+    corps.append(texte);
+    const barre = ChatUiShared.creerBarreReactions({
+      message,
+      t,
+      surPuce: reactions().surPuce,
+      surDoubleClic: reactions().surDoubleClic,
+      getEtatReseau: reseau,
+      estVerrouille: reactions().estVerrouille,
+    });
+    if (barre) corps.append(barre);
+    ChatUiShared.brancherDoubleClic(ligne, message, reactions().surDoubleClic);
+    const optionsActions = {
+      message,
+      t,
+      surRepondre: demarrerReponse,
+      getEtatReseau: reseau,
+      surJaime: reactions().surJaime,
+      surSelecteur: reactions().surSelecteur,
+      estVerrouille: reactions().estVerrouille,
+    };
+    corps.append(
+      propre && !message.illisible
+        ? ChatUiShared.creerActionsMessage({
+            ...optionsActions,
+            message: { ...message, chiffreDemande: message.chiffre },
+            texteEl: texte,
+            api: apiMessagesGroupe,
+            utilisateurId: () => state.currentUserId,
+            notifier,
+            messageErreur,
+            champMessage: champ,
+          })
+        : actionsAutreMembre(optionsActions)
+    );
+    ligne.append(avatar, corps);
+    return ligne;
+  }
+
+  function actionsAutreMembre(options) {
+    const actions = ChatUiShared.creerActionsReponse(options);
+    if (!options.message.illisible)
+      actions.append(
+        ChatUiShared.creerBoutonSignalement({
+          message: options.message,
+          t,
+          notifier,
+          messageErreur,
+          getEtatReseau: reseau,
+        })
+      );
+    return actions;
+  }
+
+  function rendreMessages({
+    suivre = false,
+    conserverPosition = false,
+    forcer = false,
+  } = {}) {
+    const nouvelle = JSON.stringify([
+      messages,
+      state.preferences?.avatar ?? null,
+      details?.personnes ?? null,
+    ]);
+    if (!forcer && nouvelle === signature) return;
+    signature = nouvelle;
+    const position = liste.scrollTop;
+    const hauteur = liste.scrollHeight;
+    const enBas = hauteur - position - liste.clientHeight < 60;
+    if (messages.length) liste.replaceChildren(...messages.map(creerLigne));
+    else
+      liste.replaceChildren(
+        Object.assign(document.createElement('p'), {
+          className: 'empty-state',
+          textContent: t('privateGroups.noMessages'),
+        })
+      );
+    if (conserverPosition)
+      liste.scrollTop = position + liste.scrollHeight - hauteur;
+    else if (suivre && (enBas || hauteur <= liste.clientHeight))
+      liste.scrollTop = liste.scrollHeight;
+    else liste.scrollTop = position;
+  }
+
+  async function allerAuMessage(messageId) {
+    const courant = generation;
+    if (ChatUiShared.allerAuMessageAffiche(liste, messageId)) return;
+    while (!messages.some((message) => message.id === messageId)) {
+      const avant = curseur;
+      if (!avant || !(await chargerMessages(true))) break;
+      if (courant !== generation) return;
+      if (curseur === avant) break;
+    }
+    if (courant !== generation) return;
+    rendreMessages({ forcer: true });
+    if (!ChatUiShared.allerAuMessageAffiche(liste, messageId))
+      notifier(t('search.messageNotFound'), true);
+  }
+
+  function actualiserApercuReponse() {
+    ChatUiShared.afficherApercuReponse({
+      conteneur: apercuReponse,
+      reponse: reponseEnCours,
+      nomAuteur,
+      t,
+      surAnnuler: () => {
+        reponseEnCours = null;
+        actualiserApercuReponse();
+        champ.focus();
+      },
+    });
+  }
+
+  function demarrerReponse(message) {
+    reponseEnCours = LI.creerReponseEnCours({
+      ...message,
+      contenu: message.illisible ? t('messages.unreadable') : message.contenu,
+    });
+    actualiserApercuReponse();
+    champ.focus();
+  }
+
+  function afficherIdentite(groupe) {
+    select('private-group-title').textContent = groupe.nom;
+    photoTitre.textContent = initiale(groupe.nom);
+    ChatUiShared.remplirAvatar(photoTitre, groupe.avatar);
+    const nombre = groupe.membres?.length ?? groupe.personnes?.length ?? 0;
+    compteMembres.textContent = t(
+      nombre === 1
+        ? 'privateGroups.memberCountOne'
+        : 'privateGroups.memberCount',
+      { n: nombre }
+    );
+    boutonReglages.hidden = groupe.hoteId !== state.currentUserId;
+    if (selection && selection.id === groupe.id)
+      selection = { ...selection, ...groupe };
+  }
+
+  const texteRecherche = (texte) =>
+    String(texte ?? '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase();
+
+  async function chercher() {
+    const terme = champRecherche.value.trim();
+    const version = ++rechercheVersion;
+    resultatsRecherche.replaceChildren();
+    if (!selection || !LI.peutRechercher(terme)) {
+      statutRecherche.textContent = t('search.prompt');
+      return;
+    }
+    const id = selection.id;
+    const plie = texteRecherche(terme);
+    statutRecherche.textContent = t('search.searching');
+    let avant;
+    try {
+      do {
+        const page = await api.historiqueGroupePrive({ id, avant });
+        if (version !== rechercheVersion) return;
+        for (const message of [...page.messages].reverse()) {
+          if (
+            message.illisible ||
+            !texteRecherche(message.content).includes(plie)
+          )
+            continue;
+          resultatsRecherche.append(
+            ChatUiShared.creerResultatRecherche({
+              resultat: {
+                type: 'groupe',
+                conversationId: id,
+                auteurNom: nomAuteur(message.senderId),
+                message: {
+                  id: message.id,
+                  contenu: message.content,
+                  date: message.createdAt,
+                },
+              },
+              terme,
+              t,
+              surChoix: (cible) => {
+                dialogueRecherche.close();
+                void allerAuMessage(cible.messageId);
+              },
+            })
+          );
+        }
+        avant = page.avant;
+      } while (avant);
+      statutRecherche.textContent = resultatsRecherche.childElementCount
+        ? ''
+        : t('search.noResults');
+    } catch (erreur) {
+      if (version === rechercheVersion)
+        statutRecherche.textContent = messageErreur(erreur);
+    }
+  }
+
+  function ouvrirRecherche() {
+    if (!selection) return;
+    dialogueRecherche.querySelector('.search-title').textContent = t(
+      'search.titleIn',
+      { name: selection.nom }
+    );
+    if (!dialogueRecherche.open) dialogueRecherche.showModal();
+    champRecherche.focus();
+    champRecherche.select();
+    if (!champRecherche.value.trim())
+      statutRecherche.textContent = t('search.prompt');
+  }
+
+  champRecherche.addEventListener('input', () => {
+    window.clearTimeout(minuteurRecherche);
+    ++rechercheVersion;
+    minuteurRecherche = window.setTimeout(() => void chercher(), 300);
+  });
+  champRecherche.addEventListener('keydown', (evenement) => {
+    if (evenement.key !== 'Enter') return;
+    evenement.preventDefault();
+    window.clearTimeout(minuteurRecherche);
+    void chercher();
+  });
+  dialogueRecherche
+    .querySelector('.search-close')
+    .addEventListener('click', () => dialogueRecherche.close());
+  select('private-group-open-search').addEventListener(
+    'click',
+    ouvrirRecherche
+  );
+
+  envoyer.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const contenu = champ.value.trim();
+    if (!selection || envoi || !contenu) return;
+    const courant = generation;
+    const reponse = reponseEnCours;
+    envoi = true;
+    soumettreMessage.disabled = true;
+    mode.disabled = true;
+    statut.textContent = '';
+    try {
+      await api.envoyerMessageGroupePrive({
+        id: selection.id,
+        contenu,
+        chiffrer: mode.getAttribute('aria-pressed') === 'true',
+        ...(reponse ? { reponseAId: reponse.id } : {}),
+      });
+      if (courant !== generation) return;
+      if (champ.value.trim() === contenu) envoyer.reset();
+      mode.setAttribute('aria-pressed', 'false');
+      if (reponseEnCours === reponse) {
+        reponseEnCours = null;
+        actualiserApercuReponse();
+      }
+      await chargerMessages(false, true);
+      liste.scrollTop = liste.scrollHeight;
+    } catch (erreur) {
+      if (courant === generation) statut.textContent = messageErreur(erreur);
+    } finally {
+      if (courant === generation) {
+        envoi = false;
+        soumettreMessage.disabled = false;
+        mode.disabled = false;
+      }
+    }
+  });
+
+  liste.addEventListener('scroll', () => {
+    if (liste.scrollTop < 40 && curseur && !attente) void chargerMessages(true);
+    if (listeEstEnBas()) void marquerLu();
+  });
+  brancherCadenasMessage(mode);
+  select('private-group-members').addEventListener('click', afficherMembres);
+  compteMembres.addEventListener('click', afficherMembres);
+  boutonReglages.addEventListener('click', afficherReglages);
+  window.groupesPrivesDm = {
+    rendreGroupes,
+    fermerDiscussion,
+    creer: () => afficherCreation(),
+    estOuvert: () => Boolean(selection),
+    totalNonLus: () =>
+      groupes.reduce((total, groupe) => total + (groupe.nonLus ?? 0), 0),
+    marquerLu: () => void marquerLu(),
+    demarrer() {
+      void actualiserGroupes();
+      setInterval(() => {
+        void actualiserGroupes();
+        void chargerMessages();
+      }, 5000);
+    },
+  };
+})();

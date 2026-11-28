@@ -68,6 +68,8 @@ jobs:
         if: ${{ steps.secrets.outputs.presents == 'true' }}
         run: |
           curl -fsS --proto '=https' https://chatvardage.xyz/ > /dev/null
+          curl -fsS --proto '=https' https://chatvardage.xyz/telechargement/ > /dev/null
+          curl -fsS --proto '=https' https://chatvardage.xyz/app/connexion/ > /dev/null
           curl -fsS --proto '=https' https://chatvardage.xyz/releases.json | node -e "JSON.parse(require('fs').readFileSync(0,'utf8'))"
           curl -fsSI --proto '=https' https://chatvardage.xyz/ | grep -i '^strict-transport-security'
       - name: Supprimer la clé
@@ -87,8 +89,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          CHATVARDAGE_API_URL: https://api-dev.chatvardage.xyz
       - run: scripts/deployer.sh /var/www/chatvardage-dev/site
       - name: Vérifier le déploiement
         run: |
           curl -fsS --proto '=https' https://dev.chatvardage.xyz/ > /dev/null
+          curl -fsS --proto '=https' https://dev.chatvardage.xyz/telechargement/ > /dev/null
           curl -fsS --proto '=https' https://dev.chatvardage.xyz/releases.json | node -e "JSON.parse(require('fs').readFileSync(0,'utf8'))"
