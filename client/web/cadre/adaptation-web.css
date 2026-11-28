@@ -69,15 +69,15 @@
   background: rgba(127, 127, 127, 0.18);
 }
 
-:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(1) {
+.app-titlebar-menu[aria-expanded='true'] span:nth-child(1) {
   transform: translateY(5px) rotate(45deg);
 }
 
-:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(2) {
+.app-titlebar-menu[aria-expanded='true'] span:nth-child(2) {
   opacity: 0;
 }
 
-:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(3) {
+.app-titlebar-menu[aria-expanded='true'] span:nth-child(3) {
   transform: translateY(-5px) rotate(-45deg);
 }
 
