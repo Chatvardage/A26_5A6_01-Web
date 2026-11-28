@@ -17,6 +17,7 @@ export const CHEMINS_COPIES = [
   'assets/icon.png',
   'src/main/contexte.js',
   'src/main/preferences.js',
+  'src/main/apparence.js',
   'src/main/session.js',
   'src/main/canaux-donnees.js',
   'src/i18n',
@@ -33,7 +34,8 @@ export function estFichierDeTest(nom) {
 function retirerTests(dossier) {
   for (const nom of readdirSync(dossier)) {
     const chemin = join(dossier, nom);
-    if (statSync(chemin).isDirectory()) retirerTests(chemin);
+    if (nom === '__fixtures__') rmSync(chemin, { recursive: true });
+    else if (statSync(chemin).isDirectory()) retirerTests(chemin);
     else if (estFichierDeTest(nom)) rmSync(chemin);
   }
 }

@@ -8,6 +8,7 @@ const { invoquer, ecouter, envelopperCanal } = require('./securite');
 const { createWindow, afficherPageConnexion } = require('./fenetre');
 const { coordonnerSessions } = require('./sessions-onglets');
 const { demanderPermissionNotifications } = require('./notifications');
+const { sontCouleursPersoAcceptees } = require('../../frontend/src/main/apparence');
 require('../../frontend/src/main/preferences');
 require('../../frontend/src/main/session');
 require('../../frontend/src/main/canaux-donnees');
@@ -23,6 +24,12 @@ function restaurerPreferencesLocales() {
     const sauvegarde = JSON.parse(window.localStorage.getItem(CLE_PREFERENCES) ?? 'null');
     if (THEMES_SUPPORTEES.includes(sauvegarde?.theme)) {
       etat.themeActuel = sauvegarde.theme;
+    }
+    if (
+      sauvegarde?.couleursPerso !== undefined &&
+      sontCouleursPersoAcceptees(sauvegarde.couleursPerso)
+    ) {
+      etat.couleursPersoActuelles = sauvegarde.couleursPerso;
     }
     if (LANGUES_SUPPORTEES.includes(sauvegarde?.langue)) {
       etat.langueActuelle = sauvegarde.langue;
@@ -84,7 +91,11 @@ function memoriserPreferencesLocales() {
   try {
     window.localStorage.setItem(
       CLE_PREFERENCES,
-      JSON.stringify({ theme: etat.themeActuel, langue: etat.langueActuelle }),
+      JSON.stringify({
+        theme: etat.themeActuel,
+        couleursPerso: etat.couleursPersoActuelles,
+        langue: etat.langueActuelle,
+      }),
     );
   } catch {
     return;

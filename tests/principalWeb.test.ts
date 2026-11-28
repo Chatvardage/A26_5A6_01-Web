@@ -89,3 +89,16 @@ describe('canaux vocaux et superposition', () => {
     expect(pages).toEqual(['message-prive.html']);
   });
 });
+
+describe('apparence', () => {
+  it('peint le fond de la fenêtre avec la couleur de la palette choisie', () => {
+    const { etat } = exiger('../client/frontend/src/main/contexte.js');
+    const { couleurFond } = exiger('../client/frontend/src/main/apparence.js');
+    const { couleurFondFenetre } = exiger('../client/web/principal/fenetre.js');
+    for (const theme of ['sombre', 'clair', 'violet-clair']) {
+      etat.themeActuel = theme;
+      expect(couleurFondFenetre()).toBe(couleurFond(theme, null));
+    }
+    expect(couleurFond('sombre', null)).not.toBe(couleurFond('violet-sombre', null));
+  });
+});

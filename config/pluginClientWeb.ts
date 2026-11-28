@@ -149,6 +149,8 @@ export async function construirePrincipal(
       electron: resolve(racine, 'client/web/principal/electron.js'),
       fs: vide,
       path: vide,
+      'node:fs': vide,
+      'node:path': vide,
       'node:crypto': vide,
     },
     define: {

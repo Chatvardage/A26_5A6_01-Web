@@ -1,16 +1,14 @@
 'use strict';
 
 const { etat, cleanText, envoyerVersRenderer } = require('../../frontend/src/main/contexte');
+const { couleurFond } = require('../../frontend/src/main/apparence');
 const { exposerCanal, envoyer, oublierEcouteurs } = require('./securite');
 
 const RACINE_PAGES = '/app/src/presentation/pages/';
 const PAGE_CONNEXION = '/app/connexion/';
 const PAGES_AUTORISEES = new Set(['index.html', 'message-prive.html', 'profil.html']);
-const COULEUR_FOND = '#0d3d38';
-const COULEUR_FOND_CLAIR = '#e3f6ef';
-
 function couleurFondFenetre() {
-  return etat.themeActuel === 'clair' ? COULEUR_FOND_CLAIR : COULEUR_FOND;
+  return couleurFond(etat.themeActuel, etat.couleursPersoActuelles);
 }
 
 let cadre = null;
