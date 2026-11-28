@@ -1,7 +1,18 @@
-import { comingSoonLabel, downloadLabel } from '../lib/format';
+import {
+  comingSoonLabel,
+  downloadLabel,
+  versionDownloadLabel,
+  versionDownloadName,
+} from '../lib/format';
 import type { Release } from '../types/release';
 
-export function DownloadButton({ release }: { release: Release }) {
+export function DownloadButton({
+  release,
+  compact = false,
+}: {
+  release: Release;
+  compact?: boolean;
+}) {
   if (release.status === 'coming_soon') {
     return (
       <button type="button" className="button" disabled>
@@ -14,9 +25,10 @@ export function DownloadButton({ release }: { release: Release }) {
       className="button"
       href={release.url}
       rel="noopener noreferrer"
+      aria-label={compact ? versionDownloadName(release) : undefined}
       {...(release.fileName ? { download: release.fileName } : {})}
     >
-      {downloadLabel(release)}
+      {compact ? versionDownloadLabel(release) : downloadLabel(release)}
     </a>
   );
 }
