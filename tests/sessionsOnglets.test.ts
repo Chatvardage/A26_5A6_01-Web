@@ -135,4 +135,37 @@ describe('coordination des sessions entre onglets', () => {
     await expect(gateway.deconnexionAutres()).resolves.toBe('autres');
     expect(autres).toHaveBeenCalled();
   });
+
+  it('renouvelle sans se bloquer quand une opération sous verrou reçoit un 401', async () => {
+    let file = Promise.resolve();
+    const locks = {
+      request: (_nom: string, action: () => Promise<unknown>) => {
+        const resultat = file.then(action);
+        file = resultat.then(
+          () => undefined,
+          () => undefined,
+        );
+        return resultat;
+      },
+    };
+    vi.stubGlobal('navigator', { ...navigator, locks });
+    try {
+      const gateway = creerGateway();
+      const renouveler = gateway.renouvelerSession;
+      gateway.deconnexionAutres = vi.fn(async () => {
+        await gateway.renouvelerSession();
+        return 'autres';
+      });
+      coordonnerSessions(gateway, {});
+      const delai = new Promise((_, rejeter) =>
+        setTimeout(() => rejeter(new Error('bloqué')), 200),
+      );
+      await expect(Promise.race([gateway.deconnexionAutres(), delai])).resolves.toBe('autres');
+      expect(renouveler).toHaveBeenCalledTimes(1);
+      await expect(Promise.race([gateway.renouvelerSession(), delai])).resolves.toBeUndefined();
+      expect(renouveler).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

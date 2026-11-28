@@ -25,6 +25,7 @@ function coordonnerSessions(
   const charger = gateway.chargerSessionPersiste;
   const sauvegarder = gateway.sauvegarderSessionPersiste;
   let refreshConnu = null;
+  let verrouDetenu = false;
 
   gateway.chargerSessionPersiste = () => {
     const session = charger();
@@ -58,6 +59,7 @@ function coordonnerSessions(
 
   const renouveler = gateway.renouvelerSession.bind(gateway);
   gateway.renouvelerSession = function renouvelerSession(options) {
+    if (verrouDetenu) return renouveler(options);
     if (this.renouvellementEnCours) return this.renouvellementEnCours;
     const refreshAvant = this.refreshToken;
     const promesse = avecVerrou(async () => {
@@ -80,7 +82,14 @@ function coordonnerSessions(
     gateway[nom] = async function rotation(...arguments_) {
       if (!condition(...arguments_)) return original(...arguments_);
       if (this.renouvellementEnCours) await this.renouvellementEnCours;
-      return avecVerrou(() => original(...arguments_));
+      return avecVerrou(async () => {
+        verrouDetenu = true;
+        try {
+          return await original(...arguments_);
+        } finally {
+          verrouDetenu = false;
+        }
+      });
     };
   };
   sousVerrou('profilModifierCompte', (donnees) => donnees?.motDePasse !== undefined);
