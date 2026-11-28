@@ -4,8 +4,8 @@ import { DownloadButton } from './DownloadButton';
 
 const HIGHLIGHTS = [
   'Des salons et des messages privés pour clavarder en équipe.',
-  'Une même expérience sur ordinateur et sur téléphone.',
-  'Un thème clair et un thème sombre qui suivent votre appareil.',
+  'La même expérience sur ordinateur, sur téléphone et dans le navigateur.',
+  'Vingt-sept palettes, en clair ou en sombre, ou vos propres couleurs.',
 ];
 
 export function Hero({
