@@ -82,6 +82,23 @@ a {
   flex-wrap: wrap;
 }
 
+@media (max-width: 480px) {
+  .site-header {
+    row-gap: var(--space-1);
+  }
+
+  .site-header nav {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--space-2));
+  }
+
+  .site-header nav a {
+    padding-inline: var(--space-2);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+}
+
 .guide__contents {
   display: flex;
   flex-wrap: wrap;
