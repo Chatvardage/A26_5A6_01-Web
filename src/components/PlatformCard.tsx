@@ -64,7 +64,7 @@ export function PlatformCard({
         )}
       </dl>
 
-      <DownloadButton release={release} />
+      <DownloadButton release={release} compact />
 
       {release.status === 'available' && release.checksum && (
         <p className="card__checksum">

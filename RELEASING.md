@@ -155,7 +155,7 @@ scripts/deployer.sh <utilisateur>@<serveur-ovh>:/var/www/chatvardage/site
 - [ ] `curl -sI <url du build>` répond `200`, avec la bonne taille (`content-length`).
 - [ ] Le checksum du fichier téléchargé depuis le site est identique à celui du manifeste : `curl -sL <url> | sha256sum`.
 - [ ] La carte de la plateforme affiche la bonne version, date, architecture, taille et version minimale **avant** le clic.
-- [ ] Le bouton porte le libellé « Télécharger Chatvardage <version> pour <plateforme> ».
+- [ ] Le bouton principal porte le libellé « Télécharger Chatvardage <version> pour <plateforme> » ; celui de chaque carte « Télécharger la version <version> » (nom accessible complété par la plateforme et l'architecture).
 - [ ] Les plateformes encore `coming_soon` ont un badge et un bouton désactivé, sans lien.
 - [ ] Les instructions d'installation et les avertissements de la plateforme sont corrects.
 - [ ] Test sur appareil réel : téléchargement et installation sur un téléphone Android ; affichage du site sur iPhone/iPad (message « pas encore disponible sur iOS »).

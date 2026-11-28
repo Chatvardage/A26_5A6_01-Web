@@ -33,8 +33,9 @@ describe('PlatformCard', () => {
     expect(within(card).getByText('48,2 Mo')).toBeInTheDocument();
     expect(within(card).getByText('Android 9')).toBeInTheDocument();
     const link = within(card).getByRole('link', {
-      name: 'Télécharger Chatvardage 1.0.2 pour Android (universal)',
+      name: 'Télécharger la version 1.0.2 pour Android (universal)',
     });
+    expect(link).toHaveTextContent('Télécharger la version 1.0.2');
     expect(link).toHaveAttribute('href', available.status === 'available' ? available.url : '');
     expect(link).toHaveAttribute('download', 'chatvardage-1.0.2.apk');
     expect(within(card).queryByText('Bientôt disponible')).not.toBeInTheDocument();
