@@ -227,7 +227,8 @@ export function BetaGuide() {
             </li>
             <li>
               Pour un autre assistant, choisissez <strong>Copier la configuration</strong> et
-              collez-la dans ses serveurs MCP.
+              collez-la dans ses serveurs MCP, puis redémarrez cet assistant pour qu’il charge
+              Chatvardage.
             </li>
           </ol>
           <p>
