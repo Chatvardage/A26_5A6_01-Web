@@ -13,10 +13,11 @@ Ce guide est aussi accessible depuis le site : [Guide d’utilisation](https://c
 3. [Créer un compte et se connecter](#créer-un-compte-et-se-connecter)
 4. [Autorisations et rôles](#autorisations-et-rôles)
 5. [Échanger des messages](#échanger-des-messages)
-6. [Mettre à jour Chatvardage](#mettre-à-jour-chatvardage)
-7. [Signaler un problème](#signaler-un-problème)
-8. [Limites et avertissements](#limites-et-avertissements)
-9. [Questions fréquentes](#questions-fréquentes)
+6. [Connecter un assistant IA](#connecter-un-assistant-ia)
+7. [Mettre à jour Chatvardage](#mettre-à-jour-chatvardage)
+8. [Signaler un problème](#signaler-un-problème)
+9. [Limites et avertissements](#limites-et-avertissements)
+10. [Questions fréquentes](#questions-fréquentes)
 
 ## Liens utiles
 
@@ -124,14 +125,19 @@ Chatvardage ne demande **aucun accès** à votre appareil photo, à votre micro 
 
 ### Rôles dans un serveur
 
-Ce que vous pouvez faire dépend de votre rôle dans chaque serveur. Les boutons d'une action qui ne vous est pas permise n'apparaissent pas.
+Ce que vous pouvez faire dépend de vos rôles dans chaque serveur. Les boutons d'une action qui ne vous est pas permise n'apparaissent pas.
 
-| Rôle           | Ce qu'il permet                                                                                                   |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Membre         | Lire et écrire dans les salons, modifier ou supprimer ses propres messages, quitter le serveur                    |
-| Modérateur     | En plus : supprimer les messages des autres, créer des salons, inviter des personnes et expulser un simple membre |
-| Propriétaire   | En plus : renommer ou supprimer le serveur, le rendre public ou privé, nommer ou retirer les modérateurs          |
-| Administrateur | Équipe Chatvardage : gère l'ensemble de la BETA                                                                   |
+Chaque serveur a ses propres **rôles**, comme sur Discord. Tout le monde a le rôle de base **@everyone** (lire et écrire dans les salons). Les personnes qui en ont la permission créent d'autres rôles, avec un nom, une couleur et une liste de permissions (gérer les messages, gérer les salons, expulser, bannir, inviter, gérer les rôles, gérer le serveur…), puis les donnent aux membres. Une personne peut avoir plusieurs rôles ; leurs permissions s'additionnent. On ne peut gérer que les rôles placés sous le sien.
+
+| Rôle           | Ce qu'il permet                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| @everyone      | Lire et écrire dans les salons, modifier ou supprimer ses propres messages, quitter le serveur                                          |
+| Modérateur     | Créé avec chaque serveur : supprimer les messages des autres, gérer les salons, inviter, expulser ou bannir un membre de rang inférieur |
+| Rôles créés    | Les permissions choisies par la personne qui les crée                                                                                   |
+| Propriétaire   | Toutes les permissions ; garde toujours le rôle Modérateur                                                                              |
+| Administrateur | Équipe Chatvardage : gère l'ensemble de la BETA                                                                                         |
+
+Sur ordinateur, **Gérer les rôles** crée et modifie les rôles, et le panneau **Membres** les donne ou les retire. Cliquez sur votre avatar pour voir vos rôles dans le serveur affiché. Sur téléphone, ces actions se trouvent dans **Gérer** et **Membres** ; dans **Membres**, touchez votre avatar pour voir vos rôles.
 
 Vous devenez propriétaire d'un serveur en le créant. Dans le serveur **Chatvardage**, où tout le monde est inscrit automatiquement, seuls les administrateurs écrivent dans `#annonces`.
 
@@ -160,7 +166,7 @@ Au premier lancement, un message de bienvenue vous présente l'application. Voic
 ### Modifier ou supprimer un message
 
 - Sur téléphone, **appuyez longtemps** sur l'un de vos messages pour le **modifier** ou le **supprimer pour tout le monde**.
-- Les modérateurs peuvent supprimer le message d'une autre personne.
+- Les personnes qui ont la permission « Gérer les messages » (le rôle Modérateur, par exemple) peuvent supprimer le message d'une autre personne.
 
 ### Répondre à un message
 
@@ -178,6 +184,17 @@ Au premier lancement, un message de bienvenue vous présente l'application. Voic
 ### Retrouver un message
 
 L'onglet **Recherche** permet de chercher dans vos conversations et vos serveurs.
+
+## Connecter un assistant IA
+
+Sur ordinateur, un assistant IA (Claude Desktop, Claude Code, Cursor, VS Code ou tout client MCP) peut consulter et gérer les rôles de vos serveurs en votre nom : « Crée un rôle Animateur qui peut gérer les messages », « Donne le rôle VIP à bob ». L'application installée contient tout ce qu'il faut : il n'y a rien d'autre à télécharger.
+
+1. Ouvrez votre **profil**, section **Assistant IA**.
+2. Entrez votre mot de passe actuel et choisissez **Connecter un assistant**. Une session réservée à l'assistant s'ouvre ; elle est distincte de celle de l'application.
+3. **Claude Desktop** : choisissez **Ajouter à Claude Desktop**, puis quittez et relancez Claude Desktop. Une copie de sa configuration est gardée.
+4. **Autres assistants** : choisissez **Copier la configuration** et collez-la dans les serveurs MCP de votre assistant, puis redémarrez-le. Pour Claude Code, **Copier la commande** donne une commande à lancer dans un terminal.
+
+L'assistant ne peut jamais faire plus que vous : il agit avec vos permissions, et une suppression de rôle ou l'octroi d'une permission sensible vous est d'abord demandé. **Déconnecter l'assistant**, dans la même section, ferme sa session : les assistants configurés ne peuvent alors plus agir. Laissez l'application installée au même endroit, car l'assistant s'en sert pour démarrer.
 
 ## Mettre à jour Chatvardage
 

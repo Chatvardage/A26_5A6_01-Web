@@ -123,6 +123,7 @@ Le site est alors accessible sur http://localhost:5173.
 | `npm run release:add`         | Met à jour `public/releases.json` (voir [RELEASING.md](./RELEASING.md)) |
 | `npm run client:synchroniser` | Recopie le client du Frontend dans `client/frontend/`                   |
 | `npm test`                    | Lance les tests                                                         |
+| `npm run test:coverage`       | Tests avec couverture, seuil de 100 %                                   |
 
 ---
 

@@ -27,7 +27,7 @@ npm test             # tests (Vitest)
 ```
 
 Avant de considérer une tâche terminée, **`npm audit --audit-level=high`, `lint`, `format:check`, `typecheck`, `test` et `build` doivent tous passer.**
-Le CI (`.github/workflows/ci.yml`) exécute les mêmes étapes avec la couverture.
+Le CI (`.github/workflows/ci.yml`) exécute les mêmes étapes avec la couverture (`npm run test:coverage`), qui doit rester à **100 %** (instructions, branches, fonctions, lignes) : le seuil est dans `vite.config.ts` et fait échouer la CI en dessous.
 
 ## Règles fondamentales
 
@@ -100,7 +100,7 @@ Hors de `src/` :
 - `config/pluginClientWeb.ts` : plugin Vite du client web (assemble le processus principal avec esbuild, sert et copie les pages sous `/app/`).
 - `deploy/` : configuration nginx et en-têtes de sécurité du serveur OVH.
 - `scripts/ajouter-release.mjs` : mise à jour du manifeste (`npm run release:add`).
-- `scripts/deployer.sh` : déploiement par `rsync` en deux temps (assets d'abord, anciens assets conservés 7 jours).
+- `scripts/deployer.sh` : déploiement par `rsync` en deux temps (assets d'abord, anciens assets conservés 7 jours). Il demande un rsync complet : l'`openrsync` de macOS ne connaît pas `--chmod`, et `tests/deployer.test.ts` est alors sauté (la CI Ubuntu le lance).
 - `doc/guide-beta.md` : guide des testeurs.
 
 - La logique (détection d'OS, formatage, validation) va dans `lib/` sous forme de fonctions pures testées.
