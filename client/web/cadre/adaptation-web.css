@@ -1,0 +1,391 @@
+:root.web {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:root.web .app-titlebar {
+  gap: 10px;
+}
+
+:root.web .app-titlebar-controls {
+  align-items: center;
+  margin-right: 0;
+}
+
+.app-titlebar-telecharger {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--primary, #168f70);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 0.15s ease;
+}
+
+.app-titlebar-telecharger:hover {
+  filter: brightness(1.12);
+}
+
+.app-titlebar-telecharger:focus-visible,
+.app-titlebar-menu:focus-visible {
+  outline: 2px solid var(--titlebar-text-strong, #eef5f2);
+  outline-offset: 2px;
+}
+
+.app-titlebar-menu {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  width: 30px;
+  height: 26px;
+  margin-left: -6px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--titlebar-text-strong, #eef5f2);
+  cursor: pointer;
+}
+
+.app-titlebar-menu span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.app-titlebar-menu:hover {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(2) {
+  opacity: 0;
+}
+
+:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+.app-titlebar-appel {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(61, 220, 151, 0.16);
+  color: var(--accent-start, #3ddc97);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-titlebar-appel span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: web-appel-pulsation 1.6s ease-in-out infinite;
+}
+
+@keyframes web-appel-pulsation {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+#devices-changed-ok {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.web-voile {
+  display: none;
+}
+
+:root.web .message-row {
+  position: relative;
+  margin: 0 -10px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  transition: background 0.12s ease;
+}
+
+:root.web .message-row:hover,
+:root.web .message-row.web-actions-visibles {
+  background: rgba(127, 127, 127, 0.08);
+}
+
+:root.web .message-actions:not(.confirming-delete) {
+  position: absolute;
+  top: -10px;
+  right: 8px;
+  z-index: 2;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+:root.web .message-row:hover .message-actions,
+:root.web .message-actions:has(:focus-visible),
+:root.web .message-row.web-actions-visibles .message-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+:root.web
+  .message-row:not(:hover, .web-actions-visibles, .non-livre)
+  .message-actions:not(.confirming-delete, :has(:focus-visible)) {
+  opacity: 0;
+}
+
+:root.web .message-row.non-livre .message-actions:not(.confirming-delete) {
+  position: static;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+:root.web .message-action {
+  border-color: transparent;
+}
+
+:root.web .message-action:hover {
+  border-color: var(--border);
+}
+
+:root.web #message-list,
+:root.web #private-group-messages {
+  gap: 8px;
+}
+
+@media (hover: none) {
+  .message-row.web-actions-visibles .message-actions {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  :root.web input,
+  :root.web textarea,
+  :root.web select {
+    font-size: max(16px, 1em);
+  }
+
+  :root.web .message-action {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root.web {
+    --sidebar-width: 240px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root.web {
+    --sidebar-width: min(300px, calc(100vw - 72px - 56px));
+  }
+
+  :root.web .app-titlebar-menu {
+    display: flex;
+  }
+
+  :root.web.web-en-appel .app-titlebar-appel {
+    display: inline-flex;
+  }
+
+  :root.web .devices-changed {
+    flex-wrap: wrap;
+  }
+
+  :root.web .app-titlebar::before {
+    display: none;
+  }
+
+  :root.web .app-titlebar-title {
+    font-size: 0.85rem;
+  }
+
+  :root.web #server-rail,
+  :root.web #channel-sidebar,
+  :root.web #dm-sidebar {
+    position: fixed;
+    top: var(--titlebar-height);
+    bottom: 0;
+    z-index: 950;
+    transition:
+      transform 0.24s ease,
+      visibility 0.24s;
+  }
+
+  :root.web #server-rail {
+    left: 0;
+  }
+
+  :root.web #channel-sidebar,
+  :root.web #dm-sidebar {
+    left: 72px;
+    box-shadow: 18px 0 40px rgba(0, 0, 0, 0.28);
+  }
+
+  :root.web:not(.web-tiroir-ouvert) #server-rail,
+  :root.web:not(.web-tiroir-ouvert) #channel-sidebar,
+  :root.web:not(.web-tiroir-ouvert) #dm-sidebar {
+    visibility: hidden;
+    transform: translateX(calc(-100% - 72px));
+  }
+
+  :root.web body.superposition-ouverte #vocal-bar {
+    position: absolute;
+    left: 0;
+    width: 100%;
+  }
+
+  :root.web .web-voile {
+    display: block;
+    position: fixed;
+    inset: var(--titlebar-height) 0 0 0;
+    z-index: 940;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+
+  :root.web-tiroir-ouvert .web-voile {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  :root.web #main,
+  :root.web #profile-main {
+    width: 100%;
+  }
+
+  :root.web .vocal-menu-sous {
+    top: auto;
+    right: 0;
+    bottom: calc(100% + 4px);
+    left: 0;
+    width: auto;
+    max-height: min(320px, 50vh);
+  }
+
+  :root.web .vocal-menu-entree::after {
+    display: none;
+  }
+
+  :root.web .voix-test-ligne {
+    gap: 12px;
+  }
+
+  :root.web .voix-niveau {
+    gap: 1px;
+    overflow: hidden;
+  }
+
+  :root.web .voix-niveau > span {
+    min-width: 0;
+  }
+
+  :root.web #topbar,
+  :root.web #private-group-topbar {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  :root.web #topbar .channel-name,
+  :root.web #topbar .dm-user,
+  :root.web #private-group-topbar .channel-name {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  :root.web .topbar-actions {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  :root.web .search-open > :not([aria-hidden='true']),
+  :root.web .connection-text {
+    display: none;
+  }
+
+  :root.web .connection-status {
+    padding: 6px;
+  }
+
+  :root.web #message-list {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  :root.web .message-row .message-body {
+    max-width: 85%;
+  }
+
+  :root.web #composer {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  :root.web dialog,
+  :root.web .search-dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+  }
+
+  :root.web body .login-card {
+    width: calc(100vw - 32px);
+    max-width: 520px;
+    padding: 32px 20px 28px;
+  }
+
+  :root.web body .login-mascot {
+    right: -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-titlebar-appel span {
+    animation: none;
+  }
+
+  :root.web #server-rail,
+  :root.web #channel-sidebar,
+  :root.web #dm-sidebar,
+  :root.web .web-voile,
+  .app-titlebar-menu span {
+    transition: none;
+  }
+}

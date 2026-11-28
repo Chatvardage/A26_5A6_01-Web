@@ -1,0 +1,124 @@
+import { createRequire } from 'node:module';
+
+const exiger = createRequire(import.meta.url);
+
+describe('processus principal web', () => {
+  it('relaie les canaux et les événements comme ipcMain', async () => {
+    const securite = exiger('../client/web/principal/securite.js');
+    securite.exposerCanal('essai:doubler', ({ n }: { n: number }) => n * 2);
+    expect(await securite.invoquer('essai:doubler', { n: 4 })).toBe(8);
+    await expect(securite.invoquer('essai:inconnu')).rejects.toThrow('Canal inconnu');
+
+    const recus: unknown[] = [];
+    const retirer = securite.ecouter('essai:evenement', (donnees: unknown) => recus.push(donnees));
+    securite.envoyer('essai:evenement', 1);
+    retirer();
+    securite.envoyer('essai:evenement', 2);
+    securite.ecouter('essai:evenement', (donnees: unknown) => recus.push(donnees));
+    securite.oublierEcouteurs();
+    securite.envoyer('essai:evenement', 3);
+    expect(recus).toEqual([1]);
+  });
+
+  it('copie les données reçues des pages', async () => {
+    const securite = exiger('../client/web/principal/securite.js');
+    let recu: { liste: number[] } | null = null;
+    securite.exposerCanal('essai:copie', (donnees: { liste: number[] }) => {
+      recu = donnees;
+    });
+    const envoye = { liste: [1] };
+    await securite.invoquer('essai:copie', envoye);
+    envoye.liste.push(2);
+    expect(recu).toEqual({ liste: [1] });
+  });
+
+  it('persiste la session dans le stockage local et rejette une session invalide', () => {
+    const stockage = exiger('../client/web/principal/stockage-session.js');
+    stockage.sauvegarderSessionPersiste({ jeton: 'a', refreshToken: 'b' });
+    expect(stockage.chargerSessionPersiste()).toEqual({ jeton: 'a', refreshToken: 'b' });
+    localStorage.setItem(stockage.CLE_SESSION, JSON.stringify({ jeton: '' }));
+    expect(stockage.chargerSessionPersiste()).toBeNull();
+    localStorage.setItem(stockage.CLE_SESSION, '{');
+    expect(stockage.chargerSessionPersiste()).toBeNull();
+    stockage.sauvegarderSessionPersiste(null);
+    expect(localStorage.getItem(stockage.CLE_SESSION)).toBeNull();
+  });
+});
+
+describe('canaux vocaux et superposition', () => {
+  it('relaie la voix vers la passerelle et laisse le navigateur choisir l’écran partagé', async () => {
+    const chemin = exiger.resolve('../client/web/principal/gateway.js');
+    const chatGateway = {
+      obtenirJetonVocal: vi.fn().mockResolvedValue({ jeton: 'j' }),
+      presenceVocale: vi.fn().mockResolvedValue([]),
+      cleAppareilVocal: vi.fn().mockResolvedValue('cle'),
+      scellerCleSalonVocal: vi.fn().mockResolvedValue('scellee'),
+      ouvrirCleSalonVocal: vi.fn().mockResolvedValue('ouverte'),
+    };
+    exiger.cache[chemin] = {
+      id: chemin,
+      filename: chemin,
+      loaded: true,
+      exports: { chatGateway },
+    } as never;
+    exiger('../client/web/principal/vocal.js');
+    const { invoquer } = exiger('../client/web/principal/securite.js');
+    expect(await invoquer('vocal:jeton', { salonId: 's1', autre: 1 })).toEqual({ jeton: 'j' });
+    expect(chatGateway.obtenirJetonVocal).toHaveBeenCalledWith({ salonId: 's1' });
+    await invoquer('vocal:presence', { serveurId: 'v1' });
+    expect(chatGateway.presenceVocale).toHaveBeenCalledWith({ serveurId: 'v1' });
+    expect(await invoquer('vocal:cle-appareil')).toBe('cle');
+    expect(await invoquer('vocal:sceller-cle-salon', { a: 1 })).toBe('scellee');
+    expect(await invoquer('vocal:ouvrir-cle-salon', { b: 2 })).toBe('ouverte');
+    expect(await invoquer('vocal:sources-ecran')).toBeNull();
+    expect(await invoquer('vocal:choisir-source', { sourceId: 'ecran' })).toBe(true);
+    expect(await invoquer('vocal:choisir-source', { sourceId: 3 })).toBe(false);
+  });
+
+  it('ouvre une page autorisée dans la superposition et refuse les autres', async () => {
+    exiger('../client/web/principal/fenetre.js');
+    const { invoquer, ecouter } = exiger('../client/web/principal/securite.js');
+    const pages: unknown[] = [];
+    const retirer = ecouter('navigation:superposition', (page: unknown) => pages.push(page));
+    await invoquer('navigation:superposition-demande', 'message-prive.html');
+    await expect(invoquer('navigation:superposition-demande', 'connexion.html')).rejects.toThrow(
+      'Page de navigation invalide',
+    );
+    await expect(invoquer('navigation:superposition-demande', { page: 'x' })).rejects.toThrow();
+    retirer();
+    expect(pages).toEqual(['message-prive.html']);
+  });
+});
+
+describe('apparence', () => {
+  it('peint le fond de la fenêtre avec la couleur de la palette choisie', () => {
+    const { etat } = exiger('../client/frontend/src/main/contexte.js');
+    const { couleurFond } = exiger('../client/frontend/src/main/apparence.js');
+    const { couleurFondFenetre } = exiger('../client/web/principal/fenetre.js');
+    for (const theme of ['sombre', 'clair', 'violet-clair']) {
+      etat.themeActuel = theme;
+      expect(couleurFondFenetre()).toBe(couleurFond(theme, null));
+    }
+    expect(couleurFond('sombre', null)).not.toBe(couleurFond('violet-sombre', null));
+  });
+});
+
+describe('coffre de clés sans IndexedDB', () => {
+  it('garde en mémoire les appareils connus des contacts', async () => {
+    const { memoireAppareils, oublierClesEnMemoire } = exiger(
+      '../client/web/principal/coffre-cles.js',
+    );
+    const cle = `${'A'.repeat(43)}=`;
+    const memoire = memoireAppareils('ana');
+    expect(await memoire.lire('bruno')).toBeNull();
+    await memoire.ecrire('bruno', [cle]);
+    expect(await memoireAppareils('ana').lire('bruno')).toEqual([cle]);
+    expect(await memoireAppareils('carla').lire('bruno')).toBeNull();
+    await Promise.all([memoire.ecrire('dina', [cle]), memoire.ecrire('eli', [cle])]);
+    expect(await memoire.lire('dina')).toEqual([cle]);
+    expect(await memoire.lire('eli')).toEqual([cle]);
+    expect(await memoire.lire('bruno')).toEqual([cle]);
+    oublierClesEnMemoire('ana');
+    expect(await memoire.lire('bruno')).toBeNull();
+  });
+});

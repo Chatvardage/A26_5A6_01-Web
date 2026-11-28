@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; img-src 'self' data:;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chatvardage — Profil</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/profil.css" />
+    <script src="javascript/avatar-image.js"></script>
+    <script src="javascript/erreurs-page.js"></script>
+    <script src="javascript/theme-browser.js"></script>
+  </head>
+  <body>
+    <nav
+      id="server-rail"
+      aria-label="Navigation principale"
+      data-i18n-aria-label="nav.mainNavigation"
+    >
+      <button
+        id="home-btn"
+        title="Retour à l'accueil"
+        aria-label="Retour à l'accueil"
+        data-i18n-title="nav.backHome"
+        data-i18n-aria-label="nav.backHome"
+      >
+        <img
+          class="app-logo"
+          src="../../../assets/icon.png"
+          alt="Chatvardage"
+        />
+      </button>
+    </nav>
+
+    <main id="profile-main">
+      <div id="profile-page">
+        <header class="profile-hero">
+          <label
+            class="profile-avatar-wrap"
+            for="avatar-input"
+            title="Changer la photo"
+            data-i18n-title="profile.avatarChange"
+          >
+            <span id="profile-avatar" class="profile-avatar"></span>
+            <span class="profile-avatar-edit" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9Zm3 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"
+                />
+              </svg>
+            </span>
+          </label>
+          <input
+            id="avatar-input"
+            class="visually-hidden"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+          />
+          <div class="profile-identity">
+            <h1 id="profile-display-name">…</h1>
+            <p class="profile-subline">
+              <span id="profile-handle"></span>
+              <span id="profile-role-badge" class="role-badge" hidden></span>
+            </p>
+            <p id="profile-email-display" class="profile-email"></p>
+            <p class="profile-avatar-actions">
+              <label
+                for="avatar-input"
+                class="link-button"
+                data-i18n="profile.avatarChange"
+              >
+                Changer la photo
+              </label>
+              <button
+                id="avatar-remove"
+                class="link-button link-button--danger"
+                type="button"
+                data-i18n="profile.avatarRemove"
+                hidden
+              >
+                Retirer la photo
+              </button>
+            </p>
+          </div>
+          <div class="profile-hero-actions">
+            <button
+              id="back-to-dashboard"
+              class="ghost-button"
+              type="button"
+              data-i18n="profile.backToDashboard"
+            >
+              Retour au tableau de bord
+            </button>
+            <button
+              id="logout-btn"
+              class="ghost-button"
+              type="button"
+              data-i18n="nav.logout"
+            >
+              Se déconnecter
+            </button>
+          </div>
+        </header>
+
+        <div class="profile-layout">
+          <nav
+            class="profile-nav"
+            aria-label="Sections du profil"
+            data-i18n-aria-label="profile.navLabel"
+          >
+            <button
+              type="button"
+              data-target="section-identite"
+              data-i18n="profile.identitySectionTitle"
+            >
+              Identité
+            </button>
+            <button
+              type="button"
+              data-target="section-compte"
+              data-i18n="profile.accountSectionTitle"
+            >
+              Compte
+            </button>
+            <button
+              type="button"
+              data-target="section-recovery"
+              data-i18n="recovery.title"
+            >
+              Historique chiffré
+            </button>
+            <button
+              type="button"
+              data-target="section-devices"
+              data-i18n="devices.title"
+            >
+              Mes appareils
+            </button>
+            <button
+              type="button"
+              data-target="section-voix"
+              data-i18n="voiceSettings.title"
+            >
+              Voix et vidéo
+            </button>
+            <button
+              type="button"
+              data-target="section-preferences"
+              data-i18n="profile.preferencesSectionTitle"
+            >
+              Préférences
+            </button>
+            <button
+              type="button"
+              class="danger"
+              data-target="section-danger"
+              data-i18n="profile.dangerZone"
+            >
+              Zone dangereuse
+            </button>
+          </nav>
+
+          <div class="profile-sections">
+            <section
+              id="section-identite"
+              class="profile-section"
+              aria-labelledby="identite-title"
+            >
+              <header class="section-header">
+                <h2
+                  id="identite-title"
+                  data-i18n="profile.identitySectionTitle"
+                >
+                  Identité
+                </h2>
+                <p data-i18n="profile.identityHint">
+                  Comment les autres te voient dans les salons et les messages
+                  privés.
+                </p>
+              </header>
+              <form id="identity-form" class="section-body" novalidate>
+                <div class="field">
+                  <label for="pseudo-input" data-i18n="profile.pseudoLabel"
+                    >Pseudo</label
+                  >
+                  <div class="input-prefix">
+                    <span aria-hidden="true">@</span>
+                    <input
+                      id="pseudo-input"
+                      type="text"
+                      maxlength="20"
+                      autocomplete="off"
+                      required
+                    />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="alias-input" data-i18n="profile.aliasLabel"
+                    >Alias</label
+                  >
+                  <input
+                    id="alias-input"
+                    type="text"
+                    maxlength="50"
+                    autocomplete="off"
+                  />
+                  <p class="field-hint" data-i18n="profile.aliasHint">
+                    Un nom d'affichage optionnel, différent de ton pseudo.
+                  </p>
+                </div>
+                <footer class="section-footer">
+                  <p
+                    id="identity-message"
+                    class="field-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                  ></p>
+                  <button
+                    type="submit"
+                    class="primary-button"
+                    data-i18n="profile.save"
+                    disabled
+                  >
+                    Enregistrer
+                  </button>
+                </footer>
+              </form>
+            </section>
+
+            <section
+              id="section-compte"
+              class="profile-section"
+              aria-labelledby="compte-title"
+            >
+              <header class="section-header">
+                <h2 id="compte-title" data-i18n="profile.accountSectionTitle">
+                  Compte
+                </h2>
+                <p data-i18n="profile.accountSectionHint">
+                  Change ton mot de passe.
+                </p>
+              </header>
+              <form id="account-form" class="section-body" novalidate>
+                <div class="field">
+                  <label for="email-input" data-i18n="profile.emailLabel"
+                    >Courriel</label
+                  >
+                  <input
+                    id="email-input"
+                    type="email"
+                    autocomplete="email"
+                    readonly
+                    aria-readonly="true"
+                    aria-describedby="email-readonly-hint"
+                  />
+                  <p
+                    id="email-readonly-hint"
+                    class="field-hint"
+                    data-i18n="profile.emailReadonlyHint"
+                  >
+                    Le courriel ne peut pas être modifié.
+                  </p>
+                </div>
+                <div class="field">
+                  <label
+                    for="new-password-input"
+                    data-i18n="profile.newPasswordLabel"
+                  >
+                    Nouveau mot de passe
+                  </label>
+                  <input
+                    id="new-password-input"
+                    type="password"
+                    autocomplete="new-password"
+                    data-i18n-placeholder="profile.newPasswordPlaceholder"
+                  />
+                </div>
+                <div id="current-password-field" class="field" hidden>
+                  <label
+                    for="current-password-input"
+                    data-i18n="profile.currentPasswordLabel"
+                  >
+                    Mot de passe actuel
+                  </label>
+                  <input
+                    id="current-password-input"
+                    type="password"
+                    autocomplete="current-password"
+                  />
+                </div>
+                <footer class="section-footer">
+                  <p
+                    id="account-message"
+                    class="field-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                  ></p>
+                  <button
+                    type="submit"
+                    class="primary-button"
+                    data-i18n="profile.save"
+                    disabled
+                  >
+                    Enregistrer
+                  </button>
+                </footer>
+              </form>
+              <div class="section-body">
+                <p class="field-hint" data-i18n="profile.logoutOthersHint">
+                  Ferme ta session sur tous tes autres appareils ; celui-ci
+                  reste connecté.
+                </p>
+                <footer class="section-footer">
+                  <p
+                    id="logout-others-message"
+                    class="field-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                  ></p>
+                  <button
+                    id="logout-others-btn"
+                    class="ghost-button"
+                    type="button"
+                    data-i18n="profile.logoutOthers"
+                  >
+                    Déconnecter les autres appareils
+                  </button>
+                </footer>
+              </div>
+              <div class="section-body">
+                <p class="field-hint" data-i18n="profile.logoutAllHint">
+                  Ferme ta session sur tous tes appareils, celui-ci compris
+                  (appareil perdu ou prêté).
+                </p>
+                <footer class="section-footer">
+                  <p
+                    id="logout-all-message"
+                    class="field-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                  ></p>
+                  <button
+                    id="logout-all-btn"
+                    class="ghost-button"
+                    type="button"
+                    data-i18n="profile.logoutAll"
+                  >
+                    Se déconnecter partout
+                  </button>
+                </footer>
+              </div>
+            </section>
+
+            <section
+              id="section-recovery"
+              class="profile-section"
+              aria-labelledby="recovery-title"
+            >
+              <header class="section-header">
+                <h2 id="recovery-title" data-i18n="recovery.title">
+                  Historique chiffré
+                </h2>
+                <p data-i18n="recovery.hint">
+                  Crée une sauvegarde sur chaque appareil qui peut lire tes
+                  messages privés. Garde son code en lieu sûr, ailleurs que sur
+                  cet appareil.
+                </p>
+              </header>
+              <div class="section-body">
+                <button
+                  id="backup-history"
+                  class="secondary-button"
+                  type="button"
+                  data-i18n="recovery.save"
+                >
+                  Créer une sauvegarde
+                </button>
+                <div id="backup-code-panel" hidden>
+                  <p class="field-hint" data-i18n="recovery.saved">
+                    Sauvegarde créée. Copie ce code : il permet de déverrouiller
+                    ton historique.
+                  </p>
+                  <input
+                    id="backup-code"
+                    type="text"
+                    readonly
+                    aria-label="Code de récupération"
+                    data-i18n-aria-label="recovery.code"
+                  />
+                  <button
+                    id="copy-backup-code"
+                    class="ghost-button"
+                    type="button"
+                    data-i18n="recovery.copy"
+                  >
+                    Copier le code
+                  </button>
+                </div>
+              </div>
+              <form
+                id="restore-history"
+                class="section-body"
+                autocomplete="off"
+              >
+                <label for="recovery-code" data-i18n="recovery.code">
+                  Code de récupération
+                </label>
+                <input
+                  id="recovery-code"
+                  type="password"
+                  maxlength="128"
+                  spellcheck="false"
+                  required
+                />
+                <footer class="section-footer">
+                  <button class="primary-button" data-i18n="recovery.restore">
+                    Restaurer l’historique
+                  </button>
+                </footer>
+              </form>
+              <p
+                id="recovery-message"
+                class="field-message"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></p>
+            </section>
+
+            <section
+              id="section-devices"
+              class="profile-section"
+              aria-labelledby="devices-title"
+            >
+              <header class="section-header">
+                <h2 id="devices-title" data-i18n="devices.title">
+                  Mes appareils
+                </h2>
+                <p data-i18n="devices.hint">
+                  Chaque appareil connecté à ton compte peut lire tes nouveaux
+                  messages chiffrés.
+                </p>
+              </header>
+              <div class="section-body">
+                <div id="own-devices-changed" class="devices-changed" hidden>
+                  <span data-i18n="devices.ownChanged">
+                    Un appareil que tu ne connaissais pas a été ajouté à ton
+                    compte. Si ce n’est pas toi, change ton mot de passe et
+                    déconnecte-toi partout.
+                  </span>
+                  <button
+                    id="own-devices-ok"
+                    class="secondary-button"
+                    type="button"
+                    data-i18n="devices.ownChecked"
+                  >
+                    C’est bien moi
+                  </button>
+                </div>
+                <ul id="device-list" class="device-list"></ul>
+              </div>
+            </section>
+
+            <section
+              id="section-voix"
+              class="profile-section"
+              aria-labelledby="voix-title"
+            >
+              <header class="section-header">
+                <h2 id="voix-title" data-i18n="voiceSettings.title">
+                  Voix et vidéo
+                </h2>
+                <p data-i18n="voiceSettings.hint">
+                  Ces réglages valent pour cet ordinateur et s’appliquent tout
+                  de suite, même pendant un appel.
+                </p>
+              </header>
+              <div class="section-body voix-reglages">
+                <h3 class="voix-sous-titre" data-i18n="voiceSettings.voice">
+                  Voix
+                </h3>
+                <div class="voix-grille">
+                  <div class="voix-champ">
+                    <label
+                      for="voix-micro"
+                      data-i18n="voiceSettings.inputDevice"
+                      >Micro</label
+                    >
+                    <select id="voix-micro" class="voix-select"></select>
+                  </div>
+                  <div class="voix-champ">
+                    <label
+                      for="voix-sortie"
+                      data-i18n="voiceSettings.outputDevice"
+                      >Haut-parleur</label
+                    >
+                    <select id="voix-sortie" class="voix-select"></select>
+                  </div>
+                  <div class="voix-champ">
+                    <label
+                      for="voix-volume-micro"
+                      data-i18n="voiceSettings.inputVolume"
+                      >Volume du micro</label
+                    >
+                    <input
+                      id="voix-volume-micro"
+                      class="voix-curseur"
+                      type="range"
+                      min="0"
+                      max="200"
+                      step="1"
+                    />
+                  </div>
+                  <div class="voix-champ">
+                    <label
+                      for="voix-volume-sortie"
+                      data-i18n="voiceSettings.outputVolume"
+                      >Volume du haut-parleur</label
+                    >
+                    <input
+                      id="voix-volume-sortie"
+                      class="voix-curseur"
+                      type="range"
+                      min="0"
+                      max="200"
+                      step="1"
+                    />
+                  </div>
+                </div>
+
+                <div class="voix-test-ligne">
+                  <button
+                    id="voix-test"
+                    class="voix-test-bouton"
+                    type="button"
+                    data-i18n="voiceSettings.micTestStart"
+                  >
+                    Test du micro
+                  </button>
+                  <div
+                    id="voix-niveau"
+                    class="voix-niveau"
+                    role="meter"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    data-i18n-aria-label="voiceSettings.micLevel"
+                    aria-label="Niveau du micro"
+                  ></div>
+                </div>
+                <p class="field-hint" data-i18n="voiceSettings.micTestHint">
+                  Lance le test et dis quelque chose : on te repasse ta voix
+                  pour que tu entendes ce que les autres entendent.
+                </p>
+                <p id="voix-message" class="voix-message" hidden></p>
+
+                <hr class="voix-separateur" />
+
+                <fieldset class="voix-profil">
+                  <legend data-i18n="voiceSettings.inputProfile">
+                    Profil d’entrée audio
+                  </legend>
+                  <label class="voix-radio">
+                    <input type="radio" name="voix-profil" value="isolement" />
+                    <span>
+                      <b data-i18n="voiceSettings.profileIsolation"
+                        >Isolement de la voix</b
+                      >
+                      <small data-i18n="voiceSettings.profileIsolationHint"
+                        >Rien que ta voix : les bruits parasites sont
+                        filtrés.</small
+                      >
+                    </span>
+                  </label>
+                  <label class="voix-radio">
+                    <input type="radio" name="voix-profil" value="studio" />
+                    <span>
+                      <b data-i18n="voiceSettings.profileStudio">Studio</b>
+                      <small data-i18n="voiceSettings.profileStudioHint"
+                        >Audio pur : micro ouvert sans aucun traitement.</small
+                      >
+                    </span>
+                  </label>
+                  <label class="voix-radio">
+                    <input type="radio" name="voix-profil" value="perso" />
+                    <span>
+                      <b data-i18n="voiceSettings.profileCustom"
+                        >Personnalisé</b
+                      >
+                      <small data-i18n="voiceSettings.profileCustomHint"
+                        >Mode avancé : tu choisis chaque réglage.</small
+                      >
+                    </span>
+                  </label>
+                </fieldset>
+
+                <div id="voix-perso" class="voix-interrupteurs" hidden>
+                  <label class="voix-interrupteur">
+                    <span data-i18n="voiceSettings.noiseSuppression"
+                      >Suppression du bruit</span
+                    >
+                    <input id="voix-bruit" type="checkbox" role="switch" />
+                  </label>
+                  <label class="voix-interrupteur">
+                    <span data-i18n="voiceSettings.echoCancellation"
+                      >Annulation d’écho</span
+                    >
+                    <input id="voix-echo" type="checkbox" role="switch" />
+                  </label>
+                  <label class="voix-interrupteur">
+                    <span data-i18n="voiceSettings.autoGain"
+                      >Contrôle automatique du gain</span
+                    >
+                    <input id="voix-gain" type="checkbox" role="switch" />
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <section
+              id="section-preferences"
+              class="profile-section"
+              aria-labelledby="preferences-title"
+            >
+              <header class="section-header">
+                <h2
+                  id="preferences-title"
+                  data-i18n="profile.preferencesSectionTitle"
+                >
+                  Préférences
+                </h2>
+                <p data-i18n="profile.preferencesAutoSaved">
+                  Chaque changement est appliqué et enregistré immédiatement.
+                </p>
+              </header>
+              <div class="section-body">
+                <fieldset class="field">
+                  <legend data-i18n="profile.themeLabel">Thème</legend>
+                  <div
+                    class="segmented segmented--theme-mode"
+                    role="radiogroup"
+                    data-i18n-aria-label="theme.modeLabel"
+                    aria-label="Mode"
+                  >
+                    <label>
+                      <input type="radio" name="themeMode" value="sombre" />
+                      <span data-i18n="theme.dark">Sombre</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="themeMode" value="clair" />
+                      <span data-i18n="theme.light">Clair</span>
+                    </label>
+                  </div>
+                  <div id="theme-grid" class="choice-grid theme-grid"></div>
+                </fieldset>
+
+                <section
+                  id="editeur-couleurs"
+                  class="editeur-couleurs"
+                  aria-labelledby="editeur-couleurs-titre"
+                  hidden
+                >
+                  <h3
+                    id="editeur-couleurs-titre"
+                    data-i18n="theme.editor.title"
+                  >
+                    Couleurs personnalisées
+                  </h3>
+                  <div
+                    class="segmented"
+                    role="radiogroup"
+                    data-i18n-aria-label="theme.editor.base"
+                    aria-label="Base"
+                  >
+                    <label>
+                      <input type="radio" name="editeurBase" value="sombre" />
+                      <span data-i18n="theme.dark">Sombre</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="editeurBase" value="clair" />
+                      <span data-i18n="theme.light">Clair</span>
+                    </label>
+                  </div>
+                  <div class="editeur-couleurs-grille">
+                    <fieldset class="editeur-groupe">
+                      <legend data-i18n="theme.editor.groups.backgrounds">
+                        Fonds
+                      </legend>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="main"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.main">Fond</span>
+                      </label>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="rail"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.rail"
+                          >Panneaux</span
+                        >
+                      </label>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="surface"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.surface"
+                          >Surfaces</span
+                        >
+                      </label>
+                    </fieldset>
+                    <fieldset class="editeur-groupe">
+                      <legend data-i18n="theme.editor.groups.texts">
+                        Textes
+                      </legend>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="texte"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.texte">Texte</span>
+                      </label>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="muted"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.muted"
+                          >Texte secondaire</span
+                        >
+                      </label>
+                    </fieldset>
+                    <fieldset class="editeur-groupe">
+                      <legend data-i18n="theme.editor.groups.states">
+                        États
+                      </legend>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="accent"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.accent"
+                          >Accent</span
+                        >
+                      </label>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="accentStrong"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.accentStrong"
+                          >Bouton principal</span
+                        >
+                      </label>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="self"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.self"
+                          >Mes messages</span
+                        >
+                      </label>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="neutral"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.neutral"
+                          >Autres messages</span
+                        >
+                      </label>
+                    </fieldset>
+                    <fieldset class="editeur-groupe" data-avance-seulement>
+                      <legend data-i18n="theme.editor.groups.titlebar">
+                        Barre de titre
+                      </legend>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="titlebar"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.titlebar"
+                          >Barre de titre</span
+                        >
+                      </label>
+                    </fieldset>
+                  </div>
+                  <div class="editeur-outils">
+                    <label class="editeur-avance">
+                      <input type="checkbox" id="editeur-avance" />
+                      <span data-i18n="theme.editor.advanced">Mode avancé</span>
+                    </label>
+                    <button
+                      type="button"
+                      id="editeur-exporter"
+                      class="ghost-button"
+                      data-i18n="theme.editor.export"
+                    >
+                      Exporter
+                    </button>
+                    <button
+                      type="button"
+                      id="editeur-importer"
+                      class="ghost-button"
+                      data-i18n="theme.editor.import"
+                    >
+                      Importer
+                    </button>
+                    <input
+                      type="file"
+                      id="editeur-fichier"
+                      accept="application/json,.json"
+                      hidden
+                    />
+                  </div>
+                  <ul
+                    id="editeur-avertissements"
+                    class="editeur-avertissements"
+                    aria-live="polite"
+                  ></ul>
+                  <p
+                    id="editeur-erreur"
+                    class="field-message"
+                    role="alert"
+                    hidden
+                  ></p>
+                  <div class="editeur-actions">
+                    <button
+                      type="button"
+                      id="editeur-annuler"
+                      class="secondary-button"
+                      data-i18n="theme.editor.cancel"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      type="button"
+                      id="editeur-reinitialiser"
+                      class="secondary-button"
+                      data-i18n="theme.editor.reset"
+                    >
+                      Réinitialiser
+                    </button>
+                    <button
+                      type="button"
+                      id="editeur-enregistrer"
+                      class="primary-button"
+                      data-i18n="theme.editor.save"
+                    >
+                      Enregistrer
+                    </button>
+                  </div>
+                </section>
+
+                <fieldset class="field">
+                  <legend data-i18n="profile.presenceLabel">Présence</legend>
+                  <div class="segmented segmented--presence">
+                    <label>
+                      <input type="radio" name="presence" value="en-ligne" />
+                      <span
+                        ><i class="presence-dot" aria-hidden="true"></i
+                        ><b data-i18n="network.online">En ligne</b></span
+                      >
+                    </label>
+                    <label>
+                      <input type="radio" name="presence" value="hors-ligne" />
+                      <span
+                        ><i class="presence-dot" aria-hidden="true"></i
+                        ><b data-i18n="network.offline">Hors ligne</b></span
+                      >
+                    </label>
+                  </div>
+                  <p class="field-hint" data-i18n="profile.presenceHint">
+                    Ce que les autres voient à côté de ton nom.
+                  </p>
+                </fieldset>
+
+                <fieldset class="field">
+                  <legend data-i18n="profile.languageLabel">Langue</legend>
+                  <div class="segmented">
+                    <label>
+                      <input type="radio" name="langue" value="fr" />
+                      <span>Français</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="langue" value="en" />
+                      <span>English</span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <fieldset class="field">
+                  <legend data-i18n="profile.notificationModeLabel">
+                    Mode de notification
+                  </legend>
+                  <div class="choice-grid">
+                    <label class="choice-card">
+                      <input
+                        type="radio"
+                        name="modeNotification"
+                        value="systeme"
+                      />
+                      <span class="choice-text">
+                        <span
+                          class="choice-title"
+                          data-i18n="notifications.systemTitle"
+                          >Système + son</span
+                        >
+                        <span
+                          class="choice-desc"
+                          data-i18n="notifications.systemDesc"
+                        ></span>
+                      </span>
+                    </label>
+                    <label class="choice-card">
+                      <input
+                        type="radio"
+                        name="modeNotification"
+                        value="discret"
+                      />
+                      <span class="choice-text">
+                        <span
+                          class="choice-title"
+                          data-i18n="notifications.discreteTitle"
+                          >Discret</span
+                        >
+                        <span
+                          class="choice-desc"
+                          data-i18n="notifications.discreteDesc"
+                        ></span>
+                      </span>
+                    </label>
+                    <label class="choice-card">
+                      <input
+                        type="radio"
+                        name="modeNotification"
+                        value="aucune"
+                      />
+                      <span class="choice-text">
+                        <span
+                          class="choice-title"
+                          data-i18n="notifications.noneTitle"
+                          >Aucune</span
+                        >
+                        <span
+                          class="choice-desc"
+                          data-i18n="notifications.noneDesc"
+                        ></span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+            </section>
+
+            <section
+              id="section-danger"
+              class="profile-section profile-section--danger"
+              aria-labelledby="danger-title"
+            >
+              <header class="section-header">
+                <h2 id="danger-title" data-i18n="profile.deleteSectionTitle">
+                  Supprimer le compte
+                </h2>
+                <p data-i18n="profile.deleteWarning">
+                  Cette action est irréversible : toutes tes données seront
+                  supprimées définitivement.
+                </p>
+              </header>
+              <div class="section-body">
+                <div class="field">
+                  <label
+                    for="delete-password-input"
+                    data-i18n="profile.currentPasswordLabel"
+                  >
+                    Mot de passe actuel
+                  </label>
+                  <input
+                    id="delete-password-input"
+                    type="password"
+                    autocomplete="current-password"
+                  />
+                </div>
+                <footer class="section-footer">
+                  <p
+                    id="delete-message"
+                    class="field-message"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                  ></p>
+                  <div id="delete-account-actions"></div>
+                </footer>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="javascript/i18n-browser.js"></script>
+    <script src="javascript/selecteur-themes.js"></script>
+    <script src="javascript/editeur-couleurs.js"></script>
+    <script src="javascript/profil.js"></script>
+    <script src="javascript/audio-vocal.js"></script>
+    <script src="javascript/profil-voix.js"></script>
+  </body>
+</html>

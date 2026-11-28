@@ -23,8 +23,11 @@ Ce guide est aussi accessible depuis le site : [Guide d’utilisation](https://c
 
 | Besoin                                                   | Lien                                                                 |
 | -------------------------------------------------------- | -------------------------------------------------------------------- |
-| Télécharger Chatvardage (Android, Windows, macOS, Linux) | https://chatvardage.xyz                                              |
+| Utiliser Chatvardage dans le navigateur, sans installer  | https://chatvardage.xyz                                              |
+| Télécharger Chatvardage (Android, Windows, macOS, Linux) | https://chatvardage.xyz/telechargement/                              |
 | Signaler un problème                                     | Courriel : [chatvardage@outlook.com](mailto:chatvardage@outlook.com) |
+
+Sur un ordinateur, https://chatvardage.xyz ouvre Chatvardage directement dans le navigateur, avec la même interface que l'application. Le bouton **Télécharger**, en haut à droite, mène à la page de téléchargement.
 
 Sur la page de téléchargement, chaque carte indique la **version**, la **date**, la **taille** et, lorsqu’elle est connue, la **version minimale du système** avant le clic. Prenez toujours la version affichée sur le site : ce guide correspond aux versions qui y sont distribuées.
 

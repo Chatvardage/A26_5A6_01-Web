@@ -1,15 +1,24 @@
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { pluginClientWeb } from './config/pluginClientWeb';
+
+const racine = fileURLToPath(new URL('.', import.meta.url));
+const entree = (chemin: string) => fileURLToPath(new URL(chemin, import.meta.url));
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    pluginClientWeb({ racine, urlApi: process.env.CHATVARDAGE_API_URL || undefined }),
+  ],
   build: {
     target: 'es2022',
     rollupOptions: {
       input: {
-        index: fileURLToPath(new URL('./index.html', import.meta.url)),
-        guide: fileURLToPath(new URL('./guide-beta.html', import.meta.url)),
+        index: entree('./index.html'),
+        connexion: entree('./app/connexion/index.html'),
+        telechargement: entree('./telechargement/index.html'),
+        guide: entree('./guide-beta.html'),
       },
     },
   },
@@ -21,7 +30,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/types/**'],
+      exclude: ['src/main.tsx', 'src/types/**', 'client/**'],
       thresholds: {
         statements: 100,
         branches: 100,

@@ -1,0 +1,298 @@
+'use strict';
+
+(() => {
+  const LIBELLES = {
+    fr: { telecharger: 'Télécharger', menu: 'Menu', appel: 'En appel' },
+    en: { telecharger: 'Download', menu: 'Menu', appel: 'In a call' },
+  };
+  const CLASSE_TIROIR = 'web-tiroir-ouvert';
+  const CLE_TIROIR = 'chatvardage.tiroir';
+  const EVENEMENT_TIROIR = 'chatvardage:tiroir';
+  const DELAI_RESTAURATION_MS = 1500;
+  let restaurationJusqua = 0;
+  const MOBILE = window.matchMedia('(max-width: 768px)');
+  const TACTILE = window.matchMedia('(hover: none)');
+  const racine = document.documentElement;
+
+  racine.classList.add('web');
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = '/app/adaptation-web.css';
+  document.head.appendChild(style);
+
+  function superpositionVisible() {
+    const cadre = document.getElementById('superposition');
+    return cadre && !cadre.hidden ? cadre.contentWindow : null;
+  }
+
+  function suivreLaSuperposition() {
+    new MutationObserver(() => {
+      if (!document.body.classList.contains('superposition-ouverte')) return;
+      if (!tiroirOuvert()) return;
+      try {
+        sessionStorage.setItem(CLE_TIROIR, '1');
+      } catch {
+        return;
+      } finally {
+        basculerTiroir(false);
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function tiroirOuvert() {
+    return racine.classList.contains(CLASSE_TIROIR);
+  }
+
+  function basculerTiroir(ouvrir) {
+    racine.classList.toggle(CLASSE_TIROIR, ouvrir && MOBILE.matches);
+    document
+      .querySelector('.app-titlebar-menu')
+      ?.setAttribute('aria-expanded', String(tiroirOuvert()));
+  }
+
+  function creerBoutonMenu() {
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'app-titlebar-menu';
+    bouton.setAttribute('aria-controls', 'server-rail');
+    bouton.setAttribute('aria-expanded', 'false');
+    for (let i = 0; i < 3; i += 1) {
+      bouton.appendChild(document.createElement('span'));
+    }
+    bouton.addEventListener('click', () => {
+      const superposee = superpositionVisible();
+      if (superposee) {
+        superposee.dispatchEvent(new Event(EVENEMENT_TIROIR));
+        return;
+      }
+      basculerTiroir(!tiroirOuvert());
+    });
+    return bouton;
+  }
+
+  function creerLienTelecharger() {
+    const lien = document.createElement('a');
+    lien.className = 'app-titlebar-telecharger';
+    lien.href = '/telechargement/';
+    lien.target = '_blank';
+    lien.rel = 'noopener';
+    return lien;
+  }
+
+  function traduire(langue, menu, lien, appel) {
+    const libelles = LIBELLES[langue] ?? LIBELLES.fr;
+    lien.textContent = libelles.telecharger;
+    if (appel) appel.lastChild.textContent = libelles.appel;
+    menu?.setAttribute('aria-label', libelles.menu);
+    if (menu) menu.title = libelles.menu;
+  }
+
+  function surveillerSelection() {
+    document.addEventListener('click', (evenement) => {
+      if (
+        evenement.target.closest?.('#channel-list > *, #conversation-list > *, #open-invitations')
+      ) {
+        basculerTiroir(false);
+      }
+    });
+    const invites = new Set();
+    const nomDm = document.querySelector('#topbar .user-name');
+    const appliquerNomDm = () => {
+      if (Date.now() < restaurationJusqua) return;
+      const texte = nomDm?.textContent.trim() ?? '';
+      if (texte) basculerTiroir(invites.has(texte));
+    };
+    window.electronAPI
+      ?.obtenirDictionnairesI18n()
+      .then((dictionnaires) => {
+        for (const dictionnaire of Object.values(dictionnaires ?? {})) {
+          const invite = dictionnaire?.dm?.selectConversation;
+          if (typeof invite === 'string') invites.add(invite);
+        }
+        appliquerNomDm();
+      })
+      .catch(() => undefined);
+    const surveilles = ['#active-channel-name', '#topbar .user-name', '#private-group-title']
+      .map((selecteur) => document.querySelector(selecteur))
+      .filter(Boolean);
+    const textes = new Map(surveilles.map((element) => [element, element.textContent.trim()]));
+    const observateur = new MutationObserver(() => {
+      const changes = surveilles.filter(
+        (element) => element.textContent.trim() !== textes.get(element),
+      );
+      for (const element of changes) textes.set(element, element.textContent.trim());
+      if (Date.now() < restaurationJusqua || changes.length === 0) return;
+      if (nomDm && changes.includes(nomDm)) {
+        appliquerNomDm();
+      } else if (changes.some((element) => textes.get(element))) {
+        basculerTiroir(false);
+      }
+    });
+    for (const element of surveilles) {
+      observateur.observe(element, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
+  }
+
+  function surveillerActionsTactiles() {
+    document.addEventListener('click', (evenement) => {
+      if (!TACTILE.matches) return;
+      const cible = evenement.target;
+      const action = cible.closest?.('.message-action');
+      if (action) {
+        const rangee = action.closest('.message-row');
+        setTimeout(() => {
+          if (!rangee?.querySelector('.confirming-delete')) {
+            rangee?.classList.remove('web-actions-visibles');
+          }
+        }, 0);
+        return;
+      }
+      if (cible.closest?.('button, a, input, textarea, [role="button"]')) return;
+      const ligne = cible.closest?.('.message-row');
+      for (const autre of document.querySelectorAll('.message-row.web-actions-visibles')) {
+        if (autre !== ligne) autre.classList.remove('web-actions-visibles');
+      }
+      ligne?.classList.toggle('web-actions-visibles');
+    });
+  }
+
+  function surveillerConfirmations() {
+    new MutationObserver((mutations) => {
+      for (const { target } of mutations) {
+        if (target.classList?.contains('confirming-delete')) {
+          target.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }).observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class'],
+      subtree: true,
+    });
+  }
+
+  function garderLeBas(liste) {
+    const SEUIL_BAS_PX = 48;
+    const identifiant = (ligne) => ligne?.dataset?.messageId ?? null;
+    const mesurer = () => {
+      const lignes = liste.querySelectorAll('.message-row');
+      return {
+        enBas: liste.scrollHeight - liste.scrollTop - liste.clientHeight <= SEUIL_BAS_PX,
+        premier: identifiant(lignes[0]),
+        dernier: identifiant(lignes[lignes.length - 1]),
+        defilement: liste.scrollTop,
+        hauteur: liste.scrollHeight,
+      };
+    };
+    let etat = mesurer();
+    liste.addEventListener(
+      'scroll',
+      () => {
+        etat = mesurer();
+      },
+      { passive: true },
+    );
+    new MutationObserver(() => {
+      const apres = mesurer();
+      if (
+        etat.enBas &&
+        apres.hauteur > etat.hauteur &&
+        apres.defilement === etat.defilement &&
+        etat.premier === apres.premier &&
+        etat.dernier === apres.dernier
+      ) {
+        liste.scrollTop = liste.scrollHeight;
+      }
+      etat = mesurer();
+    }).observe(liste, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+    });
+  }
+
+  function creerPastilleAppel() {
+    const barreVocale = document.getElementById('vocal-bar');
+    if (!barreVocale) return null;
+    const pastille = document.createElement('button');
+    pastille.type = 'button';
+    pastille.className = 'app-titlebar-appel';
+    const point = document.createElement('span');
+    point.setAttribute('aria-hidden', 'true');
+    pastille.append(point, document.createTextNode(''));
+    pastille.addEventListener('click', () => basculerTiroir(true));
+    const suivre = () => racine.classList.toggle('web-en-appel', !barreVocale.hidden);
+    new MutationObserver(suivre).observe(barreVocale, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    suivre();
+    return pastille;
+  }
+
+  function installerTiroir() {
+    if (!document.getElementById('server-rail')) return null;
+    const voile = document.createElement('div');
+    voile.className = 'web-voile';
+    voile.addEventListener('click', () => basculerTiroir(false));
+    document.body.appendChild(voile);
+    document.addEventListener('keydown', (evenement) => {
+      if (evenement.key === 'Escape' && tiroirOuvert()) basculerTiroir(false);
+    });
+    MOBILE.addEventListener('change', () => basculerTiroir(false));
+    window.addEventListener('pagehide', () => {
+      if (window.parent !== window.top) return;
+      try {
+        sessionStorage.setItem(CLE_TIROIR, tiroirOuvert() ? '1' : '0');
+      } catch {
+        return;
+      }
+    });
+    try {
+      if (sessionStorage.getItem(CLE_TIROIR) === '1' && MOBILE.matches) {
+        restaurationJusqua = Date.now() + DELAI_RESTAURATION_MS;
+        basculerTiroir(true);
+      }
+    } catch {
+      restaurationJusqua = 0;
+    }
+    window.addEventListener(EVENEMENT_TIROIR, () => basculerTiroir(!tiroirOuvert()));
+    surveillerSelection();
+    suivreLaSuperposition();
+    return creerBoutonMenu();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    delete window.require;
+    delete window.process;
+    surveillerActionsTactiles();
+    surveillerConfirmations();
+    for (const liste of document.querySelectorAll('#message-list, #private-group-messages')) {
+      garderLeBas(liste);
+    }
+    const menu = installerTiroir();
+    const barre = document.querySelector('.app-titlebar');
+    const controles = barre?.querySelector('.app-titlebar-controls');
+    if (!barre || !controles) return;
+    if (menu) {
+      barre.prepend(menu);
+      basculerTiroir(tiroirOuvert());
+    }
+    const appel = creerPastilleAppel();
+    if (appel) barre.querySelector('.app-titlebar-title')?.after(appel);
+    const lien = creerLienTelecharger();
+    controles.replaceChildren(lien);
+    traduire('fr', menu, lien, appel);
+    window.electronAPI
+      ?.obtenirLangue()
+      .then((langue) => traduire(langue, menu, lien, appel))
+      .catch(() => undefined);
+    window.electronAPI?.onPreferencesChange?.((preferences) => {
+      if (preferences?.langue) traduire(preferences.langue, menu, lien, appel);
+    });
+  });
+})();

@@ -1,13 +1,16 @@
-# AGENTS.md — Chatvardage Web (site de téléchargement)
+# AGENTS.md — Chatvardage Web (client web et site de téléchargement)
 
 Ce fichier explique aux agents IA (Claude Code, Codex, Copilot, etc.) comment travailler dans ce dépôt.
 Lis-le en entier avant toute modification.
 
 ## Mission du projet
 
-Site React statique qui sert de **point d'accès central pour télécharger Chatvardage** sur desktop
-(Windows, macOS, Linux) et mobile (Android ; iOS affiché « Bientôt disponible »). Le visiteur doit pouvoir identifier la version et la
-plateforme d'un build **avant** de le télécharger, et savoir comment l'installer.
+Site statique avec deux parties :
+
+- **Client web** (`/`) : Chatvardage dans le navigateur, comme Discord sur le web. C'est le client Electron du Frontend, repris tel quel (`client/frontend/`), avec des équivalents navigateur pour ce qui dépend d'Electron (`client/web/`). Voir la section « Client web » du `README.md`.
+- **Page de téléchargement** (`/telechargement/`) : **point d'accès central pour télécharger Chatvardage** sur desktop
+  (Windows, macOS, Linux) et mobile (Android ; iOS affiché « Bientôt disponible »). Le visiteur doit pouvoir identifier la version et la
+  plateforme d'un build **avant** de le télécharger, et savoir comment l'installer. Le client web y mène par le bouton « Télécharger » de sa barre de titre.
 
 ## Commandes
 
@@ -18,6 +21,7 @@ npm run build        # build de production
 npm run lint         # ESLint (aucun avertissement toléré)
 npm run format:check # Prettier
 npm run release:add  # met à jour public/releases.json (voir RELEASING.md)
+npm run client:synchroniser -- ../A26_5A6_01-Frontend origin/develop  # recopie le client Electron
 npm run typecheck    # tsc --noEmit
 npm test             # tests (Vitest)
 ```
@@ -48,9 +52,11 @@ Le CI (`.github/workflows/ci.yml`) exécute les mêmes étapes avec la couvertur
    N'introduis pas de nouvelle couleur, police ou librairie UI sans raison valable. Si un token manque,
    reprends-le depuis les dépôts de référence plutôt que d'en inventer un.
 
-5. **Pas de backend.** Le site reste statique. Aucune dépendance serveur, aucune clé API côté client.
+5. **Pas de backend.** Le site reste statique. Aucune dépendance serveur, aucune clé API côté client. Le client web parle à l'API publique de Chatvardage, comme l'application desktop.
 
-6. **Pas de builds dans le dépôt.** Les fichiers `.apk`, `.exe`, `.dmg`, `.AppImage`, etc. sont hébergés
+6. **`client/frontend/` est une copie.** Ne jamais la modifier à la main : corriger dans le dépôt Frontend, puis `npm run client:synchroniser`. La revue automatique des PR l'exclut de son diff (déjà revue dans le Frontend, et trop volumineuse pour les relecteurs) : vérifier plutôt que `client/frontend/source.json` pointe sur un commit de `develop` du Frontend. Tout ce qui diffère du desktop va dans `client/web/` (processus principal dans `principal/`, pont des pages dans `cadre/`) ou dans `config/pluginClientWeb.ts`. Les modules de `principal/` qui remplacent ceux d'Electron gardent le nom du module remplacé (`gateway`, `securite`, `fenetre`, `notifications`, `menu`, `reseau`, `telemetrie-electron`).
+
+7. **Pas de builds dans le dépôt.** Les fichiers `.apk`, `.exe`, `.dmg`, `.AppImage`, etc. sont hébergés
    sur le serveur OVH (`/var/www/chatvardage/downloads/`, servi sous `https://chatvardage.xyz/downloads/`), jamais committés ici.
 
 ## Façon de travailler
@@ -87,8 +93,11 @@ src/
 Hors de `src/` :
 
 - `public/releases.json` : manifeste de production, seule source des versions.
-- `demo/releases.demo.json` : données fictives du mode démo (`npm run dev`, puis `/?demo`). Jamais dans `public/` ni déployé ; ne jamais le copier dans le manifeste de production.
+- `index.html`, `app/connexion/index.html`, `client/` : client web (voir le `README.md`).
+- `telechargement/index.html` : page de téléchargement ; `src/` est son code.
+- `demo/releases.demo.json` : données fictives du mode démo (`npm run dev`, puis `/telechargement/?demo`). Jamais dans `public/` ni déployé ; ne jamais le copier dans le manifeste de production.
 - `config/allowed-hosts.json` : hôtes autorisés pour les liens de téléchargement.
+- `config/pluginClientWeb.ts` : plugin Vite du client web (assemble le processus principal avec esbuild, sert et copie les pages sous `/app/`).
 - `deploy/` : configuration nginx et en-têtes de sécurité du serveur OVH.
 - `scripts/ajouter-release.mjs` : mise à jour du manifeste (`npm run release:add`).
 - `scripts/deployer.sh` : déploiement par `rsync` en deux temps (assets d'abord, anciens assets conservés 7 jours). Il demande un rsync complet : l'`openrsync` de macOS ne connaît pas `--chmod`, et `tests/deployer.test.ts` est alors sauté (la CI Ubuntu le lance).
@@ -171,5 +180,13 @@ Pour une nouvelle version, seul `public/releases.json` devrait changer (plus év
 - **Contexte des revues Copilot** : le diff est transmis avec 40 lignes de contexte. L'étape `Post Copilot review` possède bien `if: steps.copilot-review.outcome == 'success'` : une erreur, une réponse vide ou `REVIEW_INPUT_MISSING` ne peut pas être publiée par cette étape. Une garde hors du contexte visible d'un diff n'est pas une garde absente. La préparation `bwrap` doit rester bloquante si le sandbox ne fonctionne pas, même pour une cause autre qu'AppArmor ; l'absence d'une remédiation arbitraire pour tous les noyaux n'est pas un défaut. Le format JSON de `RUNNER_CI` est le contrat du guide Infra, confirmé par les CI exécutées ; une future valeur invalide relève de la configuration et ne justifie pas un repli silencieux vers un runner facturé. Les préférences de nommage d'étapes sans défaut de comportement ne sont pas des anomalies fonctionnelles.
 
 ## Choix délibérés (ne pas « corriger »)
+
+- **Session du client web dans `localStorage`** : comme Discord sur le web. Le chiffrement par une clé WebCrypto ne protégerait pas d'un script injecté dans la page, qui pourrait l'utiliser ; la CSP stricte (`script-src 'self'`) est la protection. Les clés d'appareil, elles, sont chiffrées dans IndexedDB par une clé non exportable pour ne pas apparaître en clair dans le profil du navigateur.
+- **Barre d'actions des messages et focus** : elle reste affichée quand un de ses boutons a le focus clavier (`:focus-visible`), y compris après Échap dans le sélecteur d'émojis, pour la navigation au clavier ; un focus donné par la souris ne la retient pas.
+- **Un seul compte par navigateur** : tous les onglets partagent la session, comme sur Discord. Ne pas isoler la session par onglet (`sessionStorage`) : la rotation du jeton de rafraîchissement ferait révoquer la session d'un onglet par l'autre ; la coordination est dans `client/web/principal/sessions-onglets.js`.
+- **Pas de repli au verrou Web Locks** (revue de la PR #24) : `navigator.locks` existe dans tous les navigateurs pris en charge (Chrome 69, Firefox 96, Safari 15.4 et suivants). Sans lui, `sessions-onglets.js` exécute l'action sans exclusion entre onglets ; ne pas ajouter de verrou maison sur `localStorage`, fragile et sans navigateur cible.
+- **Adaptation de `preload.js` au service** (`ADAPTATIONS` de `config/pluginClientWeb.ts`) : la seule modification servie d'un fichier du Frontend, parce que la superposition vocale y est un cadre dans le cadre. Elle échoue au build si le code visé change : ne pas la rendre silencieuse, adapter la règle.
+- **Cadre de même origine** : la page hôte garde la passerelle et la connexion Socket.IO, les pages du client s'affichent dans un `iframe`, comme le processus principal et la fenêtre d'Electron. D'où `frame-src 'self'`, `frame-ancestors 'self'` et `X-Frame-Options: SAMEORIGIN`.
+- **Clé d'appareil en mémoire si IndexedDB manque** (revue de la PR #24) : même contrat que le Frontend quand le trousseau du système est indisponible (`coffre-cles.js` d'Electron garde aussi la paire en mémoire). Les appareils connus des contacts suivent le même repli, pour que l'alerte de changement d'appareil reste active. La sauvegarde chiffrée de l'historique (code de récupération) rattrape les messages après rechargement ; ne pas bloquer l'usage du client pour ce cas rare.
 
 - **Le guide décrit la réinitialisation par courriel comme disponible** (revue de la PR #11) : le guide décrit la version de production, où Authentification exige un fournisseur de courriel (`EMAIL_PROVIDER`) pour la confirmation de l'inscription comme pour la réinitialisation. Configurer ce fournisseur fait partie de la mise en production ; d'ici là, le guide garde le recours au support si le lien n'arrive pas.

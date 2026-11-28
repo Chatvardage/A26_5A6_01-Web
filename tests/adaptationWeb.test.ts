@@ -1,0 +1,275 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const source = readFileSync(resolve(process.cwd(), 'client/web/cadre/adaptation-web.js'), 'utf8');
+
+let surPreferences: ((preferences: { langue?: string }) => void) | null = null;
+
+const ecouteurs: Array<() => void> = [];
+
+function suivre(cible: EventTarget) {
+  const original = cible.addEventListener;
+  cible.addEventListener = function (
+    type: string,
+    rappel: EventListenerOrEventListenerObject | null,
+    options?: boolean | AddEventListenerOptions,
+  ) {
+    if (rappel) ecouteurs.push(() => cible.removeEventListener(type, rappel));
+    return original.call(cible, type, rappel, options);
+  };
+  return () => {
+    cible.addEventListener = original;
+  };
+}
+
+function executerScript() {
+  for (const retirer of ecouteurs.splice(0)) retirer();
+  const restaurer = [suivre(window), suivre(document)];
+  try {
+    new Function(source)();
+    window.dispatchEvent(new Event('DOMContentLoaded'));
+  } finally {
+    for (const r of restaurer) r();
+  }
+}
+
+function preparerPage(corps: string, mobile = true, tactile = false) {
+  document.documentElement.className = '';
+  document.head.innerHTML = '';
+  document.body.innerHTML = `<div class="app-titlebar"><span class="app-titlebar-title">ChatVardage</span><div class="app-titlebar-controls"><button>x</button></div></div>${corps}`;
+  window.matchMedia = vi.fn().mockImplementation((requete: string) => ({
+    matches: requete.includes('max-width') ? mobile : requete.includes('hover: none') && tactile,
+    addEventListener: vi.fn(),
+  })) as unknown as typeof window.matchMedia;
+  Object.defineProperty(window, 'electronAPI', {
+    configurable: true,
+    value: {
+      obtenirLangue: () => Promise.resolve('en'),
+      onPreferencesChange: (rappel: (preferences: { langue?: string }) => void) => {
+        surPreferences = rappel;
+      },
+      obtenirDictionnairesI18n: () =>
+        Promise.resolve({
+          fr: { dm: { selectConversation: 'Choisis une conversation' } },
+          en: { dm: { selectConversation: 'Pick a conversation' } },
+        }),
+    },
+  });
+  const processus = globalThis.process;
+  executerScript();
+  globalThis.process = processus;
+}
+
+const ouvert = () => document.documentElement.classList.contains('web-tiroir-ouvert');
+const attendre = () => new Promise((resoudre) => setTimeout(resoudre, 0));
+
+describe('adaptation web des pages du client', () => {
+  beforeAll(() => {
+    Element.prototype.scrollIntoView ??= () => undefined;
+  });
+
+  it('remplace les boutons de fenêtre par le lien de téléchargement traduit', async () => {
+    preparerPage('');
+    const lien = document.querySelector('.app-titlebar-telecharger');
+    expect(lien).toHaveAttribute('href', '/telechargement/');
+    expect(document.querySelector('.app-titlebar-controls button')).toBeNull();
+    expect(document.documentElement).toHaveClass('web');
+    expect(document.querySelector('link[href="/app/adaptation-web.css"]')).not.toBeNull();
+    await attendre();
+    expect(lien).toHaveTextContent('Download');
+  });
+
+  it('n’ajoute pas de menu sur une page sans rail', () => {
+    preparerPage('<div id="root"></div>');
+    expect(document.querySelector('.app-titlebar-menu')).toBeNull();
+  });
+
+  it('ouvre et ferme le tiroir avec le menu, le voile, Échap et le choix d’un salon', async () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"><ul id="channel-list"><li>général</li></ul></aside><main id="main"><span id="active-channel-name">annonces</span></main>',
+    );
+    const menu = document.querySelector<HTMLButtonElement>('.app-titlebar-menu');
+    expect(menu).not.toBeNull();
+    menu?.click();
+    expect(ouvert()).toBe(true);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+    document.querySelector<HTMLElement>('.web-voile')?.click();
+    expect(ouvert()).toBe(false);
+    menu?.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(ouvert()).toBe(false);
+    menu?.click();
+    document.querySelector<HTMLElement>('#channel-list li')?.click();
+    expect(ouvert()).toBe(false);
+    menu?.click();
+    const nom = document.getElementById('active-channel-name');
+    if (nom) nom.textContent = 'général';
+    await attendre();
+    expect(ouvert()).toBe(false);
+  });
+
+  it('garde le tiroir ouvert quand le salon actif est seulement réaffiché', async () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><main id="main"><span id="active-channel-name"># général</span><header id="topbar"><div class="user-name">Alice</div></header></main>',
+    );
+    await attendre();
+    document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
+    const nom = document.getElementById('active-channel-name')!;
+    nom.replaceChildren(document.createTextNode('# général'));
+    const dm = document.querySelector('#topbar .user-name')!;
+    dm.textContent = 'Alice';
+    await attendre();
+    expect(ouvert()).toBe(true);
+    nom.replaceChildren(document.createTextNode('# annonces'));
+    await attendre();
+    expect(ouvert()).toBe(false);
+  });
+
+  it('ouvre le tiroir des messages privés tant qu’aucune conversation n’est choisie', async () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="dm-sidebar"><ul id="conversation-list"></ul></aside><main id="main"><header id="topbar"><div class="user-name">Pick a conversation</div></header></main>',
+    );
+    await attendre();
+    expect(ouvert()).toBe(true);
+    const nom = document.querySelector('#topbar .user-name');
+    if (nom) nom.textContent = 'Alice';
+    await attendre();
+    expect(ouvert()).toBe(false);
+  });
+
+  it('garde le tiroir fermé sur grand écran', () => {
+    preparerPage('<nav id="server-rail"></nav><aside id="channel-sidebar"></aside>', false);
+    document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
+    expect(ouvert()).toBe(false);
+  });
+  it('affiche la pastille « En appel » qui ouvre le tiroir de la barre vocale', async () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"><div id="vocal-bar" hidden></div></aside>',
+    );
+    const pastille = document.querySelector<HTMLButtonElement>('.app-titlebar-appel')!;
+    expect(pastille.previousElementSibling).toHaveClass('app-titlebar-title');
+    expect(document.documentElement).not.toHaveClass('web-en-appel');
+    document.getElementById('vocal-bar')!.hidden = false;
+    await attendre();
+    expect(document.documentElement).toHaveClass('web-en-appel');
+    expect(pastille).toHaveTextContent('In a call');
+    pastille.click();
+    expect(ouvert()).toBe(true);
+    surPreferences?.({ langue: 'fr' });
+    expect(pastille).toHaveTextContent('En appel');
+    document.getElementById('vocal-bar')!.hidden = true;
+    await attendre();
+    expect(document.documentElement).not.toHaveClass('web-en-appel');
+  });
+
+  it('n’ajoute pas de pastille d’appel sans barre vocale', () => {
+    preparerPage('<nav id="server-rail"></nav><aside id="channel-sidebar"></aside>');
+    expect(document.querySelector('.app-titlebar-appel')).toBeNull();
+  });
+
+  it('suit le changement de langue', async () => {
+    preparerPage('');
+    await attendre();
+    surPreferences?.({ langue: 'fr' });
+    expect(document.querySelector('.app-titlebar-telecharger')).toHaveTextContent('Télécharger');
+    surPreferences?.({});
+    expect(document.querySelector('.app-titlebar-telecharger')).toHaveTextContent('Télécharger');
+  });
+
+  it('rouvre le tiroir sur la page suivante s’il était ouvert', async () => {
+    const page =
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><main id="main"><span id="active-channel-name">annonces</span></main>';
+    preparerPage(page);
+    document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(sessionStorage.getItem('chatvardage.tiroir')).toBe('1');
+    preparerPage(page);
+    expect(ouvert()).toBe(true);
+    const nom = document.getElementById('active-channel-name');
+    if (nom) nom.textContent = 'général';
+    await attendre();
+    expect(ouvert()).toBe(true);
+    window.dispatchEvent(new Event('pagehide'));
+    sessionStorage.setItem('chatvardage.tiroir', '0');
+    preparerPage(page);
+    expect(ouvert()).toBe(false);
+  });
+
+  it('fait défiler jusqu’à la confirmation de suppression', async () => {
+    preparerPage('<div class="message-actions"></div>');
+    const actions = document.querySelector<HTMLElement>('.message-actions');
+    const defiler = vi.fn();
+    if (actions) actions.scrollIntoView = defiler;
+    actions?.classList.add('confirming-delete');
+    await attendre();
+    expect(defiler).toHaveBeenCalledWith({ block: 'nearest' });
+  });
+  it('replie la barre d’actions après une action au toucher, sauf pendant une confirmation', async () => {
+    preparerPage(
+      '<div class="message-row"><p class="text">Bonjour</p><div class="message-actions"><button class="message-action">❤️</button></div></div>',
+      true,
+      true,
+    );
+    const ligne = document.querySelector<HTMLElement>('.message-row')!;
+    const actions = document.querySelector<HTMLElement>('.message-actions')!;
+    ligne.querySelector<HTMLElement>('.text')!.click();
+    expect(ligne).toHaveClass('web-actions-visibles');
+    ligne.querySelector<HTMLElement>('.message-action')!.click();
+    await new Promise((resoudre) => setTimeout(resoudre, 5));
+    expect(ligne).not.toHaveClass('web-actions-visibles');
+    ligne.querySelector<HTMLElement>('.text')!.click();
+    actions.classList.add('confirming-delete');
+    ligne.querySelector<HTMLElement>('.message-action')!.click();
+    await new Promise((resoudre) => setTimeout(resoudre, 5));
+    expect(ligne).toHaveClass('web-actions-visibles');
+  });
+
+  it('ignore les touchers quand l’écran n’est pas tactile', () => {
+    preparerPage('<div class="message-row"><p class="text">Bonjour</p></div>', false, false);
+    document.querySelector<HTMLElement>('.text')!.click();
+    expect(document.querySelector('.message-row')).not.toHaveClass('web-actions-visibles');
+  });
+
+  it('reste en bas de la liste quand le dernier message grandit, sans gêner un saut', async () => {
+    preparerPage(
+      '<div id="message-list"><div class="message-row" data-message-id="a"></div><div class="message-row" data-message-id="b"><span class="contenu"></span></div></div>',
+    );
+    const liste = document.getElementById('message-list')!;
+    let hauteur = 500;
+    Object.defineProperty(liste, 'scrollHeight', { configurable: true, get: () => hauteur });
+    Object.defineProperty(liste, 'clientHeight', { configurable: true, get: () => 200 });
+    const contenu = liste.querySelector<HTMLElement>('.contenu')!;
+    const scroller = (valeur: number) => {
+      liste.scrollTop = valeur;
+      liste.dispatchEvent(new Event('scroll'));
+    };
+
+    scroller(300);
+    hauteur = 540;
+    contenu.textContent = 'réaction';
+    await attendre();
+    expect(liste.scrollTop).toBe(540);
+
+    scroller(100);
+    hauteur = 580;
+    contenu.textContent = 'autre réaction';
+    await attendre();
+    expect(liste.scrollTop).toBe(100);
+
+    scroller(380);
+    hauteur = 620;
+    liste.scrollTop = 50;
+    contenu.textContent = 'saut vers un message';
+    await attendre();
+    expect(liste.scrollTop).toBe(50);
+
+    scroller(420);
+    hauteur = 700;
+    const nouveau = document.createElement('div');
+    nouveau.className = 'message-row';
+    nouveau.dataset.messageId = 'c';
+    liste.appendChild(nouveau);
+    await attendre();
+    expect(liste.scrollTop).toBe(420);
+  });
+});

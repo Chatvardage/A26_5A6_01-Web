@@ -1,8 +1,10 @@
-# Chatvardage – Site de téléchargement
+# Chatvardage – Client web et site de téléchargement
 
-Site web officiel pour télécharger les dernières versions de **Chatvardage** sur desktop et mobile.
-Il détecte l'appareil du visiteur, met en avant le build adapté et affiche, pour chaque plateforme,
-la version, la date de publication et les instructions d'installation.
+Site web officiel de **Chatvardage**. À la racine, il ouvre Chatvardage directement dans le navigateur,
+comme Discord sur le web : la même interface que l'application desktop (connexion, serveurs, salons,
+messages privés chiffrés, profil). Le bouton **Télécharger**, en haut à droite, mène à la page de
+téléchargement (`/telechargement/`), qui détecte l'appareil du visiteur, met en avant le build adapté
+et affiche, pour chaque plateforme, la version, la date de publication et les instructions d'installation.
 
 🌐 **Site en production :** https://chatvardage.xyz
 
@@ -10,12 +12,64 @@ la version, la date de publication et les instructions d'installation.
 
 ## Fonctionnalités
 
-- Présentation de Chatvardage et des plateformes prises en charge
+- Client web (`/`) : l'interface du client Electron dans le navigateur, sans installation
+- Page de téléchargement (`/telechargement/`) : présentation de Chatvardage et des plateformes prises en charge
 - Détection automatique de l'OS et bouton de téléchargement recommandé
 - Une carte par plateforme : version, date, architecture, taille, version minimale de l'OS
 - Instructions d'installation et restrictions propres à chaque plateforme (Android, iOS, Windows, macOS, Linux)
 - Bouton désactivé « Bientôt disponible » pour les builds pas encore publiés
 - Interface responsive (mobile-first) et accessible (WCAG 2.1 AA)
+
+## Client web
+
+Le client web reprend **tel quel** le client Electron du [Frontend](https://github.com/Chatvardage/A26_5A6_01-Frontend) : ses pages (connexion React, `index.html`, `message-prive.html`, `profil.html`), leurs scripts et styles, `preload.js`, le runtime `RealGatewayRuntime` et les modules du processus principal qui ne dépendent pas d'Electron (`preferences`, `session`, `canaux-donnees`, `contexte`). Seul ce qui touche au système est réécrit pour le navigateur :
+
+| Electron                                                            | Navigateur                                                                                                          |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Processus principal (passerelle HTTP + Socket.IO, canaux `ipcMain`) | Page hôte `/` (`client/web/principal/`), assemblée par esbuild dans le plugin Vite `config/pluginClientWeb.ts`      |
+| `BrowserWindow` qui charge les pages                                | Cadre (`iframe`) de même origine ; la page hôte garde la connexion d'une page à l'autre                             |
+| `preload.js` + `contextBridge`                                      | `client/web/cadre/pont.js` fournit `ipcRenderer` et `contextBridge`, puis le même `preload.js` expose `electronAPI` |
+| Boutons de fenêtre de la barre de titre                             | Bouton **Télécharger** (`client/web/cadre/adaptation-web.js`)                                                       |
+| Session chiffrée par `safeStorage`                                  | `localStorage` (`chatvardage.session`)                                                                              |
+| Clés d'appareil chiffrées par `safeStorage`                         | IndexedDB (`chatvardage-coffre`), chiffrées par une clé AES-GCM WebCrypto non exportable                            |
+| Notifications système, badge                                        | API Notification du navigateur (permission demandée au premier clic), compteur dans le titre de l'onglet            |
+| `net` / `powerMonitor`                                              | Événements `online` / `offline` et retour au premier plan                                                           |
+| Salons vocaux (LiveKit, `desktopCapturer`)                          | Même code LiveKit chiffré de bout en bout ; partage d'écran par le sélecteur du navigateur (`getDisplayMedia`)      |
+
+### Interface web et téléphone
+
+`client/web/cadre/adaptation-web.css` et `adaptation-web.js` adaptent les pages du Frontend au navigateur sans les modifier, en gardant les couleurs, rayons et polices de l'app :
+
+- **Ordinateur** (plus de 1024 px) : la mise en page de l'app desktop, inchangée.
+- **Tablette** (769 à 1024 px) : même mise en page, barre latérale ramenée à 240 px.
+- **Téléphone** (768 px et moins) : un bouton menu apparaît dans la barre de titre. Les serveurs et la liste des salons ou des conversations s'ouvrent en tiroir par-dessus la conversation, comme Discord sur mobile ; le tiroir se ferme au choix d'un salon ou d'une conversation (pas quand l'en-tête du salon ouvert est seulement réaffiché, par exemple à l'arrivée d'un message), en touchant le voile ou avec Échap. Sur la page des messages privés, il est ouvert tant qu'aucune conversation n'est choisie. Barre du haut compacte (icônes seules), messages et dialogues à la largeur de l'écran, carte de connexion ajustée jusqu'à 320 px.
+- **Messages** : les actions (réagir, répondre, modifier, supprimer, signaler) apparaissent dans une barre flottante au survol, comme sur Discord, au lieu d'occuper une ligne vide sous chaque message ; la confirmation de suppression et les messages non livrés restent affichés en place.
+- **Liste des messages** : quand on est en bas, elle y reste si le dernier message grandit (réaction, modification), sans gêner un saut vers un message trouvé par la recherche.
+- **Langue et thème des visiteurs** : tant que personne n'est connecté, la page de connexion suit la langue du navigateur (français ou anglais, sinon français) et son thème clair ou sombre. Un compte créé sur le web garde ces préférences, ou la langue choisie avec FR/EN sur la page de connexion ; si le courriel doit d'abord être vérifié, elles sont appliquées à la première connexion de ce courriel (mémoire `chatvardage.inscription`, effacée si l'inscription échoue). Un compte existant garde ses propres préférences. À la déconnexion, on revient aux préférences du navigateur.
+- **Écran tactile** : un toucher sur un message affiche ses actions (le survol n'existe pas) ; champs en 16 px pour éviter le zoom automatique d'iOS ; boutons d'action agrandis.
+- **Appel en cours sur téléphone** : la barre de l'appel (raccrocher, micro, casque, caméra, écran) est dans le tiroir. Une pastille « En appel » dans la barre de titre l'ouvre depuis n'importe quelle page, y compris les messages privés ouverts par-dessus un appel.
+- **Réglages audio sur téléphone** : les sous-menus du micro et du casque (périphérique, profil d'entrée) s'ouvrent au-dessus de leur entrée au lieu de sortir de l'écran, et le vumètre du test du micro se resserre à la largeur disponible. Sans autorisation du micro, le navigateur ne liste que « Par défaut du système ».
+- La couleur de la barre du navigateur mobile (`theme-color`) suit le thème de l'app.
+
+### Salons vocaux
+
+`client/web/principal/vocal.js` relaie les canaux `vocal:*` vers la passerelle, comme le processus principal d'Electron. LiveKit (`livekit-client` et son worker de chiffrement) est servi sous `/app/node_modules/livekit-client/dist/` depuis les dépendances du site : garder sa version alignée sur celle du Frontend. Le partage d'écran passe par le sélecteur du navigateur. Pendant un appel, les messages privés s'ouvrent dans une superposition (`#superposition`) au lieu de quitter la page, pour garder l'appel : `config/pluginClientWeb.ts` (`ADAPTATIONS`) adapte la détection de la superposition dans `preload.js` au cadre imbriqué, et le build échoue si le Frontend change ce code. Le cadre autorise micro, caméra et partage d'écran (`allow` de l'`iframe`, `Permissions-Policy`), et `connect-src` autorise `wss://voice.chatvardage.xyz`.
+
+En local, il faut un serveur LiveKit joignable (`LIVEKIT_URL` de la pile Compose, par exemple `ws://127.0.0.1:7880`).
+
+### Plusieurs onglets
+
+Un seul compte par navigateur, comme sur Discord : la session est partagée par tous les onglets (`client/web/principal/sessions-onglets.js`). Se connecter, se déconnecter ou changer de compte dans un onglet est suivi par les autres. Les opérations qui font tourner le jeton de rafraîchissement (renouvellement, changement de mot de passe, « Déconnecter les autres appareils ») passent par un même verrou Web Locks : un onglet en retard reprend les nouveaux jetons au lieu de présenter un jeton déjà consommé, ce qui ferait révoquer la session par l'API. Un onglet n'efface la session partagée que si c'est encore la sienne.
+
+Les sources copiées sont dans `client/frontend/` (commit d'origine dans `client/frontend/source.json`). **Ne pas les modifier ici** : corriger dans le Frontend, puis resynchroniser :
+
+```bash
+npm run client:synchroniser -- ../A26_5A6_01-Frontend origin/develop
+```
+
+L'API visée est fixée au build par `CHATVARDAGE_API_URL` : `http://localhost:3000` avec `npm run dev`, `https://api.chatvardage.xyz` par défaut au build, `https://api-dev.chatvardage.xyz` pour le site de dev (job `dev` de `deploy.yml`). L'API doit accepter l'origine du site dans `CORS_ORIGINS` (dépôt Infra) : `http://localhost:5173` en local, `https://chatvardage.xyz` et `https://dev.chatvardage.xyz` sur les serveurs.
+
+Pour essayer en local contre une pile Compose : `CHATVARDAGE_API_URL=http://127.0.0.1:23000 npm run dev`, puis ouvrir http://localhost:5173 (et non 127.0.0.1, refusé par `CORS_ORIGINS`).
 
 ## Plateformes prises en charge
 
@@ -58,17 +112,18 @@ Le site est alors accessible sur http://localhost:5173.
 
 ## Scripts disponibles
 
-| Commande                | Description                                                             |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`           | Lance le serveur de développement                                       |
-| `npm run build`         | Génère la version de production dans `dist/`                            |
-| `npm run preview`       | Sert localement le build de production                                  |
-| `npm run lint`          | Vérifie le code avec ESLint                                             |
-| `npm run format:check`  | Vérifie le format avec Prettier                                         |
-| `npm run typecheck`     | Vérifie les types TypeScript                                            |
-| `npm run release:add`   | Met à jour `public/releases.json` (voir [RELEASING.md](./RELEASING.md)) |
-| `npm test`              | Lance les tests                                                         |
-| `npm run test:coverage` | Tests avec couverture, seuil de 100 %                                   |
+| Commande                      | Description                                                             |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`                 | Lance le serveur de développement                                       |
+| `npm run build`               | Génère la version de production dans `dist/`                            |
+| `npm run preview`             | Sert localement le build de production                                  |
+| `npm run lint`                | Vérifie le code avec ESLint                                             |
+| `npm run format:check`        | Vérifie le format avec Prettier                                         |
+| `npm run typecheck`           | Vérifie les types TypeScript                                            |
+| `npm run release:add`         | Met à jour `public/releases.json` (voir [RELEASING.md](./RELEASING.md)) |
+| `npm run client:synchroniser` | Recopie le client du Frontend dans `client/frontend/`                   |
+| `npm test`                    | Lance les tests                                                         |
+| `npm run test:coverage`       | Tests avec couverture, seuil de 100 %                                   |
 
 ---
 
@@ -76,6 +131,12 @@ Le site est alors accessible sur http://localhost:5173.
 
 ```
 .
+├── index.html               # Client web (page hôte)
+├── app/connexion/           # Page de connexion du client (React du Frontend)
+├── telechargement/          # Page de téléchargement
+├── client/
+│   ├── frontend/            # Copie du client Electron (ne pas modifier, voir « Client web »)
+│   └── web/                 # Équivalents navigateur : principal/ (processus principal), cadre/ (pont)
 ├── demo/                    # releases.demo.json : données fictives, mode démo (dev seulement)
 ├── doc/                     # guide-beta.md : guide pour les testeurs
 ├── public/
@@ -89,7 +150,7 @@ Le site est alors accessible sur http://localhost:5173.
 │   ├── types/               # Types TypeScript (Release, Platform…)
 │   ├── App.tsx
 │   └── main.tsx
-├── config/                  # allowed-hosts.json : hôtes autorisés pour les liens
+├── config/                  # allowed-hosts.json, plugin Vite du client web
 ├── deploy/                  # Configuration nginx du serveur OVH (voir RELEASING.md)
 ├── SECURITY.md              # Mesures de sécurité et durcissement du serveur
 ├── scripts/                 # ajouter-release.mjs : mise à jour du manifeste
@@ -101,7 +162,7 @@ Le site est alors accessible sur http://localhost:5173.
 
 ## Mode démo (développement)
 
-`npm run dev`, puis ouvrir http://localhost:5173/?demo : le site charge `demo/releases.demo.json` (Android 1.0.2 et Windows 2.1.0 « disponibles », valeurs fictives, bandeau d'avertissement, clics de téléchargement bloqués). Ce mode n'existe pas dans le build de production et le fichier de démo n'est jamais déployé.
+`npm run dev`, puis ouvrir http://localhost:5173/telechargement/?demo : le site charge `demo/releases.demo.json` (Android 1.0.2 et Windows 2.1.0 « disponibles », valeurs fictives, bandeau d'avertissement, clics de téléchargement bloqués). Ce mode n'existe pas dans le build de production et le fichier de démo n'est jamais déployé.
 
 ## Le manifeste `releases.json`
 
@@ -192,15 +253,16 @@ La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La m
 
 ## Problèmes connus et points ouverts (2026-10-28)
 
-| Sujet                              | Détail                                                                                                                                                                                                                                                            | Action                                                                                                                             |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Distribution des builds            | Versions et fichiers déclarés dans le manifeste.                                                                                                                                                                                                                  | Publier le manifeste avec chaque nouvelle version.                                                                                 |
-| Réseau Wi-Fi qui filtre le domaine | Sur un Wi-Fi à filtre web, `http://chatvardage.xyz` est redirigé vers une page d'avertissement (`safebrowse.io`) et HTTPS échoue (`ERR_SSL_PROTOCOL_ERROR`). Le site répond 200 en LTE et depuis 6 pays testés. `api.chatvardage.xyz` peut subir le même blocage. | Faire autoriser ou catégoriser le domaine par l'administrateur du réseau. Mentionné dans [doc/guide-beta.md](./doc/guide-beta.md). |
-| Déploiement automatique inactif    | Les secrets GitHub `OVH_SSH_*` ne sont pas créés : le workflow construit et teste le site puis s'arrête avec un avertissement ; le déploiement se fait à la main (`rsync`).                                                                                       | Créer les secrets ([RELEASING.md](./RELEASING.md)).                                                                                |
-| Support et contact                 | chatvardage@outlook.com, visible sur le site et dans le guide.                                                                                                                                                                                                    | Renseigné.                                                                                                                         |
-| Lighthouse mobile                  | Pas encore mesuré (pas de navigateur dans l'environnement de développement).                                                                                                                                                                                      | Mesurer en production, viser ≥ 90.                                                                                                 |
-| Inscription et mot de passe oublié | Inscription avec confirmation du courriel et réinitialisation par lien ; elles exigent le fournisseur de courriel (`EMAIL_PROVIDER`) en production.                                                                                                               | Activer et tester l’envoi de courriel séparément.                                                                                  |
-| Licence                            | ISC supposée, à confirmer.                                                                                                                                                                                                                                        | À confirmer.                                                                                                                       |
+| Sujet                              | Détail                                                                                                                                                                                                                                                            | Action                                                                                                                                         |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Distribution des builds            | Versions et fichiers déclarés dans le manifeste.                                                                                                                                                                                                                  | Publier le manifeste avec chaque nouvelle version.                                                                                             |
+| Réseau Wi-Fi qui filtre le domaine | Sur un Wi-Fi à filtre web, `http://chatvardage.xyz` est redirigé vers une page d'avertissement (`safebrowse.io`) et HTTPS échoue (`ERR_SSL_PROTOCOL_ERROR`). Le site répond 200 en LTE et depuis 6 pays testés. `api.chatvardage.xyz` peut subir le même blocage. | Faire autoriser ou catégoriser le domaine par l'administrateur du réseau. Mentionné dans [doc/guide-beta.md](./doc/guide-beta.md).             |
+| Déploiement automatique inactif    | Les secrets GitHub `OVH_SSH_*` ne sont pas créés : le workflow construit et teste le site puis s'arrête avec un avertissement ; le déploiement se fait à la main (`rsync`).                                                                                       | Créer les secrets ([RELEASING.md](./RELEASING.md)).                                                                                            |
+| Support et contact                 | chatvardage@outlook.com, visible sur le site et dans le guide.                                                                                                                                                                                                    | Renseigné.                                                                                                                                     |
+| Lighthouse mobile                  | Pas encore mesuré (pas de navigateur dans l'environnement de développement).                                                                                                                                                                                      | Mesurer en production, viser ≥ 90.                                                                                                             |
+| Inscription et mot de passe oublié | Inscription avec confirmation du courriel et réinitialisation par lien ; elles exigent le fournisseur de courriel (`EMAIL_PROVIDER`) en production.                                                                                                               | Activer et tester l’envoi de courriel séparément.                                                                                              |
+| Client web : CORS de l'API         | Le client web appelle l'API depuis `https://chatvardage.xyz` : sans cette origine dans `CORS_ORIGINS` (Infra), la connexion échoue.                                                                                                                               | Ajouter `https://chatvardage.xyz` (prod) et `https://dev.chatvardage.xyz` (dev) à `CORS_ORIGINS`, puis réinstaller les en-têtes nginx du site. |
+| Licence                            | ISC supposée, à confirmer.                                                                                                                                                                                                                                        | À confirmer.                                                                                                                                   |
 
 ## Critères d'acceptation
 
@@ -221,7 +283,7 @@ Le [guide de la BETA](./doc/guide-beta.md) explique, pour une personne non progr
 
 La page `/guide-beta.html`, accessible dans la navigation et le pied de page, reprend les informations du guide : installation, compte, messages, rôles, limites, dépannage et mises à jour. Les versions et instructions d'installation sont lues dans `public/releases.json`. Le contact [chatvardage@outlook.com](mailto:chatvardage@outlook.com) reste visible même lorsque le manifeste ne charge pas.
 
-Le build génère deux pages HTML autonomes, compatibles avec la configuration nginx actuelle. Les vérifications du rendu couvrent 320, 375, 768 et 1280 px.
+Le build génère des pages HTML autonomes (client, connexion, téléchargement, guide), compatibles avec la configuration nginx actuelle. Les vérifications du rendu couvrent 320, 375, 768 et 1280 px.
 
 ## Design
 

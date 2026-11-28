@@ -33,7 +33,7 @@ export function BetaGuide() {
             De l’installation au premier message, tout pour utiliser Chatvardage sur votre téléphone
             ou votre ordinateur.
           </p>
-          <a className="button" href="/#telechargements">
+          <a className="button" href="/telechargement/#telechargements">
             Télécharger Chatvardage
           </a>
         </header>
