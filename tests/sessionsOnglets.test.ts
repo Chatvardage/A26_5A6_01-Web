@@ -168,4 +168,18 @@ describe('coordination des sessions entre onglets', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('reprend la session d’un autre onglet avant une opération sous verrou', async () => {
+    const gateway = creerGateway();
+    let refreshUtilise: string | null = null;
+    gateway.deconnexionAutres = vi.fn(async () => {
+      refreshUtilise = gateway.refreshToken;
+      return 'autres';
+    });
+    coordonnerSessions(gateway, {});
+    stockage.sauvegarderSessionPersiste({ jeton: jetonPour('ana'), refreshToken: 'r-onglet' });
+    await gateway.deconnexionAutres();
+    expect(refreshUtilise).toBe('r-onglet');
+    expect(gateway.connecterSocket).toHaveBeenCalled();
+  });
 });

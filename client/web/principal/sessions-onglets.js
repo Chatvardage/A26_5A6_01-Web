@@ -57,17 +57,22 @@ function coordonnerSessions(
     if (gateway.utilisateurConnecte) gateway.connecterSocket();
   };
 
+  const reprendreSiPlusRecente = (refreshConnuIci) => {
+    const stockee = charger();
+    if (stockee?.refreshToken && stockee.refreshToken !== refreshConnuIci && memeCompte(stockee)) {
+      adopter(stockee);
+      return true;
+    }
+    return false;
+  };
+
   const renouveler = gateway.renouvelerSession.bind(gateway);
   gateway.renouvelerSession = function renouvelerSession(options) {
     if (verrouDetenu) return renouveler(options);
     if (this.renouvellementEnCours) return this.renouvellementEnCours;
     const refreshAvant = this.refreshToken;
     const promesse = avecVerrou(async () => {
-      const stockee = charger();
-      if (stockee?.refreshToken && stockee.refreshToken !== refreshAvant && memeCompte(stockee)) {
-        adopter(stockee);
-        return undefined;
-      }
+      if (reprendreSiPlusRecente(refreshAvant)) return undefined;
       this.renouvellementEnCours = null;
       return renouveler(options);
     }).finally(() => {
@@ -85,6 +90,7 @@ function coordonnerSessions(
       return avecVerrou(async () => {
         verrouDetenu = true;
         try {
+          reprendreSiPlusRecente(gateway.refreshToken);
           return await original(...arguments_);
         } finally {
           verrouDetenu = false;
