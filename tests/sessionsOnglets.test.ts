@@ -182,4 +182,18 @@ describe('coordination des sessions entre onglets', () => {
     expect(refreshUtilise).toBe('r-onglet');
     expect(gateway.connecterSocket).toHaveBeenCalled();
   });
+
+  it('reprend les jetons d’un autre onglet pendant la restauration de la session', async () => {
+    const gateway = creerGateway();
+    gateway.utilisateurConnecte = null;
+    const original = gateway.renouvelerSession;
+    coordonnerSessions(gateway, {});
+    stockage.sauvegarderSessionPersiste({ jeton: jetonPour('ana'), refreshToken: 'r2' });
+    await gateway.renouvelerSession();
+    expect(original).not.toHaveBeenCalled();
+    expect(gateway.refreshToken).toBe('r2');
+    stockage.sauvegarderSessionPersiste({ jeton: jetonPour('autre'), refreshToken: 'r3' });
+    await gateway.renouvelerSession();
+    expect(original).toHaveBeenCalledTimes(1);
+  });
 });

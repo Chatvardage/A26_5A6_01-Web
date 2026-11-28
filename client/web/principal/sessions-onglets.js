@@ -46,7 +46,7 @@ function coordonnerSessions(
   };
 
   const memeCompte = (session) => {
-    const id = gateway.utilisateurConnecte?.id;
+    const id = gateway.utilisateurConnecte?.id ?? idDuJeton(gateway.jeton ?? '');
     return Boolean(id) && idDuJeton(session.jeton) === id;
   };
 
