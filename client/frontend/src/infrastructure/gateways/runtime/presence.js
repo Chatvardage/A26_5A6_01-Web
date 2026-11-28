@@ -85,6 +85,7 @@ module.exports = {
       ]),
       ...evt.enLigne,
     ]);
+    this.presencesSuivies = connus;
     for (const id of connus) {
       if (id === moi) continue;
       const statut = this.enLigneTempsReel.has(id) ? 'en-ligne' : 'hors-ligne';

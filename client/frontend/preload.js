@@ -312,8 +312,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
   listerBannis: (donnees) => ipcRenderer.invoke('serveurs:bannis', donnees),
   leverBannissement: (donnees) =>
     ipcRenderer.invoke('serveurs:lever-bannissement', donnees),
-  changerRoleMembre: (donnees) =>
-    ipcRenderer.invoke('serveurs:changer-role', donnees),
+  creerRole: (donnees) => ipcRenderer.invoke('serveurs:roles-creer', donnees),
+  modifierRole: (donnees) =>
+    ipcRenderer.invoke('serveurs:roles-modifier', donnees),
+  supprimerRole: (donnees) =>
+    ipcRenderer.invoke('serveurs:roles-supprimer', donnees),
+  ordonnerRoles: (donnees) =>
+    ipcRenderer.invoke('serveurs:roles-ordonner', donnees),
+  definirSurchargeSalon: (donnees) =>
+    ipcRenderer.invoke('salons:surcharge', donnees),
+  attribuerRole: (donnees) =>
+    ipcRenderer.invoke('serveurs:roles-attribuer', donnees),
   inviterAuServeur: (donnees) =>
     ipcRenderer.invoke('serveurs:inviter', donnees),
   obtenirMembresServeur: (donnees) =>
@@ -408,6 +417,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   mesAppareils: () => ipcRenderer.invoke('chiffrement:mes-appareils'),
   rechercherMessages: (donnees) =>
     ipcRenderer.invoke('messages:rechercher', donnees),
+  etatAssistantMcp: () => ipcRenderer.invoke('mcp:etat'),
+  connecterAssistantMcp: (motDePasse) =>
+    ipcRenderer.invoke('mcp:connecter', { motDePasse }),
+  deconnecterAssistantMcp: () => ipcRenderer.invoke('mcp:deconnecter'),
+  configurerClaudeDesktop: () =>
+    ipcRenderer.invoke('mcp:configurer-claude-desktop'),
   demarrerConversationPrivee: (donnees) =>
     ipcRenderer.invoke('demarrer-conversation-privee', donnees),
   modifierEtatSaisie: (donnees) =>

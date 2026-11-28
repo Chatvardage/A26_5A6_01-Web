@@ -119,6 +119,7 @@ export function PseudoChoicePage({
         </label>
         <input
           id="pseudo-choice-input"
+          aria-describedby={erreurSoumission ? 'pseudo-erreur' : undefined}
           name="pseudo"
           type="text"
           autoComplete="off"
@@ -130,6 +131,7 @@ export function PseudoChoicePage({
 
         {erreurSoumission && (
           <p
+            id="pseudo-erreur"
             className="field-message"
             role="status"
             aria-live="polite"

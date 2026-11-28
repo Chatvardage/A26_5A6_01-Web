@@ -112,9 +112,8 @@
 
       const avatar = document.createElement('span');
       avatar.classList.add('avatar', 'small');
-      avatar.classList.toggle('offline', !user.present);
+      afficherPresenceChoix(avatar, user.present, t);
       avatar.textContent = nom.charAt(0).toUpperCase();
-      avatar.title = user.present ? t('dm.online') : t('dm.offline');
       remplirAvatar(avatar, user.avatar);
 
       const identite = document.createElement('span');
@@ -293,18 +292,51 @@
     });
   }
 
-  const RANG_ROLE = { membre: 1, moderateur: 2, proprietaire: 3, admin: 4 };
+  const PERMISSIONS = Object.freeze({
+    VOIR_SALON: 1,
+    ECRIRE: 2,
+    GERER_MESSAGES: 4,
+    GERER_SALONS: 8,
+    EXPULSER: 16,
+    BANNIR: 32,
+    INVITER: 64,
+    GERER_ROLES: 128,
+    GERER_SERVEUR: 256,
+    ADMINISTRATEUR: 512,
+  });
+  const SOMMET_ROLE = Number.MAX_SAFE_INTEGER;
 
-  function rangRole(role) {
-    return RANG_ROLE[role] ?? 0;
+  function aPermission(permissions, bit) {
+    return typeof permissions === 'number' && (permissions & bit) === bit;
   }
 
-  function peutModererServeur(role) {
-    return rangRole(role) >= RANG_ROLE.moderateur;
+  function peutServeur(serveur, bit) {
+    return aPermission(serveur?.mesPermissions, bit);
   }
 
-  function peutGererServeur(role) {
-    return rangRole(role) >= RANG_ROLE.proprietaire;
+  function positionMembre(serveur, roleIds, role) {
+    if (role === 'admin') return SOMMET_ROLE;
+    if (role === 'proprietaire') return SOMMET_ROLE - 1;
+    return Math.max(
+      0,
+      ...(serveur?.roles ?? [])
+        .filter((r) => (roleIds ?? []).includes(r.id))
+        .map((r) => r.position)
+    );
+  }
+
+  function peutExpulserMembre(serveur, cible, bit = PERMISSIONS.EXPULSER) {
+    return (
+      peutServeur(serveur, bit) &&
+      positionMembre(serveur, serveur.mesRoles, serveur.monRole) >
+        positionMembre(serveur, cible.roles, cible.role)
+    );
+  }
+
+  function couleurRole(couleur) {
+    return typeof couleur === 'number'
+      ? `#${couleur.toString(16).padStart(6, '0')}`
+      : '';
   }
 
   function initialesServeur(nom) {
@@ -767,8 +799,42 @@
 
   const signalementsEnCours = new Set();
 
+  function afficherPresenceChoix(avatar, present, t) {
+    avatar.classList.toggle('presence-inconnue', present === null);
+    avatar.classList.toggle('offline', present === false);
+    if (present === null) avatar.removeAttribute('title');
+    else avatar.title = present ? t('dm.online') : t('dm.offline');
+  }
+
+  function actualiserPresenceChoix(conteneur, presence, t) {
+    for (const ligne of conteneur?.querySelectorAll(
+      '.user-choice[data-user-id]'
+    ) ?? []) {
+      if (ligne.dataset.userId !== presence.utilisateurId) continue;
+      const avatar = ligne.querySelector('.avatar');
+      if (avatar)
+        afficherPresenceChoix(avatar, presence.statut === 'en-ligne', t);
+    }
+  }
+
   function localeApp() {
     return window.I18n?.obtenirLangue?.() === 'en' ? 'en-CA' : 'fr-CA';
+  }
+
+  function heureMessage(valeur, maintenant = new Date()) {
+    const date = new Date(valeur);
+    const heure = { hour: '2-digit', minute: '2-digit' };
+    if (date.toDateString() === maintenant.toDateString()) {
+      return date.toLocaleTimeString(localeApp(), heure);
+    }
+    return date.toLocaleString(localeApp(), {
+      day: 'numeric',
+      month: 'short',
+      ...(date.getFullYear() === maintenant.getFullYear()
+        ? {}
+        : { year: 'numeric' }),
+      ...heure,
+    });
   }
 
   function creerBoutonSignalement({
@@ -1667,12 +1733,9 @@
     const message = resultat.message;
     const meta = document.createElement('span');
     meta.classList.add('search-result-meta');
-    meta.textContent = `${resultat.auteurNom ?? t('dm.defaultUser')} · ${new Date(
+    meta.textContent = `${resultat.auteurNom ?? t('dm.defaultUser')} · ${heureMessage(
       message.date ?? message.envoi
-    ).toLocaleString(localeApp(), {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    })}`;
+    )}`;
 
     const cleContenu = LogiqueInterface.cleContenuMessage(message);
     const contenu = cleContenu ? t(cleContenu) : message.contenu;
@@ -1950,13 +2013,26 @@
   }
 
   function creerBoutonBlocage({ utilisateurId, t, blocage }) {
+    const bloc = document.createElement('div');
+    bloc.className = 'profile-card-block-zone';
     const bouton = document.createElement('button');
     bouton.type = 'button';
     bouton.className = 'secondary-button danger profile-card-block';
     bouton.disabled = true;
+    const aide = document.createElement('p');
+    aide.className = 'profile-card-block-hint';
+    aide.textContent = t('userCard.blockedHint');
+    aide.hidden = true;
+    const erreur = document.createElement('p');
+    erreur.className = 'profile-card-block-error';
+    erreur.setAttribute('role', 'alert');
+    erreur.textContent = t('userCard.blockError');
+    erreur.hidden = true;
     let bloque = false;
     const afficher = () => {
       bouton.textContent = t(bloque ? 'userCard.unblock' : 'userCard.block');
+      bouton.classList.toggle('danger', !bloque);
+      aide.hidden = !bloque;
       bouton.disabled = false;
     };
     bouton.textContent = t('userCard.block');
@@ -1969,14 +2045,51 @@
       .catch(afficher);
     bouton.addEventListener('click', async () => {
       bouton.disabled = true;
+      erreur.hidden = true;
       try {
         await blocage.bloquerUtilisateur({ utilisateurId, bloquer: !bloque });
         bloque = !bloque;
+      } catch {
+        erreur.hidden = false;
       } finally {
         afficher();
       }
     });
-    return bouton;
+    bloc.append(bouton, aide, erreur);
+    return bloc;
+  }
+
+  function creerRolesProfil({ titre, statut, roles, vide }) {
+    const section = document.createElement('section');
+    section.className = 'profile-card-roles';
+    const entete = document.createElement('h3');
+    entete.textContent = titre;
+    const liste = document.createElement('ul');
+    liste.className = 'profile-card-role-list';
+    const ajouter = (nom, couleur, classe) => {
+      const element = document.createElement('li');
+      element.className = classe;
+      const pastille = document.createElement('span');
+      pastille.className = 'profile-card-role-dot';
+      pastille.setAttribute('aria-hidden', 'true');
+      const hex = couleurRole(couleur);
+      if (hex) element.style.setProperty('--role-couleur', hex);
+      element.append(pastille, document.createTextNode(nom));
+      liste.append(element);
+    };
+    if (statut) ajouter(statut, null, 'profile-card-role profile-card-statut');
+    for (const role of roles) {
+      ajouter(role.nom, role.couleur, 'profile-card-role');
+    }
+    if (!liste.childElementCount) {
+      const rien = document.createElement('p');
+      rien.className = 'profile-card-aide';
+      rien.textContent = vide;
+      section.append(entete, rien);
+    } else {
+      section.append(entete, liste);
+    }
+    return section;
   }
 
   function ouvrirFicheProfil({
@@ -1988,6 +2101,7 @@
     surMessagePrive,
     obtenirNumeroSecurite,
     blocage,
+    rolesServeur,
   }) {
     if (!utilisateur?.id) return null;
     const fiche = window.LogiqueInterface.ficheProfil(utilisateur, {
@@ -2052,6 +2166,7 @@
     const contenu = document.createElement('div');
     contenu.className = 'profile-card';
     contenu.append(avatar, identite, details);
+    if (rolesServeur) contenu.append(creerRolesProfil(rolesServeur));
     if (
       typeof obtenirNumeroSecurite === 'function' &&
       utilisateur.id !== utilisateurActuelId
@@ -2162,6 +2277,8 @@
     creerActionsReponse,
     creerBoutonSignalement,
     localeApp,
+    heureMessage,
+    actualiserPresenceChoix,
     creerBarreReactions,
     creerControleurReactions,
     brancherDoubleClic,
@@ -2171,9 +2288,12 @@
     oublierEtatActionMessage,
     creerMessageEnAttente,
     creerActionsMessageNonLivre,
-    rangRole,
-    peutModererServeur,
-    peutGererServeur,
+    PERMISSIONS,
+    aPermission,
+    peutServeur,
+    positionMembre,
+    peutExpulserMembre,
+    couleurRole,
     initialesServeur,
     afficherRailServeurs,
     afficherRailDepuisCache,

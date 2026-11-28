@@ -40,9 +40,14 @@ function creerCaseACocher(libelle, coche = false) {
   return { champ, ligne };
 }
 
-function creerBoutonConfirme(texte, question, surConfirmation) {
+function creerBoutonConfirme(
+  texte,
+  question,
+  surConfirmation,
+  classe = 'secondary-button full-width danger'
+) {
   const bouton = creerEl('button', {
-    classe: 'secondary-button full-width danger',
+    classe,
     texte,
     attrs: { type: 'button' },
   });
@@ -406,6 +411,48 @@ function repondreInvitation(serveurId, accepter) {
   );
 }
 
+const { PERMISSIONS } = ChatUiShared;
+
+function profilRoles(serveur, roleIds, role) {
+  if (!serveur) return undefined;
+  const { statut, roles } = window.LogiqueInterface.rolesDuProfil(
+    serveur.roles,
+    roleIds,
+    role
+  );
+  return {
+    titre: t('servers.rolesIn', { name: serveur.nom }),
+    vide: t('servers.noRoles'),
+    statut: statut
+      ? t(statut === 'admin' ? 'channels.roleAdmin' : 'servers.roleOwner')
+      : null,
+    roles,
+  };
+}
+
+function ouvrirMonProfil() {
+  if (!utilisateurActuel) return;
+  const serveur = etat.serveurActif;
+  ChatUiShared.ouvrirFicheProfil({
+    utilisateur: {
+      ...utilisateurActuel,
+      alias: preferences?.alias ?? null,
+      avatar: preferences?.avatar ?? null,
+    },
+    enLigne: presences[utilisateurActuel.id] === 'en-ligne',
+    t,
+    utilisateurActuelId,
+    rolesServeur: profilRoles(serveur, serveur?.mesRoles, serveur?.monRole),
+  });
+}
+
+el.avatarCourant?.addEventListener('click', ouvrirMonProfil);
+el.avatarCourant?.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  ouvrirMonProfil();
+});
+
 const CLES_ROLE = {
   proprietaire: 'servers.roleOwner',
   moderateur: 'channels.roleModerator',
@@ -435,9 +482,9 @@ el.membres.addEventListener('click', () => {
         decalage,
       });
       for (const u of page.utilisateurs) connus.set(u.id, u);
-      for (const { utilisateurId, role } of page.membres) {
+      for (const { utilisateurId, role, roles } of page.membres) {
         charges.push(utilisateurId);
-        liste.appendChild(ligneMembre(utilisateurId, role));
+        liste.appendChild(ligneMembre(utilisateurId, role, roles ?? []));
       }
       plus.hidden = page.suivant === null;
       plus.dataset.decalage = String(page.suivant ?? 0);
@@ -448,7 +495,7 @@ el.membres.addEventListener('click', () => {
     }
   }
 
-  function ligneMembre(utilisateurId, role) {
+  function ligneMembre(utilisateurId, role, roles) {
     const membre = connus.get(utilisateurId) ?? {
       id: utilisateurId,
       pseudo: t('channels.unknownUser'),
@@ -464,7 +511,11 @@ el.membres.addEventListener('click', () => {
         utilisateurId,
         nom,
         t,
-        ouvrir: (id) => ouvrirProfilUtilisateur(connus.get(id)),
+        ouvrir: (id) =>
+          ouvrirProfilUtilisateur(
+            connus.get(id),
+            profilRoles(serveur, roles, role)
+          ),
       });
     }
 
@@ -489,6 +540,15 @@ el.membres.addEventListener('click', () => {
         })
       );
     }
+    for (const r of serveur.roles ?? []) {
+      if (r.parDefaut || !roles.includes(r.id)) continue;
+      const badge = creerEl('span', {
+        classe: 'member-role member-role--custom',
+        texte: r.nom,
+      });
+      badge.style.color = ChatUiShared.couleurRole(r.couleur);
+      details.push(badge);
+    }
     const identite = creerEl('div', {
       classe: 'member-identity',
       enfants: [
@@ -505,34 +565,45 @@ el.membres.addEventListener('click', () => {
     });
 
     const actions = [];
-    if (utilisateurId !== utilisateurActuelId && role !== 'proprietaire') {
-      if (ChatUiShared.peutGererServeur(monRole)) {
-        const promouvoir = role === 'membre';
-        actions.push(
-          creerBouton(
-            promouvoir
-              ? t('servers.makeModerator')
-              : t('servers.removeModerator'),
-            'member-action',
-            () =>
-              agir(
-                () =>
-                  window.electronAPI.changerRoleMembre({
-                    serveurId: serveur.id,
-                    utilisateurId,
-                    role: promouvoir ? 'moderateur' : 'membre',
-                  }),
-                t('servers.roleUpdated'),
-                rouvrirMembres
-              )
-          )
+    if (ChatUiShared.peutServeur(serveur, PERMISSIONS.GERER_ROLES)) {
+      for (const r of serveur.roles ?? []) {
+        if (r.parDefaut || !r.gerable) continue;
+        const possede = roles.includes(r.id);
+        const bouton = creerBouton(
+          `${possede ? '✓ ' : '+ '}${r.nom}`,
+          'member-action',
+          () =>
+            agir(
+              () =>
+                window.electronAPI.attribuerRole({
+                  serveurId: serveur.id,
+                  utilisateurId,
+                  roleId: r.id,
+                  attribuer: !possede,
+                }),
+              t('servers.roleUpdated'),
+              rouvrirMembres
+            )
         );
+        if (
+          r.moderateur &&
+          possede &&
+          utilisateurId === serveur.proprietaireId
+        ) {
+          bouton.disabled = true;
+          bouton.title = t('servers.ownerKeepsModerator');
+        }
+        actions.push(bouton);
       }
-      if (
+    }
+    if (utilisateurId !== utilisateurActuelId && role !== 'proprietaire') {
+      const cible = { roles, role };
+      const peutExpulser =
+        !serveur.parDefaut && ChatUiShared.peutExpulserMembre(serveur, cible);
+      const peutBannir =
         !serveur.parDefaut &&
-        ChatUiShared.peutModererServeur(monRole) &&
-        ChatUiShared.rangRole(monRole) > ChatUiShared.rangRole(role)
-      ) {
+        ChatUiShared.peutExpulserMembre(serveur, cible, PERMISSIONS.BANNIR);
+      if (peutExpulser || peutBannir) {
         const expulser = (bannir) =>
           agir(
             () =>
@@ -545,7 +616,7 @@ el.membres.addEventListener('click', () => {
             rouvrirMembres
           );
         const bouton = creerBouton(
-          t('servers.kick'),
+          t(peutExpulser ? 'servers.kick' : 'servers.kickAndBan'),
           'member-action danger',
           () => {
             const ligneActions = bouton.parentElement;
@@ -558,14 +629,24 @@ el.membres.addEventListener('click', () => {
                 creerBouton(t('messages.cancel'), 'member-action', () =>
                   confirmation.replaceWith(ligneActions)
                 ),
-                creerBouton(t('servers.kick'), 'member-action danger', () =>
-                  expulser(false)
-                ),
-                creerBouton(
-                  t('servers.kickAndBan'),
-                  'member-action danger',
-                  () => expulser(true)
-                ),
+                ...(peutExpulser
+                  ? [
+                      creerBouton(
+                        t('servers.kick'),
+                        'member-action danger',
+                        () => expulser(false)
+                      ),
+                    ]
+                  : []),
+                ...(peutBannir
+                  ? [
+                      creerBouton(
+                        t('servers.kickAndBan'),
+                        'member-action danger',
+                        () => expulser(true)
+                      ),
+                    ]
+                  : []),
               ],
             });
             ligneActions.replaceWith(confirmation);
@@ -639,8 +720,12 @@ el.membres.addEventListener('click', () => {
     plus,
     bannis,
   ]);
+  el.dialogue.dataset.membresServeur = serveur.id;
   void chargerPage(0);
-  if (!serveur.parDefaut && ChatUiShared.peutModererServeur(monRole)) {
+  if (
+    !serveur.parDefaut &&
+    ChatUiShared.peutServeur(serveur, PERMISSIONS.BANNIR)
+  ) {
     window.electronAPI
       .listerBannis({ serveurId: serveur.id })
       .then((liste) => {
@@ -700,6 +785,11 @@ el.roomSettings?.addEventListener('click', () => {
     }),
     reserve.ligne,
     lectureSeule.ligne,
+    creerBouton(
+      t('roomSettings.permissions'),
+      'secondary-button full-width',
+      () => ouvrirPermissionsSalon(etat.serveurActif, salon)
+    ),
     creerBouton(t('roomSettings.save'), 'primary-button full-width', () => {
       const nom = champNom.value.trim();
       if (!nom) {
@@ -802,7 +892,7 @@ el.menuServeur?.addEventListener('click', () => {
   const role = roleActuel();
   const contenu = [];
 
-  if (ChatUiShared.peutGererServeur(role)) {
+  if (ChatUiShared.peutServeur(serveur, PERMISSIONS.GERER_SERVEUR)) {
     const champNom = creerEl('input', {
       attrs: { maxlength: '80', value: serveur.nom },
     });
@@ -829,11 +919,25 @@ el.menuServeur?.addEventListener('click', () => {
     );
   }
 
-  if (!serveur.parDefaut && ChatUiShared.peutGererServeur(role)) {
+  if (
+    !serveur.parDefaut &&
+    ChatUiShared.peutServeur(serveur, PERMISSIONS.GERER_SERVEUR)
+  ) {
     contenu.push(creerChoixIcone(serveur));
   }
 
-  if (!serveur.parDefaut && ChatUiShared.peutModererServeur(role)) {
+  if (ChatUiShared.peutServeur(serveur, PERMISSIONS.GERER_ROLES)) {
+    contenu.push(
+      creerBouton(t('servers.manageRoles'), 'secondary-button full-width', () =>
+        ouvrirGestionRoles(serveur)
+      )
+    );
+  }
+
+  if (
+    !serveur.parDefaut &&
+    ChatUiShared.peutServeur(serveur, PERMISSIONS.INVITER)
+  ) {
     contenu.push(
       creerBouton(
         t('servers.invitePeople'),
@@ -858,7 +962,7 @@ el.menuServeur?.addEventListener('click', () => {
     );
   }
 
-  if (!serveur.parDefaut && ChatUiShared.peutGererServeur(role)) {
+  if (!serveur.parDefaut && (role === 'proprietaire' || role === 'admin')) {
     contenu.push(
       creerBoutonConfirme(t('servers.delete'), t('servers.deleteConfirm'), () =>
         agir(async () => {
@@ -882,3 +986,476 @@ el.menuServeur?.addEventListener('click', () => {
   }
   ouvrirDialogue(serveur.nom, contenu);
 });
+
+const COULEURS_ROLE = [
+  0x3ddc97, 0x1abc9c, 0x3498db, 0x5865f2, 0x9b59b6, 0xe91e63, 0xe74c3c,
+  0xe67e22, 0xf1c40f, 0x95a5a6,
+];
+
+function creerSelecteurCouleur(couleurInitiale) {
+  let valeur = couleurInitiale ?? null;
+  const pastilles = [];
+  const personnalise = creerEl('input', {
+    classe: 'role-color-custom',
+    attrs: {
+      type: 'color',
+      value: ChatUiShared.couleurRole(valeur ?? COULEURS_ROLE[0]),
+      title: t('servers.colorCustom'),
+      'aria-label': t('servers.colorCustom'),
+    },
+  });
+  const apercu = creerEl('span', { classe: 'role-color-value' });
+  const afficher = () => {
+    for (const { bouton, couleur } of pastilles) {
+      bouton.setAttribute('aria-pressed', String(couleur === valeur));
+    }
+    const libre = valeur !== null && !COULEURS_ROLE.includes(valeur);
+    personnalise.classList.toggle('selected', libre);
+    if (valeur !== null) personnalise.value = ChatUiShared.couleurRole(valeur);
+    apercu.textContent =
+      valeur === null
+        ? t('servers.colorNone')
+        : ChatUiShared.couleurRole(valeur).toUpperCase();
+  };
+  const choisir = (couleur) => {
+    valeur = couleur;
+    afficher();
+  };
+  for (const couleur of [null, ...COULEURS_ROLE]) {
+    const hex = ChatUiShared.couleurRole(couleur);
+    const bouton = creerBouton(
+      '',
+      couleur === null ? 'role-color-swatch none' : 'role-color-swatch',
+      () => choisir(couleur)
+    );
+    const libelle = couleur === null ? t('servers.colorNone') : hex;
+    bouton.setAttribute('aria-label', libelle);
+    bouton.title = libelle;
+    if (hex) bouton.style.setProperty('--role-couleur', hex);
+    pastilles.push({ bouton, couleur });
+  }
+  personnalise.addEventListener('input', () =>
+    choisir(parseInt(personnalise.value.slice(1), 16))
+  );
+  afficher();
+  const element = creerEl('div', {
+    classe: 'role-color-picker',
+    attrs: { role: 'group', 'aria-label': t('servers.roleColor') },
+    enfants: [...pastilles.map(({ bouton }) => bouton), personnalise, apercu],
+  });
+  return { element, valeur: () => valeur };
+}
+
+function formulaireRole(serveur, role) {
+  const parDefaut = role?.parDefaut === true;
+  const champNom = creerEl('input', {
+    attrs: { maxlength: '50', value: role ? role.nom : '' },
+  });
+  champNom.disabled = parDefaut;
+  const couleur = creerSelecteurCouleur(role ? role.couleur : null);
+  const cases = Object.entries(PERMISSIONS).map(([cle, bit]) => {
+    const choix = creerCaseACocher(
+      t(`servers.permissions.${cle}`),
+      ChatUiShared.aPermission(role?.permissions ?? 0, bit)
+    );
+    choix.champ.disabled = !ChatUiShared.aPermission(
+      serveur.mesPermissions,
+      bit
+    );
+    choix.ligne.classList.add('role-permission');
+    return { bit, champ: choix.champ, ligne: choix.ligne };
+  });
+  const lire = () => {
+    const permissions = cases.reduce(
+      (total, { bit, champ }) => (champ.checked ? total | bit : total),
+      0
+    );
+    return {
+      ...(parDefaut ? {} : { nom: champNom.value.trim() }),
+      couleur: couleur.valeur(),
+      ...(role && permissions === role.permissions ? {} : { permissions }),
+    };
+  };
+  const elements = [
+    creerEl('div', {
+      classe: 'role-form-identity',
+      enfants: [
+        creerEl('label', {
+          classe: 'role-form-name',
+          enfants: [document.createTextNode(t('servers.roleName')), champNom],
+        }),
+        creerEl('div', {
+          classe: 'role-form-color',
+          enfants: [
+            creerEl('span', {
+              classe: 'role-form-label',
+              texte: t('servers.roleColor'),
+            }),
+            couleur.element,
+          ],
+        }),
+      ],
+    }),
+    creerEl('fieldset', {
+      classe: 'role-permissions',
+      enfants: [
+        creerEl('legend', { texte: t('servers.rolePermissions') }),
+        creerEl('div', {
+          classe: 'role-permission-grid',
+          enfants: cases.map(({ ligne }) => ligne),
+        }),
+      ],
+    }),
+  ];
+  return { elements, lire };
+}
+
+function ouvrirDialogueLarge(titre, contenu) {
+  el.dialogue.classList.add('dialog-large');
+  ouvrirDialogue(titre, contenu);
+}
+
+el.dialogue.addEventListener('close', () =>
+  el.dialogue.classList.remove('dialog-large')
+);
+
+function ouvrirGestionRoles(serveur) {
+  const roles = serveur.roles ?? [];
+  const ordre = roles
+    .filter((r) => !r.parDefaut)
+    .sort((a, b) => a.position - b.position)
+    .map((r) => r.id);
+  let deplacementEnCours = false;
+  const deplacer = (roleId, delta) => {
+    if (deplacementEnCours) return;
+    deplacementEnCours = true;
+    const ids = [...ordre];
+    const de = ids.indexOf(roleId);
+    [ids[de], ids[de + delta]] = [ids[de + delta], ids[de]];
+    return agir(
+      () => window.electronAPI.ordonnerRoles({ serveurId: serveur.id, ids }),
+      t('servers.roleUpdated'),
+      () => ouvrirGestionRoles(etat.serveurActif)
+    ).finally(() => {
+      deplacementEnCours = false;
+    });
+  };
+  const nomRole = (r) => (r.parDefaut ? t('servers.everyoneRole') : r.nom);
+  const ouvrirEdition = (r) => {
+    const formulaire = formulaireRole(serveur, r);
+    ouvrirDialogueLarge(nomRole(r), [
+      ...formulaire.elements,
+      creerBouton(t('roomSettings.save'), 'primary-button full-width', () => {
+        const valeurs = formulaire.lire();
+        if (valeurs.nom === '') return;
+        return agir(
+          () =>
+            window.electronAPI.modifierRole({
+              serveurId: serveur.id,
+              roleId: r.id,
+              ...valeurs,
+            }),
+          t('servers.roleUpdated')
+        );
+      }),
+    ]);
+  };
+  const lignes = roles.map((r) => {
+    const index = ordre.indexOf(r.id);
+    const pastille = creerEl('span', {
+      classe: 'profile-card-role-dot',
+      attrs: { 'aria-hidden': 'true' },
+    });
+    const hex = ChatUiShared.couleurRole(r.couleur);
+    const nom = creerEl('span', {
+      classe: 'member-name role-row-name',
+      enfants: [pastille, document.createTextNode(nomRole(r))],
+    });
+    if (hex) nom.style.setProperty('--role-couleur', hex);
+    const actions = [];
+    if (r.gerable) {
+      actions.push(
+        creerBouton(t('servers.editRole'), 'member-action', () =>
+          ouvrirEdition(r)
+        )
+      );
+      if (index >= 0 && index < ordre.length - 1) {
+        actions.push(
+          creerBouton('↑', 'member-action', () => deplacer(r.id, 1))
+        );
+      }
+      if (index > 0) {
+        actions.push(
+          creerBouton('↓', 'member-action', () => deplacer(r.id, -1))
+        );
+      }
+      if (!r.parDefaut && !r.moderateur) {
+        actions.push(
+          creerBoutonConfirme(
+            t('servers.deleteRole'),
+            t('servers.deleteRoleConfirm', { name: r.nom }),
+            () =>
+              agir(
+                () =>
+                  window.electronAPI.supprimerRole({
+                    serveurId: serveur.id,
+                    roleId: r.id,
+                  }),
+                t('servers.roleDeleted')
+              ),
+            'member-action danger'
+          )
+        );
+      }
+    }
+    return creerEl('div', {
+      classe: 'member-row role-row',
+      enfants: [
+        nom,
+        creerEl('div', { classe: 'member-actions', enfants: actions }),
+      ],
+    });
+  });
+  const nouveau = formulaireRole(serveur, null);
+  ouvrirDialogueLarge(t('servers.rolesTitle', { name: serveur.nom }), [
+    creerEl('div', {
+      classe: 'roles-layout',
+      enfants: [
+        creerEl('section', {
+          classe: 'roles-layout-list',
+          enfants: [
+            creerEl('h3', { texte: t('servers.rolesListTitle') }),
+            creerEl('div', { classe: 'member-list', enfants: lignes }),
+          ],
+        }),
+        creerEl('section', {
+          classe: 'roles-layout-form',
+          enfants: [
+            creerEl('h3', { texte: t('servers.newRole') }),
+            ...nouveau.elements,
+            creerBouton(
+              t('servers.createRole'),
+              'primary-button full-width',
+              () => {
+                const valeurs = nouveau.lire();
+                if (!valeurs.nom) return;
+                return agir(
+                  () =>
+                    window.electronAPI.creerRole({
+                      serveurId: serveur.id,
+                      ...valeurs,
+                    }),
+                  t('servers.roleCreated')
+                );
+              }
+            ),
+          ],
+        }),
+      ],
+    }),
+  ]);
+}
+
+const CLES_PERMISSION_SALON = {
+  1: 'VOIR_SALON',
+  2: 'ECRIRE',
+  4: 'GERER_MESSAGES',
+};
+
+function nomCibleSurcharge(cible) {
+  if (cible.role) {
+    return cible.role.parDefaut ? t('servers.everyoneRole') : cible.role.nom;
+  }
+  const nom = ChatUiShared.nomAffiche(
+    cible.utilisateur ?? utilisateur(cible.cibleId)
+  );
+  return nom
+    ? t('roomSettings.permissionsMember', { name: nom })
+    : t('roomSettings.permissionsUnknownMember');
+}
+
+function blocSurcharge(salon, cible) {
+  const choix = {};
+  const lignes = window.LogiqueInterface.BITS_SALON.map((bit) => {
+    const liste = creerEl('select', {
+      attrs: {
+        'aria-label': `${nomCibleSurcharge(cible)} · ${t(`servers.channelPermissions.${CLES_PERMISSION_SALON[bit]}`)}`,
+      },
+      enfants: ['heriter', 'autoriser', 'refuser'].map((valeur) =>
+        creerEl('option', {
+          texte: t(
+            `roomSettings.${{ heriter: 'inherit', autoriser: 'allow', refuser: 'deny' }[valeur]}`
+          ),
+          attrs: { value: valeur },
+        })
+      ),
+    });
+    liste.value = window.LogiqueInterface.choixSurcharge(cible.surcharge, bit);
+    choix[bit] = liste;
+    return creerEl('label', {
+      classe: 'channel-permission-row',
+      enfants: [
+        creerEl('span', {
+          texte: t(`servers.channelPermissions.${CLES_PERMISSION_SALON[bit]}`),
+        }),
+        liste,
+      ],
+    });
+  });
+  const enregistrer = (valeurs) =>
+    agir(
+      () =>
+        window.electronAPI.definirSurchargeSalon({
+          salonId: salon.id,
+          type: cible.type,
+          cibleId: cible.cibleId,
+          ...valeurs,
+        }),
+      t('roomSettings.permissionsSaved'),
+      () =>
+        ouvrirPermissionsSalon(
+          etat.serveurActif,
+          etat.salons.find((s) => s.id === salon.id)
+        )
+    );
+  const titre = creerEl('h3', {
+    classe: 'role-row-name',
+    enfants: [
+      creerEl('span', {
+        classe: 'profile-card-role-dot',
+        attrs: { 'aria-hidden': 'true' },
+      }),
+      document.createTextNode(nomCibleSurcharge(cible)),
+    ],
+  });
+  const hex = ChatUiShared.couleurRole(cible.role?.couleur ?? null);
+  if (hex) titre.style.setProperty('--role-couleur', hex);
+  const actions = [
+    creerBouton(t('roomSettings.save'), 'member-action', () =>
+      enregistrer(
+        window.LogiqueInterface.surchargeDepuisChoix(
+          Object.fromEntries(
+            Object.entries(choix).map(([bit, liste]) => [bit, liste.value])
+          )
+        )
+      )
+    ),
+  ];
+  if (cible.surcharge) {
+    actions.push(
+      creerBouton(
+        t('roomSettings.permissionsClear'),
+        'member-action danger',
+        () => enregistrer({ autoriser: 0, refuser: 0 })
+      )
+    );
+  }
+  return creerEl('section', {
+    classe: 'channel-permission-target',
+    enfants: [
+      titre,
+      ...lignes,
+      creerEl('div', { classe: 'member-actions', enfants: actions }),
+    ],
+  });
+}
+
+function ouvrirPermissionsSalon(serveur, salon) {
+  if (!serveur || !salon) return;
+  const cibles = window.LogiqueInterface.ciblesSurcharges(
+    serveur,
+    salon.surcharges
+  );
+  const grille = creerEl('div', {
+    classe: 'channel-permissions',
+    enfants: cibles.map((cible) => blocSurcharge(salon, cible)),
+  });
+  ouvrirDialogueLarge(
+    t('roomSettings.permissionsTitle', { name: nomSalon(salon) }),
+    [
+      creerEl('p', {
+        classe: 'dialog-hint',
+        texte: t('roomSettings.permissionsHint'),
+      }),
+      ...(salon.surcharges?.length
+        ? []
+        : [
+            creerEl('p', {
+              classe: 'dialog-hint',
+              texte: t('roomSettings.permissionsNone'),
+            }),
+          ]),
+      grille,
+      ajoutMembreSurcharge(serveur, salon, cibles, grille),
+    ]
+  );
+}
+
+const PAGES_MEMBRES_SURCHARGE = 20;
+
+function ajoutMembreSurcharge(serveur, salon, cibles, grille) {
+  const choix = creerEl('select', {
+    attrs: { 'aria-label': t('roomSettings.permissionsChooseMember') },
+    enfants: [
+      creerEl('option', {
+        texte: t('roomSettings.permissionsChooseMember'),
+        attrs: { value: '' },
+      }),
+    ],
+  });
+  const membres = new Map();
+  const ajouter = creerBouton(
+    t('roomSettings.permissionsAddMember'),
+    'secondary-button',
+    () => {
+      const membre = membres.get(choix.value);
+      if (!membre) return;
+      choix.selectedOptions[0].remove();
+      choix.value = '';
+      grille.appendChild(
+        blocSurcharge(salon, {
+          type: 'membre',
+          cibleId: membre.id,
+          role: null,
+          surcharge: null,
+          utilisateur: membre,
+        })
+      );
+    }
+  );
+  const dejaRegles = new Set(
+    cibles.filter((c) => c.type === 'membre').map((c) => c.cibleId)
+  );
+  (async () => {
+    let decalage = 0;
+    for (
+      let page = 0;
+      decalage !== null && page < PAGES_MEMBRES_SURCHARGE;
+      page += 1
+    ) {
+      const resultat = await window.electronAPI.obtenirMembresServeur({
+        serveurId: serveur.id,
+        decalage,
+      });
+      const connus = new Map(resultat.utilisateurs.map((u) => [u.id, u]));
+      for (const { utilisateurId } of resultat.membres) {
+        if (dejaRegles.has(utilisateurId) || membres.has(utilisateurId)) {
+          continue;
+        }
+        const membre = connus.get(utilisateurId) ?? { id: utilisateurId };
+        membres.set(utilisateurId, membre);
+        choix.appendChild(
+          creerEl('option', {
+            texte: ChatUiShared.nomAffiche(membre) || utilisateurId,
+            attrs: { value: utilisateurId },
+          })
+        );
+      }
+      decalage = resultat.suivant ?? null;
+    }
+  })().catch((erreur) => notifier(messageErreur(erreur), true));
+  return creerEl('div', {
+    classe: 'channel-permission-add',
+    enfants: [choix, ajouter],
+  });
+}

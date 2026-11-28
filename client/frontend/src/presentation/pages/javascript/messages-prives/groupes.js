@@ -784,10 +784,7 @@
     auteur.textContent = nomAuteur(message.auteurId);
     const heure = document.createElement('span');
     heure.className = 'timestamp';
-    heure.textContent = new Date(message.envoi).toLocaleTimeString(
-      ChatUiShared.localeApp(),
-      { hour: '2-digit', minute: '2-digit' }
-    );
+    heure.textContent = ChatUiShared.heureMessage(message.envoi);
     meta.append(auteur, heure);
     if (message.modifie) {
       const modifie = document.createElement('span');

@@ -969,6 +969,21 @@ body {
   }
 }
 
+.assistant-blocs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.assistant-blocs[hidden] {
+  display: none;
+}
+
+.assistant-blocs .section-footer {
+  align-self: stretch;
+}
+
 .editeur-couleurs {
   display: grid;
   gap: 12px;

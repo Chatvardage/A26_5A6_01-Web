@@ -129,6 +129,7 @@ export function LoginPage({
         </label>
         <input
           id="identifiant-input"
+          aria-describedby={erreurSoumission ? 'connexion-erreur' : undefined}
           name="identifiant"
           type="text"
           autoComplete="username"
@@ -144,6 +145,7 @@ export function LoginPage({
         </label>
         <input
           id="mot-de-passe-input"
+          aria-describedby={erreurSoumission ? 'connexion-erreur' : undefined}
           name="motDePasse"
           type="password"
           autoComplete="current-password"
@@ -154,6 +156,7 @@ export function LoginPage({
 
         {erreurSoumission && (
           <p
+            id="connexion-erreur"
             className="field-message"
             role="status"
             aria-live="polite"

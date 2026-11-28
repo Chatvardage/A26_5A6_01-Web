@@ -93,6 +93,8 @@ function appliquerPreferences(nouvelles) {
   NotifPrefs.definirMode(utilisateurActuelId, nouvelles.modeNotification);
 }
 
+const INTERVALLE_NON_LUS_GROUPES_MS = 10_000;
+
 async function initialiser() {
   await I18n.initialiserDepuisElectronAPI(window.electronAPI);
   appliquerTraductionsStatiques();
@@ -114,6 +116,9 @@ async function initialiser() {
     if (cible?.type === 'salon' && cible.id) salonActifId = cible.id;
     await NotifPrefs.chargerNonLus(window.electronAPI);
     await actualiser();
+    window.setInterval(() => {
+      if (!superpositionNotifie()) void actualiserNonLusGroupesPrives();
+    }, INTERVALLE_NON_LUS_GROUPES_MS);
     if (cible?.type === 'ajout-serveur') el.creerRail.click();
     if (cible?.type === 'invitations') el.invitations.click();
   } catch (erreur) {

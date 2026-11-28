@@ -101,9 +101,10 @@ module.exports = {
         const horsLigneRecent =
           Date.now() - (this.horsLigneTempsReel.get(id) ?? 0) <
           DUREE_PRIORITE_HORS_LIGNE_MS;
-        const confirmeEnLigne = this.enLigneTempsReel
-          ? this.enLigneTempsReel.has(id)
-          : !horsLigneRecent;
+        const confirmeEnLigne =
+          this.enLigneTempsReel && this.presencesSuivies?.has(id)
+            ? this.enLigneTempsReel.has(id)
+            : !horsLigneRecent;
         const statut =
           profil?.actif && confirmeEnLigne ? 'en-ligne' : 'hors-ligne';
         if (this.presences[id] !== statut) {
@@ -124,7 +125,8 @@ module.exports = {
         pseudo: this.utilisateursConnus.get(id).pseudo,
         alias: this.profilsPublics.get(id)?.alias ?? null,
         avatar: this.profilsPublics.get(id)?.avatar ?? null,
-        present: this.presences[id] === 'en-ligne',
+        present:
+          id in this.presences ? this.presences[id] === 'en-ligne' : null,
       }))
       .sort((a, b) =>
         (a.alias || a.pseudo).localeCompare(b.alias || b.pseudo, undefined, {
