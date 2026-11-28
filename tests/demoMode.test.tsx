@@ -19,7 +19,7 @@ describe('mode démo', () => {
     ouvrir('/?demo');
     render(<App />);
     expect(screen.getByRole('note')).toHaveTextContent('Mode démo');
-    const [lien] = await screen.findAllByRole('link', { name: /^Télécharger Chatvardage/ });
+    const [lien] = await screen.findAllByRole('link', { name: /^Télécharger/ });
     expect(fireEvent.click(lien as HTMLElement)).toBe(false);
     expect(fireEvent.click(screen.getByRole('heading', { name: 'Téléchargements' }))).toBe(true);
     expect(fetch).not.toHaveBeenCalled();
