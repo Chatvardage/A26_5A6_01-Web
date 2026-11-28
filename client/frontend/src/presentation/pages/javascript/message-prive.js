@@ -117,7 +117,6 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   window.electronAPI.onProfilsPublicsChange?.(async () => {
     await refreshConversations({ conserverPositionScroll: true });
-    await window.groupesPrivesDm?.actualiserProfils?.();
   });
 
   window.electronAPI.onPreferencesChange(async (nouvelles) => {

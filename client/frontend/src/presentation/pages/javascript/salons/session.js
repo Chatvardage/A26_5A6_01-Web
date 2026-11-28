@@ -88,7 +88,7 @@ async function initialiserUtilisateurCourant() {
 function appliquerPreferences(nouvelles) {
   if (!nouvelles) return;
   preferences = nouvelles;
-  ThemeManager.appliquerTheme(nouvelles.theme);
+  ThemeManager.appliquerTheme(nouvelles.theme, nouvelles.couleursPerso);
   if (nouvelles.langue) I18n.definirLangueActuelle(nouvelles.langue);
   NotifPrefs.definirMode(utilisateurActuelId, nouvelles.modeNotification);
 }

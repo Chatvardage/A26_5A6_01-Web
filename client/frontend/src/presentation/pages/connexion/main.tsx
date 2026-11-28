@@ -14,6 +14,7 @@ import { PseudoChoicePage } from './PseudoChoicePage';
 import { MotPasseOubliePage } from './MotPasseOubliePage';
 import { LANGUE_PAR_DEFAUT } from '../../../i18n/i18n-web';
 import { genererPseudoParDefaut } from '../../../domain/entities/Utilisateur';
+import { initialiserThemeConnexion } from './theme-connexion';
 
 function nettoyerPrefixeIpc(err: unknown): string {
   if (!(err instanceof Error)) return '';
@@ -85,15 +86,6 @@ function App() {
       .then((langueConfirmee) => {
         setLangue(langueConfirmee);
         document.documentElement.lang = langueConfirmee;
-      })
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    window.electronAPI
-      .obtenirTheme()
-      .then((themeResolu) => {
-        document.documentElement.dataset.theme = themeResolu;
       })
       .catch(() => {});
   }, []);
@@ -191,8 +183,14 @@ function App() {
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Élément #root introuvable dans index.html');
 
-ReactDOM.createRoot(rootEl).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+void initialiserThemeConnexion(
+  window.electronAPI,
+  window.localStorage,
+  document.documentElement
+).finally(() => {
+  ReactDOM.createRoot(rootEl).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>
+  );
+});

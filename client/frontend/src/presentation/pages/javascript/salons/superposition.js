@@ -6,15 +6,24 @@ function ouvrirSuperposition(page) {
     fermerSuperposition();
     return;
   }
-  // Toujours recharger : la page doit relire la cible de navigation (une
-  // autre conversation privée demandée alors que la page est déjà ouverte).
   elSuperposition.setAttribute('src', page);
   superpositionOuverte = true;
   elSuperposition.hidden = false;
   document.body.classList.add('superposition-ouverte');
 }
 
-/** Les messages privés notifient eux-mêmes ; le profil, non. */
+function reserverPlaceBarreVocale() {
+  const page = elSuperposition?.contentDocument?.documentElement;
+  const barre = document.querySelector('#vocal-bar');
+  if (!page || !barre) return;
+  page.style.setProperty(
+    '--barre-vocale-par-dessus',
+    superpositionOuverte && !barre.hidden ? `${barre.offsetHeight}px` : '0px'
+  );
+}
+
+elSuperposition?.addEventListener('load', reserverPlaceBarreVocale);
+
 function superpositionNotifie() {
   return (
     superpositionOuverte &&

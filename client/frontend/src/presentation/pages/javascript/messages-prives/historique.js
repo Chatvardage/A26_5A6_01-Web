@@ -2,6 +2,7 @@ function notifier(message, erreur = false) {
   if (!toastElement) {
     return;
   }
+  window.ChatUiShared.mettreAuPremierPlan(toastElement);
   toastElement.textContent = message;
   toastElement.classList.toggle('error', erreur);
   toastElement.classList.add('visible');

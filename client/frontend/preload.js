@@ -76,7 +76,7 @@ window.addEventListener('DOMContentLoaded', () => {
   barre.className = 'app-titlebar';
   const titre = document.createElement('span');
   titre.className = 'app-titlebar-title';
-  titre.textContent = 'ChatVardage';
+  titre.textContent = 'Chatvardage';
   barre.appendChild(titre);
 
   if (process.platform === 'darwin') {
@@ -283,7 +283,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   obtenirLangueParDefaut: () => ipcRenderer.invoke('i18n:langue-par-defaut'),
 
   obtenirTheme: () => ipcRenderer.invoke('theme:obtenir'),
-  definirTheme: (theme) => ipcRenderer.invoke('theme:definir', { theme }),
+  obtenirThemeComplet: () => ipcRenderer.invoke('theme:obtenir-complet'),
+  obtenirCatalogueThemes: () => ipcRenderer.invoke('theme:catalogue'),
+  apercuTheme: (couleursPerso) =>
+    ipcRenderer.invoke('theme:apercu', { couleursPerso }),
+  definirTheme: (theme, couleursPerso) =>
+    ipcRenderer.invoke('theme:definir', { theme, couleursPerso }),
   obtenirThemeParDefaut: () => ipcRenderer.invoke('theme:par-defaut'),
 
   obtenirEtatSalons: ({ serveurId, salonId } = {}) =>

@@ -1,8 +1,19 @@
-async function agir(action, message) {
+async function agir(action, message, rouvrir) {
+  const titre = el.titreDialogue.textContent;
   try {
     await action();
-    el.dialogue.close();
+    if (!rouvrir) el.dialogue.close();
     await actualiser();
+    if (rouvrir && el.dialogue.open && el.titreDialogue.textContent === titre) {
+      rouvrir();
+      if (!el.dialogue.contains(document.activeElement)) {
+        const focusable = 'input:not([disabled]), button:not([disabled])';
+        (
+          el.contenuDialogue.querySelector(focusable) ??
+          el.dialogue.querySelector(focusable)
+        )?.focus();
+      }
+    }
     if (message) notifier(message);
   } catch (erreur) {
     notifier(messageErreur(erreur), true);
@@ -247,6 +258,8 @@ el.inviter.addEventListener('click', () => {
   const serveur = etat.serveurActif;
   if (!serveur) return;
   const membreIds = new Set();
+  const invites = new Set(serveur.invitations);
+  const enCours = new Set();
   const avecAppartenance = async (utilisateurs) => {
     try {
       const membres = await window.electronAPI.membresParmi({
@@ -260,7 +273,7 @@ el.inviter.addEventListener('click', () => {
   const statutDans = (user) =>
     membreIds.has(user.id)
       ? 'membre'
-      : serveur.invitations.includes(user.id)
+      : invites.has(user.id) || enCours.has(user.id)
         ? 'invite'
         : null;
 
@@ -282,15 +295,46 @@ el.inviter.addEventListener('click', () => {
       }
       return { libelle: t('channels.invite') };
     },
-    surChoix: (user) =>
-      agir(
-        () =>
-          window.electronAPI.inviterAuServeur({
-            serveurId: serveur.id,
-            utilisateurId: user.id,
-          }),
-        t('channels.invitationSent')
-      ),
+    surChoix: (user) => {
+      const actionDe = () =>
+        el.contenuDialogue.querySelector(
+          `.user-choice[data-user-id="${CSS.escape(user.id)}"] .user-choice-action`
+        );
+      const marquer = (cle, desactive) => {
+        const action = actionDe();
+        if (!action) return;
+        const libelle = t(cle);
+        action.textContent = libelle;
+        action.disabled = desactive;
+        action.setAttribute(
+          'aria-label',
+          `${libelle} · ${ChatUiShared.nomAffiche(user)}`
+        );
+      };
+      const bouton = actionDe();
+      if (bouton) bouton.disabled = true;
+      enCours.add(user.id);
+      return agir(
+        async () => {
+          try {
+            await window.electronAPI.inviterAuServeur({
+              serveurId: serveur.id,
+              utilisateurId: user.id,
+            });
+          } catch (erreur) {
+            enCours.delete(user.id);
+            marquer('channels.invite', false);
+            throw erreur;
+          }
+        },
+        t('channels.invitationSent'),
+        () => {
+          invites.add(user.id);
+          enCours.delete(user.id);
+          marquer('channels.alreadyInvited', true);
+        }
+      );
+    },
     messageAucuneSuggestion: t('channels.noInviteSuggestions'),
   });
 
@@ -357,7 +401,8 @@ function repondreInvitation(serveurId, accepter) {
     },
     accepter
       ? t('channels.invitationAccepted')
-      : t('channels.invitationDeclined')
+      : t('channels.invitationDeclined'),
+    accepter ? undefined : () => el.invitations.click()
   );
 }
 
@@ -370,6 +415,7 @@ el.membres.addEventListener('click', () => {
   const serveur = etat.serveurActif;
   if (!serveur) return;
   const monRole = roleActuel();
+  const rouvrirMembres = () => el.membres.click();
 
   const liste = creerEl('div', { classe: 'member-list' });
   const plus = creerBouton(
@@ -476,7 +522,8 @@ el.membres.addEventListener('click', () => {
                     utilisateurId,
                     role: promouvoir ? 'moderateur' : 'membre',
                   }),
-                t('servers.roleUpdated')
+                t('servers.roleUpdated'),
+                rouvrirMembres
               )
           )
         );
@@ -494,7 +541,8 @@ el.membres.addEventListener('click', () => {
                 utilisateurId,
                 bannir,
               }),
-            t(bannir ? 'servers.banned' : 'servers.kicked')
+            t(bannir ? 'servers.banned' : 'servers.kicked'),
+            rouvrirMembres
           );
         const bouton = creerBouton(
           t('servers.kick'),
@@ -614,7 +662,8 @@ el.membres.addEventListener('click', () => {
                         serveurId: serveur.id,
                         utilisateurId: ban.utilisateurId,
                       }),
-                    t('servers.unbanned')
+                    t('servers.unbanned'),
+                    rouvrirMembres
                   )
                 ),
               ],
@@ -703,7 +752,12 @@ function creerChoixIcone(serveur) {
     agir(
       () =>
         window.electronAPI.modifierServeur({ serveurId: serveur.id, icone }),
-      message
+      message,
+      () => {
+        const actuel = etat.serveurActif;
+        if (actuel?.id === serveur.id)
+          champ.replaceWith(creerChoixIcone(actuel));
+      }
     );
   fichier.addEventListener('change', async () => {
     const choisi = fichier.files?.[0];
@@ -730,7 +784,7 @@ function creerChoixIcone(serveur) {
       )
     );
   }
-  return creerEl('div', {
+  const champ = creerEl('div', {
     classe: 'server-icon-field',
     enfants: [
       creerEl('span', { texte: t('servers.icon') }),
@@ -739,6 +793,7 @@ function creerChoixIcone(serveur) {
       fichier,
     ],
   });
+  return champ;
 }
 
 el.menuServeur?.addEventListener('click', () => {

@@ -40,6 +40,16 @@ declare global {
       obtenirLangue: () => Promise<string>;
       definirLangue: (langue: string) => Promise<string>;
       obtenirTheme: () => Promise<string>;
+      obtenirThemeComplet: () => Promise<{
+        theme: string;
+        couleursPerso: {
+          base: 'sombre' | 'clair';
+          jetons: Record<string, string>;
+        } | null;
+        base: 'sombre' | 'clair';
+        jetons: Record<string, string | string[]>;
+        variables: Record<string, string>;
+      }>;
       definirTheme: (theme: string) => Promise<string>;
 
       allerALaConnexion: () => Promise<void>;

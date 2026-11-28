@@ -140,30 +140,35 @@ body {
 
 .friends-actions {
   display: flex;
-
-  gap: 8px;
-
-  padding: 12px;
+  gap: 4px;
+  margin: 12px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg-panel-alt);
 }
 
 .friends-actions button {
   flex: 1;
-
+  min-height: 30px;
   border: none;
-
-  padding: 8px;
-
-  color: var(--text-primary);
-
-  background: var(--bg-panel-alt);
-
-  border-radius: 8px;
-
+  padding: 4px 8px;
+  color: var(--text-muted);
+  background: transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.friends-actions .active {
-  background: var(--bg-bubble);
+.friends-actions button:hover {
+  color: var(--text-primary);
+}
+
+.friends-actions .active,
+.friends-actions .active:hover {
+  color: var(--on-primary);
+  background: var(--primary);
 }
 
 .conversation-more {
@@ -214,7 +219,7 @@ body {
 
   display: grid;
   place-items: center;
-  color: #ffffff;
+  color: var(--on-primary);
   font-weight: 700;
   user-select: none;
 
@@ -302,7 +307,7 @@ body {
 
 .user-status {
   font-size: 0.8rem;
-  color: var(--online);
+  color: var(--texte-en-ligne);
 }
 
 .user-status.offline {
@@ -351,6 +356,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+
+.message-row .avatar:not(.has-photo) {
+  color: var(--text-primary);
 }
 
 .message-row .avatar::after {
@@ -448,7 +457,7 @@ body {
 
 #composer button:hover,
 #private-group-composer button:hover {
-  color: var(--accent-start);
+  color: var(--texte-accent);
 }
 
 #composer input,
@@ -823,7 +832,7 @@ body {
 }
 
 .user-choice.group-choice-selected .user-choice-action {
-  color: var(--accent-start);
+  color: var(--texte-accent);
 }
 
 #private-group-members-view .member-row {

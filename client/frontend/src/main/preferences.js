@@ -1,10 +1,9 @@
-const { Menu } = require('electron');
+const { app, Menu } = require('electron');
 const { LANGUE_PAR_DEFAUT, LANGUES_SUPPORTEES } = require('../i18n/i18n.js');
 const translations = require('../i18n/translations.json');
 const {
   etat,
   THEME_PAR_DEFAUT,
-  THEMES_SUPPORTEES,
   MODES_NOTIFICATION,
   envoyerVersRenderer,
 } = require('./contexte');
@@ -12,10 +11,24 @@ const { chatGateway } = require('./gateway');
 const { exposerCanal } = require('./securite');
 const { buildMenu } = require('./menu');
 const { couleurFondFenetre } = require('./fenetre');
+const {
+  estThemeSupporte,
+  sontCouleursPersoAcceptees,
+  themeComplet,
+  catalogueThemes,
+  apercuCouleurs,
+  lireApparenceLocale,
+  ecrireApparenceLocale,
+} = require('./apparence');
+
+const apparenceLocale = lireApparenceLocale(app.getPath('userData'));
+etat.themeActuel = apparenceLocale.theme;
+etat.couleursPersoActuelles = apparenceLocale.couleursPerso;
 
 function preferencesCourantes() {
   return {
     theme: etat.themeActuel,
+    couleursPerso: etat.couleursPersoActuelles,
     langue: etat.langueActuelle,
     modeNotification: etat.modeNotificationActuel,
     alias: etat.aliasActuel,
@@ -27,13 +40,31 @@ function diffuserPreferences() {
   envoyerVersRenderer('preferences:change', preferencesCourantes());
 }
 
-function appliquerPreferencesLocales(donnees) {
-  if (THEMES_SUPPORTEES.includes(donnees.theme)) {
-    etat.themeActuel = donnees.theme;
-    if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-      etat.mainWindow.setBackgroundColor(couleurFondFenetre());
-    }
+function appliquerApparence(donnees) {
+  const avant = JSON.stringify([etat.themeActuel, etat.couleursPersoActuelles]);
+  if (estThemeSupporte(donnees.theme)) etat.themeActuel = donnees.theme;
+  if (
+    'couleursPerso' in donnees &&
+    sontCouleursPersoAcceptees(donnees.couleursPerso)
+  ) {
+    etat.couleursPersoActuelles = donnees.couleursPerso;
   }
+  if (
+    avant === JSON.stringify([etat.themeActuel, etat.couleursPersoActuelles])
+  ) {
+    return;
+  }
+  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
+    etat.mainWindow.setBackgroundColor(couleurFondFenetre());
+  }
+  ecrireApparenceLocale(app.getPath('userData'), {
+    theme: etat.themeActuel,
+    couleursPerso: etat.couleursPersoActuelles,
+  });
+}
+
+function appliquerPreferencesLocales(donnees) {
+  appliquerApparence(donnees);
   if (
     LANGUES_SUPPORTEES.includes(donnees.langue) &&
     donnees.langue !== etat.langueActuelle
@@ -130,10 +161,24 @@ exposerCanal('i18n:dictionnaires', () => translations);
 exposerCanal('i18n:langue-par-defaut', () => LANGUE_PAR_DEFAUT);
 
 exposerCanal('theme:obtenir', () => etat.themeActuel);
-exposerCanal('theme:definir', ({ theme }) => {
-  if (THEMES_SUPPORTEES.includes(theme)) {
-    appliquerPreferencesLocales({ theme });
-    persisterPreferenceEnArrierePlan({ theme });
+exposerCanal('theme:catalogue', () => catalogueThemes());
+exposerCanal('theme:apercu', ({ couleursPerso }) =>
+  apercuCouleurs(couleursPerso)
+);
+exposerCanal('theme:obtenir-complet', () =>
+  themeComplet(etat.themeActuel, etat.couleursPersoActuelles)
+);
+exposerCanal('theme:definir', ({ theme, couleursPerso }) => {
+  const donnees = {};
+  if (theme !== undefined) donnees.theme = theme;
+  if (couleursPerso !== undefined) donnees.couleursPerso = couleursPerso;
+  const valide =
+    Object.keys(donnees).length > 0 &&
+    (theme === undefined || estThemeSupporte(theme)) &&
+    (couleursPerso === undefined || sontCouleursPersoAcceptees(couleursPerso));
+  if (valide) {
+    appliquerPreferencesLocales(donnees);
+    persisterPreferenceEnArrierePlan(donnees);
   }
   return etat.themeActuel;
 });

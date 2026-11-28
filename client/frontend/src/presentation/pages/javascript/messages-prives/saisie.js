@@ -9,7 +9,9 @@ async function ouvrirConversationAvec(user) {
     state.activeConversationId = conversation.id;
     state.currentFilter = 'all';
     filterButtons.forEach((item) => {
-      item.classList.toggle('active', item.dataset.filter === 'all');
+      const actif = item.dataset.filter === 'all';
+      item.classList.toggle('active', actif);
+      item.setAttribute('aria-pressed', String(actif));
     });
     await refreshConversations();
   } catch (erreur) {
@@ -104,6 +106,7 @@ function brancherFiltres() {
       state.currentFilter = button.dataset.filter ?? 'all';
       filterButtons.forEach((item) => {
         item.classList.toggle('active', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
       });
 
       const visible = getFilteredConversations();

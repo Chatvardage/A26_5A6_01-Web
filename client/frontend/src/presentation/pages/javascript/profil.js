@@ -17,6 +17,8 @@ const I18n =
     };
   })();
 const t = I18n.t;
+const SelecteurThemes = window.SelecteurThemes;
+const EditeurCouleurs = window.EditeurCouleurs;
 const appliquerTraductionsStatiques = I18n.appliquerTraductionsStatiques;
 const messageErreur = I18n.messageErreur;
 
@@ -157,46 +159,428 @@ window.addEventListener('DOMContentLoaded', async () => {
       .forEach((radio) => (radio.checked = radio.value === valeur));
   }
 
+  let catalogueThemes = [];
+  let modeAffiche = 'sombre';
+  let apercuEnCours = false;
+  let editeurBloque = false;
+  const SELECTEUR_BLOCABLE =
+    '#editeur-couleurs input, #editeur-couleurs button, #theme-grid input, input[name="themeMode"]';
+
+  function appliquerBlocage() {
+    document
+      .querySelectorAll(SELECTEUR_BLOCABLE)
+      .forEach((element) => (element.disabled = editeurBloque));
+  }
+  let rafraichirTextesEditeur = () => {};
+
+  function afficherSelecteurTheme() {
+    const grille = $('theme-grid');
+    if (!grille) return;
+    SelecteurThemes.afficherGrille(grille, {
+      catalogue: catalogueThemes,
+      mode: modeAffiche,
+      themeActuel: preferences?.theme,
+      t,
+    });
+    cocher('themeMode', modeAffiche);
+    if (editeurBloque) appliquerBlocage();
+  }
+
   function afficherPreferences(nouvelles) {
     const avatarChange = nouvelles.avatar !== preferences?.avatar;
+    if (
+      nouvelles.theme !== preferences?.theme ||
+      JSON.stringify(nouvelles.couleursPerso ?? null) !==
+        JSON.stringify(preferences?.couleursPerso ?? null)
+    ) {
+      modeAffiche = SelecteurThemes.modeDuTheme(
+        nouvelles.theme,
+        nouvelles.couleursPerso
+      );
+    }
     preferences = nouvelles;
     if (avatarChange) afficherEntete();
-    ThemeManager.appliquerTheme(nouvelles.theme);
+    if (!apercuEnCours) {
+      ThemeManager.appliquerTheme(nouvelles.theme, nouvelles.couleursPerso);
+    }
     if (nouvelles.langue && nouvelles.langue !== I18n.obtenirLangue()) {
       I18n.definirLangueActuelle(nouvelles.langue);
       appliquerTraductionsStatiques();
       document
         .querySelectorAll('.field-message')
         .forEach((message) => afficherMessageChamp(message, '', 'ok'));
+      rafraichirTextesEditeur();
       afficherEntete();
       afficherBoutonSupprimer();
     }
-    cocher('theme', nouvelles.theme);
+    afficherSelecteurTheme();
     cocher('langue', nouvelles.langue);
     cocher('modeNotification', nouvelles.modeNotification);
   }
 
-  for (const nom of ['theme', 'langue', 'modeNotification']) {
-    document.querySelectorAll(`input[name="${nom}"]`).forEach((radio) => {
-      radio.addEventListener('change', async () => {
-        const precedentes = { ...preferences };
-        afficherPreferences({ ...preferences, [nom]: radio.value });
-        try {
-          afficherPreferences(
-            await window.electronAPI.modifierPreferences({ [nom]: radio.value })
-          );
-          notifier(t('profile.preferencesUpdated'));
-        } catch (erreur) {
-          afficherPreferences(precedentes);
-          notifier(messageErreur(erreur), true);
+  let preferencesConfirmees = null;
+  let chaineEnregistrements = Promise.resolve();
+
+  function enregistrerPreferences(modifications) {
+    const envoi = chaineEnregistrements.then(() =>
+      window.electronAPI.modifierPreferences(modifications)
+    );
+    chaineEnregistrements = envoi.catch(() => {});
+    return envoi;
+  }
+  let enregistrementEnCours = null;
+  let modificationsEnAttente = null;
+  let envoiEnCours = null;
+
+  function confirmerPreferences(nouvelles) {
+    preferencesConfirmees = nouvelles;
+    afficherPreferences({
+      ...nouvelles,
+      ...envoiEnCours,
+      ...modificationsEnAttente,
+    });
+  }
+
+  async function enregistrerEnAttente() {
+    let erreurNonSignalee = null;
+    while (modificationsEnAttente) {
+      const envoi = modificationsEnAttente;
+      envoiEnCours = envoi;
+      modificationsEnAttente = null;
+      try {
+        preferencesConfirmees = await enregistrerPreferences(envoi);
+      } catch (erreur) {
+        const perdus = Object.keys(envoi).filter(
+          (nom) => !(modificationsEnAttente && nom in modificationsEnAttente)
+        );
+        if (perdus.length > 0) {
+          erreurNonSignalee = erreur;
+          const retour = {};
+          for (const nom of perdus) retour[nom] = preferencesConfirmees?.[nom];
+          afficherPreferences({ ...preferences, ...retour });
         }
+      }
+    }
+    envoiEnCours = null;
+    enregistrementEnCours = null;
+    if (preferencesConfirmees) confirmerPreferences(preferencesConfirmees);
+    if (erreurNonSignalee) notifier(messageErreur(erreurNonSignalee), true);
+    else notifier(t('profile.preferencesUpdated'));
+  }
+
+  function changerPreference(nom, valeur) {
+    afficherPreferences({ ...preferences, [nom]: valeur });
+    modificationsEnAttente = { ...modificationsEnAttente, [nom]: valeur };
+    enregistrementEnCours ??= enregistrerEnAttente();
+    return enregistrementEnCours;
+  }
+
+  for (const nom of ['langue', 'modeNotification']) {
+    document.querySelectorAll(`input[name="${nom}"]`).forEach((radio) => {
+      radio.addEventListener('change', () => {
+        void changerPreference(nom, radio.value);
       });
     });
   }
 
+  $('theme-grid')?.addEventListener('click', (evenement) => {
+    if (
+      evenement.target.value === SelecteurThemes.THEME_PERSONNALISE &&
+      preferences?.theme === SelecteurThemes.THEME_PERSONNALISE
+    ) {
+      void ouvrirEditeur();
+    }
+  });
+
+  $('theme-grid')?.addEventListener('change', (evenement) => {
+    if (evenement.target.name !== 'theme') return;
+    if (evenement.target.value === SelecteurThemes.THEME_PERSONNALISE) {
+      cocher('theme', preferences?.theme);
+      void ouvrirEditeur();
+      return;
+    }
+    void fermerEditeur();
+    void changerPreference('theme', evenement.target.value);
+  });
+
+  const editeur = {
+    section: $('editeur-couleurs'),
+    avertissements: $('editeur-avertissements'),
+    erreur: $('editeur-erreur'),
+    enregistrer: $('editeur-enregistrer'),
+    champs: [...document.querySelectorAll('#editeur-couleurs [data-jeton]')],
+    depart: null,
+    etat: null,
+    avertissementsCourants: [],
+    erreurCourante: null,
+    numeroApercu: 0,
+    numeroOuverture: 0,
+  };
+
+  function afficherErreurEditeur(erreur) {
+    editeur.erreurCourante = erreur;
+    if (!editeur.erreur) return;
+    editeur.erreur.hidden = !erreur;
+    editeur.erreur.textContent = !erreur
+      ? ''
+      : erreur.cle
+        ? t(erreur.cle)
+        : messageErreur(erreur.erreur);
+    editeur.erreur.classList.toggle('error', Boolean(erreur));
+  }
+
+  function afficherAvertissements() {
+    if (!editeur.avertissements) return;
+    editeur.avertissements.replaceChildren(
+      ...EditeurCouleurs.messagesAvertissement(
+        editeur.avertissementsCourants,
+        t,
+        I18n.obtenirLangue()
+      ).map((texte) => creerEl('li', { texte }))
+    );
+  }
+
+  function afficherEtatEditeur() {
+    for (const champ of editeur.champs) {
+      champ.value = editeur.etat.jetons[champ.dataset.jeton] ?? '#000000';
+    }
+    cocher('editeurBase', editeur.etat.base);
+  }
+
+  async function apercevoir() {
+    const numero = ++editeur.numeroApercu;
+    let resultat;
+    try {
+      resultat = await window.electronAPI.apercuTheme(
+        EditeurCouleurs.couleursPerso(editeur.etat)
+      );
+    } catch (erreur) {
+      if (numero === editeur.numeroApercu) {
+        afficherErreurEditeur(null);
+        notifier(messageErreur(erreur), true);
+      }
+      return;
+    }
+    if (numero !== editeur.numeroApercu) return;
+    const cle = EditeurCouleurs.cleErreurValidation(resultat.erreurs);
+    afficherErreurEditeur(cle ? { cle } : null);
+    editeur.avertissementsCourants = resultat.avertissements;
+    afficherAvertissements();
+    ThemeManager.apercu?.(resultat);
+  }
+
+  async function ouvrirEditeur() {
+    if (!editeur.section) return;
+    if (!editeur.section.hidden) {
+      editeur.section.scrollIntoView?.({ block: 'nearest' });
+      return;
+    }
+    const numero = ++editeur.numeroOuverture;
+    const enregistrees = preferences?.couleursPerso;
+    let complet;
+    try {
+      complet = enregistrees
+        ? await window.electronAPI.apercuTheme(enregistrees)
+        : await window.electronAPI.obtenirThemeComplet();
+    } catch (erreur) {
+      if (numero === editeur.numeroOuverture) {
+        notifier(messageErreur(erreur), true);
+      }
+      return;
+    }
+    if (numero !== editeur.numeroOuverture) return;
+    editeur.depart = EditeurCouleurs.etatDepart(complet);
+    editeur.etat = editeur.depart;
+    apercuEnCours = true;
+    editeur.section.hidden = false;
+    afficherErreurEditeur(null);
+    afficherEtatEditeur();
+    editeur.section.scrollIntoView?.({ block: 'nearest' });
+    await apercevoir();
+  }
+
+  function masquerEditeur() {
+    editeur.section.hidden = true;
+    editeur.numeroApercu += 1;
+    editeur.etat = null;
+    apercuEnCours = false;
+    afficherErreurEditeur(null);
+  }
+
+  async function fermerEditeur() {
+    editeur.numeroOuverture += 1;
+    if (!editeur.section || editeur.section.hidden) return;
+    masquerEditeur();
+    await ThemeManager.annulerApercu?.();
+  }
+
+  function bloquerEditeur(bloque) {
+    editeurBloque = bloque;
+    editeur.section.setAttribute('aria-busy', String(bloque));
+    appliquerBlocage();
+  }
+
+  rafraichirTextesEditeur = () => {
+    afficherErreurEditeur(editeur.erreurCourante);
+    afficherAvertissements();
+  };
+
+  for (const champ of editeur.champs) {
+    champ.addEventListener('input', () => {
+      editeur.etat = EditeurCouleurs.modifierJeton(
+        editeur.etat,
+        champ.dataset.jeton,
+        champ.value
+      );
+      void apercevoir();
+    });
+  }
+
+  document.querySelectorAll('input[name="editeurBase"]').forEach((radio) => {
+    radio.addEventListener('change', async () => {
+      const numero = ++editeur.numeroApercu;
+      let depart;
+      bloquerEditeur(true);
+      try {
+        depart = await window.electronAPI.apercuTheme({
+          base: radio.value,
+          jetons: {},
+        });
+      } catch (erreur) {
+        if (numero === editeur.numeroApercu) {
+          afficherErreurEditeur({ erreur });
+          afficherEtatEditeur();
+        }
+        return;
+      } finally {
+        bloquerEditeur(false);
+      }
+      if (numero !== editeur.numeroApercu || !editeur.etat) return;
+      editeur.etat = EditeurCouleurs.etatDepart(depart);
+      afficherEtatEditeur();
+      await apercevoir();
+    });
+  });
+
+  $('editeur-annuler')?.addEventListener('click', () => void fermerEditeur());
+
+  $('editeur-avance')?.addEventListener('change', (evenement) => {
+    editeur.section.classList.toggle(
+      'editeur-couleurs--avance',
+      evenement.target.checked
+    );
+  });
+
+  $('editeur-exporter')?.addEventListener('click', () => {
+    const fichier = new Blob([EditeurCouleurs.contenuExport(editeur.etat)], {
+      type: 'application/json',
+    });
+    const lien = document.createElement('a');
+    lien.href = URL.createObjectURL(fichier);
+    lien.download = 'couleurs-chatvardage.json';
+    lien.click();
+    URL.revokeObjectURL(lien.href);
+  });
+
+  $('editeur-importer')?.addEventListener('click', () =>
+    $('editeur-fichier')?.click()
+  );
+
+  async function lireFichierImporte(fichier) {
+    let texte = '';
+    if (fichier.size <= EditeurCouleurs.TAILLE_MAX_IMPORT) {
+      try {
+        texte = await fichier.text();
+      } catch {
+        return { erreur: { cle: 'theme.editor.importInvalid' } };
+      }
+    }
+    const lu = EditeurCouleurs.lireImport(texte, fichier.size);
+    if (lu.cleErreur) return { erreur: { cle: lu.cleErreur } };
+    let resultat;
+    try {
+      resultat = await window.electronAPI.apercuTheme(lu.couleursPerso);
+    } catch (erreur) {
+      return { erreur: { erreur } };
+    }
+    const cle = EditeurCouleurs.cleErreurValidation(resultat.erreurs);
+    return cle ? { erreur: { cle } } : { resultat };
+  }
+
+  $('editeur-fichier')?.addEventListener('change', async (evenement) => {
+    const fichier = evenement.target.files?.[0];
+    evenement.target.value = '';
+    if (!fichier || !editeur.etat) return;
+    const numero = ++editeur.numeroApercu;
+    bloquerEditeur(true);
+    try {
+      const lu = await lireFichierImporte(fichier);
+      if (numero !== editeur.numeroApercu || !editeur.etat) return;
+      if (lu.erreur) {
+        await apercevoir();
+        afficherErreurEditeur(lu.erreur);
+        return;
+      }
+      editeur.etat = EditeurCouleurs.etatDepart(lu.resultat);
+      afficherEtatEditeur();
+      notifier(t('theme.editor.imported'));
+      await apercevoir();
+    } finally {
+      bloquerEditeur(false);
+    }
+  });
+
+  $('editeur-reinitialiser')?.addEventListener('click', () => {
+    editeur.etat = editeur.depart;
+    afficherEtatEditeur();
+    void apercevoir();
+  });
+
+  editeur.enregistrer?.addEventListener('click', async () => {
+    const ouverture = editeur.numeroOuverture;
+    bloquerEditeur(true);
+    editeur.numeroApercu += 1;
+    editeur.enregistrer.textContent = t('theme.editor.saving');
+    afficherErreurEditeur(null);
+    try {
+      const nouvelles = await enregistrerPreferences({
+        theme: SelecteurThemes.THEME_PERSONNALISE,
+        couleursPerso: EditeurCouleurs.couleursPerso(editeur.etat),
+      });
+      masquerEditeur();
+      confirmerPreferences(nouvelles);
+      notifier(t('theme.editor.saved'));
+    } catch (erreur) {
+      if (ouverture === editeur.numeroOuverture) {
+        await apercevoir();
+        if (ouverture === editeur.numeroOuverture) {
+          afficherErreurEditeur({ erreur });
+        }
+      }
+    } finally {
+      bloquerEditeur(false);
+      editeur.enregistrer.textContent = t('theme.editor.save');
+    }
+  });
+
+  document.querySelectorAll('input[name="themeMode"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      modeAffiche = radio.value;
+      const palette = catalogueThemes.find(({ modes }) =>
+        Object.values(modes).some(({ theme }) => theme === preferences?.theme)
+      );
+      const voulu = palette?.modes[modeAffiche]?.theme;
+      if (voulu && voulu !== preferences.theme) {
+        void fermerEditeur();
+        void changerPreference('theme', voulu);
+      }
+      afficherSelecteurTheme();
+    });
+  });
+
   window.electronAPI.onPreferencesChange?.((nouvelles) => {
     const aliasModifie = aliasEnCoursDEdition();
-    afficherPreferences(nouvelles);
+    confirmerPreferences(nouvelles);
     if (!aliasModifie && el.aliasInput) {
       el.aliasInput.value = nouvelles.alias ?? '';
       majEtatFormulaireIdentite();
@@ -206,9 +590,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   async function enregistrerAvatar(avatar, messageSucces) {
     if (el.avatarWrap) el.avatarWrap.dataset.loading = 'true';
     try {
-      afficherPreferences(
-        await window.electronAPI.modifierPreferences({ avatar })
-      );
+      confirmerPreferences(await enregistrerPreferences({ avatar }));
       notifier(messageSucces);
     } catch (erreur) {
       notifier(messageErreur(erreur), true);
@@ -290,10 +672,8 @@ window.addEventListener('DOMContentLoaded', async () => {
           el.pseudoInput.value = utilisateur.pseudo;
         }
         if (alias !== (preferences?.alias ?? '')) {
-          const nouvelles = await window.electronAPI.modifierPreferences({
-            alias,
-          });
-          preferences = nouvelles;
+          const nouvelles = await enregistrerPreferences({ alias });
+          confirmerPreferences(nouvelles);
           el.aliasInput.value = nouvelles.alias ?? '';
         }
       });
@@ -512,13 +892,19 @@ window.addEventListener('DOMContentLoaded', async () => {
       ...(appareils.length
         ? appareils.map((appareil) =>
             creerEl('li', {
-              texte: t('devices.added', {
-                cle: appareil.cle.slice(0, 8),
-                date: new Date(appareil.creeLe).toLocaleString(
-                  I18n.obtenirLangue() === 'en' ? 'en-CA' : 'fr-CA',
-                  { dateStyle: 'long', timeStyle: 'short' }
-                ),
-              }),
+              enfants: [
+                creerEl('strong', {
+                  texte: t('devices.name', { cle: appareil.cle.slice(0, 8) }),
+                }),
+                creerEl('span', {
+                  texte: t('devices.addedOn', {
+                    date: new Date(appareil.creeLe).toLocaleString(
+                      I18n.obtenirLangue() === 'en' ? 'en-CA' : 'fr-CA',
+                      { dateStyle: 'long', timeStyle: 'short' }
+                    ),
+                  }),
+                }),
+              ],
             })
           )
         : [creerEl('li', { texte: t('devices.none') })])
@@ -536,32 +922,61 @@ window.addEventListener('DOMContentLoaded', async () => {
   void afficherAppareils();
 
   const boutonsNav = [...document.querySelectorAll('.profile-nav button')];
+  const zoneProfil = $('profile-main');
+  let sectionCliquee = null;
+  let minuteurClic = null;
+  const activerSection = (id) => {
+    for (const bouton of boutonsNav) {
+      const actif = bouton.dataset.target === id;
+      bouton.classList.toggle('active', actif);
+      if (actif) bouton.setAttribute('aria-current', 'true');
+      else bouton.removeAttribute('aria-current');
+    }
+  };
+  const sectionAffichee = () => {
+    const sections = boutonsNav
+      .map((bouton) => $(bouton.dataset.target))
+      .filter(Boolean);
+    if (
+      zoneProfil.scrollTop + zoneProfil.clientHeight >=
+      zoneProfil.scrollHeight - 2
+    ) {
+      return sections.at(-1)?.id;
+    }
+    const seuil = zoneProfil.getBoundingClientRect().top + 96;
+    let id = sections[0]?.id;
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= seuil) id = section.id;
+    }
+    return id;
+  };
+  const libererClic = () => {
+    sectionCliquee = null;
+    window.clearTimeout(minuteurClic);
+    activerSection(sectionAffichee());
+  };
   for (const bouton of boutonsNav) {
     bouton.addEventListener('click', () => {
+      sectionCliquee = bouton.dataset.target;
+      activerSection(sectionCliquee);
+      window.clearTimeout(minuteurClic);
+      minuteurClic = window.setTimeout(libererClic, 1500);
       $(bouton.dataset.target)?.scrollIntoView({
         behavior: 'smooth',
         block: 'start',
       });
     });
   }
-  if ('IntersectionObserver' in window) {
-    const observateur = new IntersectionObserver(
-      (entrees) => {
-        const visible = entrees.find((entree) => entree.isIntersecting);
-        if (!visible) return;
-        for (const bouton of boutonsNav) {
-          bouton.classList.toggle(
-            'active',
-            bouton.dataset.target === visible.target.id
-          );
-        }
+  if (zoneProfil) {
+    zoneProfil.addEventListener(
+      'scroll',
+      () => {
+        if (!sectionCliquee) activerSection(sectionAffichee());
       },
-      { root: $('profile-main'), rootMargin: '0px 0px -65% 0px' }
+      { passive: true }
     );
-    boutonsNav.forEach((bouton) => {
-      const section = $(bouton.dataset.target);
-      if (section) observateur.observe(section);
-    });
+    zoneProfil.addEventListener('scrollend', libererClic);
+    activerSection(sectionAffichee());
   }
 
   function oublierRailEnCache() {
@@ -626,10 +1041,15 @@ window.addEventListener('DOMContentLoaded', async () => {
     await window.electronAPI.allerALaConnexion();
   });
 
-  const [resultatProfil, resultatPreferences] = await Promise.allSettled([
-    window.electronAPI.profilObtenir(),
-    window.electronAPI.configObtenir(),
-  ]);
+  const [resultatProfil, resultatPreferences, resultatCatalogue] =
+    await Promise.allSettled([
+      window.electronAPI.profilObtenir(),
+      window.electronAPI.configObtenir(),
+      window.electronAPI.obtenirCatalogueThemes(),
+    ]);
+  if (resultatCatalogue.status === 'fulfilled') {
+    catalogueThemes = resultatCatalogue.value;
+  }
   if (resultatProfil.status === 'fulfilled') {
     utilisateur = resultatProfil.value;
     el.pseudoInput.value = utilisateur.pseudo ?? '';
@@ -640,15 +1060,16 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (resultatPreferences.status === 'fulfilled') {
     const config = resultatPreferences.value;
     el.aliasInput.value = config.alias ?? '';
-    afficherPreferences({
+    confirmerPreferences({
       theme: config.theme,
+      couleursPerso: config.couleursPerso ?? null,
       langue: config.langue,
       modeNotification: config.modeNotification,
       alias: config.alias ?? null,
       avatar: config.avatar ?? null,
     });
   } else {
-    afficherPreferences(await window.electronAPI.obtenirPreferences());
+    confirmerPreferences(await window.electronAPI.obtenirPreferences());
     el.aliasInput.value = preferences?.alias ?? '';
     notifier(messageErreur(resultatPreferences.reason), true);
   }

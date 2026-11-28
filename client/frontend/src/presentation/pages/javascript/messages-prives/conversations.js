@@ -249,7 +249,7 @@ async function initialiserUtilisateurCourant() {
 function appliquerPreferences(nouvelles) {
   if (!nouvelles) return;
   state.preferences = nouvelles;
-  ThemeManager.appliquerTheme(nouvelles.theme);
+  ThemeManager.appliquerTheme(nouvelles.theme, nouvelles.couleursPerso);
   if (nouvelles.langue) I18n.definirLangueActuelle(nouvelles.langue);
   NotifPrefs.definirMode(state.currentUserId, nouvelles.modeNotification);
 }

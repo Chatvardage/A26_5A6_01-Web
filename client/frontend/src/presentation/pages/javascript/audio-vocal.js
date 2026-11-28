@@ -1,14 +1,7 @@
-/**
- * Réglages audio du vocal propres à cet ordinateur : micro, sortie et volumes.
- * Ils restent locaux (les périphériques diffèrent d'un poste à l'autre) et
- * sont partagés entre la page du profil et celle des salons : un changement
- * dans le profil s'applique à l'appel en cours, sans le couper.
- */
 const AudioVocal = (() => {
   const CLEF = 'chatvardage:audio-vocal';
   const PAR_DEFAUT = 'default';
   const VOLUME_MAX = 200;
-  /** Profils d'entrée, comme Discord : traitements du navigateur (WebRTC). */
   const PROFILS = ['isolement', 'studio', 'perso'];
   const DEFAUT = Object.freeze({
     micro: PAR_DEFAUT,
@@ -58,13 +51,10 @@ const AudioVocal = (() => {
     const reglages = normaliser({ ...lire(), ...changements });
     try {
       localStorage.setItem(CLEF, JSON.stringify(reglages));
-    } catch {
-      // Stockage indisponible : le réglage vaut pour cette page seulement.
-    }
+    } catch {}
     return reglages;
   }
 
-  /** Appelé quand une autre page (le profil) change les réglages. */
   function surChangement(rappel) {
     window.addEventListener('storage', (evenement) => {
       if (evenement.key === CLEF) rappel(lire());
@@ -82,24 +72,14 @@ const AudioVocal = (() => {
     return { entrees: garder('audioinput'), sorties: garder('audiooutput') };
   }
 
-  /**
-   * Nom affiché d'un périphérique : les entrées virtuelles du système
-   * (« default », « communications ») portent un nom anglais et technique.
-   */
-  function nomAffiche(appareil, index, traduire) {
-    if (appareil.id === PAR_DEFAUT) {
-      return traduire('voiceSettings.systemDefault', 'Par défaut du système');
-    }
+  function nomAffiche(appareil, index, t) {
+    if (appareil.id === PAR_DEFAUT) return t('voiceSettings.systemDefault');
     if (appareil.id === 'communications') {
-      return traduire('voiceSettings.systemCommunications', 'Communications');
+      return t('voiceSettings.systemCommunications');
     }
-    return (
-      appareil.nom ||
-      `${traduire('voiceSettings.device', 'Périphérique')} ${index + 1}`
-    );
+    return appareil.nom || `${t('voiceSettings.device')} ${index + 1}`;
   }
 
-  /** Traitements actifs selon le profil d'entrée. */
   function traitements(reglages) {
     if (reglages.profil === 'studio') {
       return {
@@ -122,11 +102,6 @@ const AudioVocal = (() => {
     };
   }
 
-  /**
-   * Contrainte getUserMedia / LiveKit : micro choisi et traitements. « ideal »
-   * et non « exact » : un micro débranché laisse place à celui du système au
-   * lieu de faire échouer la capture.
-   */
   function contrainteMicro(reglages) {
     return {
       ...(reglages.micro === PAR_DEFAUT
@@ -136,10 +111,6 @@ const AudioVocal = (() => {
     };
   }
 
-  /**
-   * Processeur de piste LiveKit qui applique le volume d'entrée (gain Web
-   * Audio) avant l'envoi, donc avant le chiffrement de bout en bout.
-   */
   function creerProcesseurGain(gainInitial) {
     let noeuds = null;
     const processeur = {

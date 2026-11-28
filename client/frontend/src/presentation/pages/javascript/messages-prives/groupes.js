@@ -433,7 +433,7 @@
           (membre) => membre !== personne.id && membre !== groupe.hoteId
         ),
       });
-      notifier(t('roomSettings.memberRemoved'));
+      notifier(t('servers.memberRemoved'));
       await afficherMembres();
       void actualiserGroupes();
     } catch (erreur) {
@@ -1092,11 +1092,6 @@
     totalNonLus: () =>
       groupes.reduce((total, groupe) => total + (groupe.nonLus ?? 0), 0),
     marquerLu: () => void marquerLu(),
-    async actualiserProfils() {
-      if (!selection) return;
-      await chargerDetails().catch(() => null);
-      rendreMessages({ forcer: true });
-    },
     demarrer() {
       void actualiserGroupes();
       setInterval(() => {

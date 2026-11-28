@@ -1091,10 +1091,6 @@
       try {
         const recues = await charger();
         if (mienne !== sequence) return;
-        if (donnees && recues.total === 0) {
-          if (panneauReactions?.voile === voile) fermerPanneauReactions();
-          return;
-        }
         donnees = recues;
         parEmoji.clear();
         await preparerFiltre();
@@ -1207,10 +1203,6 @@
   }
 
   function ouvrirSelecteurEmojis({ ancre, t, surChoix }) {
-    if (selecteurOuvert && selecteurOuvert.ancre === ancre) {
-      fermerSelecteurEmojis();
-      return;
-    }
     fermerSelecteurEmojis();
     fermerPanneauReactions();
     const catalogue = window.CatalogueEmojis.construire();
@@ -1677,7 +1669,10 @@
     meta.classList.add('search-result-meta');
     meta.textContent = `${resultat.auteurNom ?? t('dm.defaultUser')} · ${new Date(
       message.date ?? message.envoi
-    ).toLocaleString(localeApp(), { dateStyle: 'short', timeStyle: 'short' })}`;
+    ).toLocaleString(localeApp(), {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })}`;
 
     const cleContenu = LogiqueInterface.cleContenuMessage(message);
     const contenu = cleContenu ? t(cleContenu) : message.contenu;
@@ -2119,69 +2114,30 @@
     });
   }
 
-  function creerIconeMain() {
-    const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('class', 'icone-main');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('width', '14');
-    svg.setAttribute('height', '14');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const groupe = document.createElementNS(NS, 'g');
-    groupe.setAttribute('fill', 'currentColor');
-    const paume = document.createElementNS(NS, 'circle');
-    paume.setAttribute('cx', '8');
-    paume.setAttribute('cy', '10');
-    paume.setAttribute('r', '4');
-    groupe.appendChild(paume);
-    for (const angle of [-30, -10, 10, 30]) {
-      const doigt = document.createElementNS(NS, 'rect');
-      doigt.setAttribute('x', '-1');
-      doigt.setAttribute('y', '-6');
-      doigt.setAttribute('width', '2');
-      doigt.setAttribute('height', '5');
-      doigt.setAttribute('rx', '1');
-      doigt.setAttribute('transform', `translate(8 6) rotate(${angle})`);
-      groupe.appendChild(doigt);
-    }
-    svg.appendChild(groupe);
-    return svg;
-  }
-
-  const EMOJI_VERS_ICONE = { '👋': creerIconeMain };
-
-  const LIEN = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]}'])/giu;
-
-  function ajouterTexteAvecEmojis(element, texte) {
-    const emojiConnus = Object.keys(EMOJI_VERS_ICONE);
-    const decoupage = new RegExp(`(${emojiConnus.join('|')})`, 'gu');
-    for (const segment of texte.split(decoupage)) {
-      if (!segment) continue;
-      const creerIcone = EMOJI_VERS_ICONE[segment];
-      element.appendChild(
-        creerIcone ? creerIcone() : document.createTextNode(segment)
-      );
-    }
-  }
-
   function remplirTexteMessage(element, texte) {
     element.replaceChildren();
-    texte.split(LIEN).forEach((segment, index) => {
-      if (index % 2 === 0) {
-        ajouterTexteAvecEmojis(element, segment);
-        return;
+    for (const segment of window.LogiqueInterface.decouperLiens(texte)) {
+      if (!segment.lien) {
+        element.appendChild(document.createTextNode(segment.texte));
+        continue;
       }
       const lien = document.createElement('a');
-      lien.href = segment;
+      lien.href = segment.texte;
       lien.target = '_blank';
       lien.rel = 'noopener noreferrer';
-      lien.textContent = segment;
+      lien.textContent = segment.texte;
       element.appendChild(lien);
-    });
+    }
+  }
+
+  function mettreAuPremierPlan(element) {
+    if (!element.showPopover) return;
+    if (element.matches(':popover-open')) element.hidePopover();
+    element.showPopover();
   }
 
   window.ChatUiShared = Object.freeze({
+    mettreAuPremierPlan,
     remplirTexteMessage,
     afficherChargementRecherche,
     estMessageCible,

@@ -66,6 +66,7 @@ function remplirLabelSalon(element, salon) {
 }
 
 function notifier(message, erreur = false) {
+  window.ChatUiShared.mettreAuPremierPlan(el.toast);
   el.toast.textContent = message;
   el.toast.classList.toggle('error', erreur);
   el.toast.classList.add('visible');
@@ -77,7 +78,7 @@ function ouvrirDialogue(titre, contenu) {
   el.contenuDialogue.replaceChildren(
     ...(Array.isArray(contenu) ? contenu : [contenu])
   );
-  el.dialogue.showModal();
+  if (!el.dialogue.open) el.dialogue.showModal();
 }
 
 function afficherUtilisateurCourant() {

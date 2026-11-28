@@ -368,13 +368,13 @@
                 <h2 id="recovery-title" data-i18n="recovery.title">
                   Historique chiffré
                 </h2>
-              </header>
-              <div class="section-body">
-                <p class="field-hint" data-i18n="recovery.hint">
+                <p data-i18n="recovery.hint">
                   Crée une sauvegarde sur chaque appareil qui peut lire tes
                   messages privés. Garde son code en lieu sûr, ailleurs que sur
                   cet appareil.
                 </p>
+              </header>
+              <div class="section-body">
                 <button
                   id="backup-history"
                   class="secondary-button"
@@ -444,12 +444,12 @@
                 <h2 id="devices-title" data-i18n="devices.title">
                   Mes appareils
                 </h2>
-              </header>
-              <div class="section-body">
-                <p class="field-hint" data-i18n="devices.hint">
+                <p data-i18n="devices.hint">
                   Chaque appareil connecté à ton compte peut lire tes nouveaux
                   messages chiffrés.
                 </p>
+              </header>
+              <div class="section-body">
                 <div id="own-devices-changed" class="devices-changed" hidden>
                   <span data-i18n="devices.ownChanged">
                     Un appareil que tu ne connaissais pas a été ajouté à ton
@@ -593,7 +593,7 @@
                     <input type="radio" name="voix-profil" value="perso" />
                     <span>
                       <b data-i18n="voiceSettings.profileCustom"
-                        >Personnalisés</b
+                        >Personnalisé</b
                       >
                       <small data-i18n="voiceSettings.profileCustomHint"
                         >Mode avancé : tu choisis chaque réglage.</small
@@ -644,33 +644,235 @@
               <div class="section-body">
                 <fieldset class="field">
                   <legend data-i18n="profile.themeLabel">Thème</legend>
-                  <div class="choice-grid choice-grid--2">
-                    <label class="choice-card theme-card">
-                      <input type="radio" name="theme" value="sombre" />
-                      <span
-                        class="theme-preview theme-preview--sombre"
-                        aria-hidden="true"
-                      >
-                        <span></span><span></span><span></span>
-                      </span>
-                      <span class="choice-title" data-i18n="theme.dark"
-                        >Sombre</span
-                      >
+                  <div
+                    class="segmented segmented--theme-mode"
+                    role="radiogroup"
+                    data-i18n-aria-label="theme.modeLabel"
+                    aria-label="Mode"
+                  >
+                    <label>
+                      <input type="radio" name="themeMode" value="sombre" />
+                      <span data-i18n="theme.dark">Sombre</span>
                     </label>
-                    <label class="choice-card theme-card">
-                      <input type="radio" name="theme" value="clair" />
-                      <span
-                        class="theme-preview theme-preview--clair"
-                        aria-hidden="true"
-                      >
-                        <span></span><span></span><span></span>
-                      </span>
-                      <span class="choice-title" data-i18n="theme.light"
-                        >Clair</span
-                      >
+                    <label>
+                      <input type="radio" name="themeMode" value="clair" />
+                      <span data-i18n="theme.light">Clair</span>
                     </label>
                   </div>
+                  <div id="theme-grid" class="choice-grid theme-grid"></div>
                 </fieldset>
+
+                <section
+                  id="editeur-couleurs"
+                  class="editeur-couleurs"
+                  aria-labelledby="editeur-couleurs-titre"
+                  hidden
+                >
+                  <h3
+                    id="editeur-couleurs-titre"
+                    data-i18n="theme.editor.title"
+                  >
+                    Couleurs personnalisées
+                  </h3>
+                  <div
+                    class="segmented"
+                    role="radiogroup"
+                    data-i18n-aria-label="theme.editor.base"
+                    aria-label="Base"
+                  >
+                    <label>
+                      <input type="radio" name="editeurBase" value="sombre" />
+                      <span data-i18n="theme.dark">Sombre</span>
+                    </label>
+                    <label>
+                      <input type="radio" name="editeurBase" value="clair" />
+                      <span data-i18n="theme.light">Clair</span>
+                    </label>
+                  </div>
+                  <div class="editeur-couleurs-grille">
+                    <fieldset class="editeur-groupe">
+                      <legend data-i18n="theme.editor.groups.backgrounds">
+                        Fonds
+                      </legend>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="main"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.main">Fond</span>
+                      </label>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="rail"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.rail"
+                          >Panneaux</span
+                        >
+                      </label>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="surface"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.surface"
+                          >Surfaces</span
+                        >
+                      </label>
+                    </fieldset>
+                    <fieldset class="editeur-groupe">
+                      <legend data-i18n="theme.editor.groups.texts">
+                        Textes
+                      </legend>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="texte"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.texte">Texte</span>
+                      </label>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="muted"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.muted"
+                          >Texte secondaire</span
+                        >
+                      </label>
+                    </fieldset>
+                    <fieldset class="editeur-groupe">
+                      <legend data-i18n="theme.editor.groups.states">
+                        États
+                      </legend>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="accent"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.accent"
+                          >Accent</span
+                        >
+                      </label>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="accentStrong"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.accentStrong"
+                          >Bouton principal</span
+                        >
+                      </label>
+                      <label class="editeur-couleur">
+                        <input
+                          type="color"
+                          data-jeton="self"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.self"
+                          >Mes messages</span
+                        >
+                      </label>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="neutral"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.neutral"
+                          >Autres messages</span
+                        >
+                      </label>
+                    </fieldset>
+                    <fieldset class="editeur-groupe" data-avance-seulement>
+                      <legend data-i18n="theme.editor.groups.titlebar">
+                        Barre de titre
+                      </legend>
+                      <label class="editeur-couleur" data-avance-seulement>
+                        <input
+                          type="color"
+                          data-jeton="titlebar"
+                          aria-describedby="editeur-avertissements"
+                        />
+                        <span data-i18n="theme.editor.tokens.titlebar"
+                          >Barre de titre</span
+                        >
+                      </label>
+                    </fieldset>
+                  </div>
+                  <div class="editeur-outils">
+                    <label class="editeur-avance">
+                      <input type="checkbox" id="editeur-avance" />
+                      <span data-i18n="theme.editor.advanced">Mode avancé</span>
+                    </label>
+                    <button
+                      type="button"
+                      id="editeur-exporter"
+                      class="ghost-button"
+                      data-i18n="theme.editor.export"
+                    >
+                      Exporter
+                    </button>
+                    <button
+                      type="button"
+                      id="editeur-importer"
+                      class="ghost-button"
+                      data-i18n="theme.editor.import"
+                    >
+                      Importer
+                    </button>
+                    <input
+                      type="file"
+                      id="editeur-fichier"
+                      accept="application/json,.json"
+                      hidden
+                    />
+                  </div>
+                  <ul
+                    id="editeur-avertissements"
+                    class="editeur-avertissements"
+                    aria-live="polite"
+                  ></ul>
+                  <p
+                    id="editeur-erreur"
+                    class="field-message"
+                    role="alert"
+                    hidden
+                  ></p>
+                  <div class="editeur-actions">
+                    <button
+                      type="button"
+                      id="editeur-annuler"
+                      class="secondary-button"
+                      data-i18n="theme.editor.cancel"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      type="button"
+                      id="editeur-reinitialiser"
+                      class="secondary-button"
+                      data-i18n="theme.editor.reset"
+                    >
+                      Réinitialiser
+                    </button>
+                    <button
+                      type="button"
+                      id="editeur-enregistrer"
+                      class="primary-button"
+                      data-i18n="theme.editor.save"
+                    >
+                      Enregistrer
+                    </button>
+                  </div>
+                </section>
 
                 <fieldset class="field">
                   <legend data-i18n="profile.presenceLabel">Présence</legend>
@@ -821,6 +1023,8 @@
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script src="javascript/i18n-browser.js"></script>
+    <script src="javascript/selecteur-themes.js"></script>
+    <script src="javascript/editeur-couleurs.js"></script>
     <script src="javascript/profil.js"></script>
     <script src="javascript/audio-vocal.js"></script>
     <script src="javascript/profil-voix.js"></script>

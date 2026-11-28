@@ -83,11 +83,11 @@
       langueParDefaut = resultatLangueParDefaut.value;
     }
 
-    if (resultatLangue.status === 'fulfilled') {
-      langueActuelle = resultatLangue.value;
-    } else {
-      langueActuelle = langueParDefaut;
-    }
+    definirLangueActuelle(
+      resultatLangue.status === 'fulfilled'
+        ? resultatLangue.value
+        : langueParDefaut
+    );
     return langueActuelle;
   }
 
@@ -97,6 +97,7 @@
 
   function definirLangueActuelle(langue) {
     langueActuelle = langue;
+    global.dispatchEvent(new global.Event('i18n:change'));
   }
 
   global.I18n = {

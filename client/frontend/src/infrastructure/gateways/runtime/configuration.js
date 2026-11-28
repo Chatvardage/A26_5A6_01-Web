@@ -5,6 +5,7 @@ module.exports = {
     return {
       alias: brut.alias ?? null,
       theme: brut.theme,
+      couleursPerso: brut.couleursPerso ?? null,
       langue: brut.langue,
       statutPresence:
         brut.statutPresence === 'enLigne' ? 'en-ligne' : 'hors-ligne',
@@ -24,12 +25,20 @@ module.exports = {
     return config;
   },
 
-  async configModifier({ alias, theme, langue, modeNotification, avatar }) {
+  async configModifier({
+    alias,
+    theme,
+    couleursPerso,
+    langue,
+    modeNotification,
+    avatar,
+  }) {
     const generation = this.generationSession;
     const corps = {};
     if (avatar !== undefined) corps.avatar = avatar ?? '';
     if (alias !== undefined) corps.alias = alias;
     if (theme !== undefined) corps.theme = theme;
+    if (couleursPerso !== undefined) corps.couleursPerso = couleursPerso;
     if (langue !== undefined) corps.langue = langue;
     if (modeNotification !== undefined)
       corps.modeNotification = modeNotification;

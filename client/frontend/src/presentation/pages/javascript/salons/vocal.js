@@ -37,7 +37,6 @@ const IMAGES_PAR_SECONDE = [15, 30, 60];
 const CLEF_VOLUMES_VOCAUX = 'chatvardage:volumes-vocaux';
 const SUJET_CLES_VOCALES = 'chatvardage-cles';
 const TAILLE_TROUSSEAU_VOCAL = 16;
-// Envoi ou demande de clé resté sans effet : nouvel essai, puis abandon.
 const ATTENTES_RELANCE_CLES_MS = [1000, 3000, 10000, 30000];
 const DELAI_ILLISIBLE_MS = 2000;
 const OUBLI_ILLISIBLE_MS = 4000;
@@ -133,8 +132,6 @@ const vocal = {
   nomServeur: '',
   peutParler: false,
   connexionEnCours: false,
-  // Salon en cours de connexion, et dernier salon cliqué entre-temps : comme
-  // sur Discord, le dernier clic l'emporte.
   salonEnConnexion: null,
   salonDemande: null,
   cleStatut: null,
@@ -187,11 +184,8 @@ function nouvelEtatChiffrement(fournisseur) {
   return {
     fournisseur,
     cle: null,
-    // Identité dont vient la clé appliquée (soi-même si on l'a créée).
     source: null,
-    // Distributeur à qui l'on a déjà demandé la clé.
     demandeA: null,
-    // Enveloppes reçues d'un participant pas encore vu comme distributeur.
     enveloppes: new Map(),
     relances: 0,
     minuterieRelance: null,
@@ -312,13 +306,6 @@ async function envoyerCleVocale(participants) {
   for (const identite of servis) chiffrement.servis.add(identite);
 }
 
-/**
- * Deux arrivées presque simultanées : chacun peut créer sa clé avant de voir
- * l'autre, et une enveloppe peut arriver avant l'attribut `cleAppareil` de
- * son expéditeur. On rouvre donc l'enveloppe mise de côté dès que son
- * expéditeur devient le distributeur, et l'on demande la clé au distributeur
- * tant qu'elle ne vient pas de lui.
- */
 async function synchroniserCleVocale() {
   const chiffrement = vocal.chiffrement;
   const distributeur = distributeurVocal();
@@ -333,7 +320,6 @@ async function synchroniserCleVocale() {
     return;
   }
   chiffrement.demandeA = distributeur.identity;
-  // Sans réponse (demande arrivée trop tôt, envoi perdu), on redemande.
   planifierRelanceCles();
   await publierMessageCles({ v: 1, s: vocal.salonId, demande: true }, [
     distributeur.identity,
@@ -388,9 +374,6 @@ function faireTournerCleVocale() {
     const cleSalon = nouvelleCleVocale(vocal.chiffrement.cle?.index);
     vocal.chiffrement.cle = cleSalon;
     vocal.chiffrement.servis.clear();
-    // Appliquée avant tout échange réseau : le participant parti ne doit plus
-    // rien déchiffrer, même si l'annuaire ou l'envoi tarde. Les autres la
-    // reçoivent juste après (ou au relais, si l'envoi échoue).
     await appliquerCleVocale(cleSalon, vocal.salle.localParticipant.identity);
     await envoyerCleVocaleOuRelancer(participantsAvecCle());
   });
@@ -761,16 +744,52 @@ function afficherScene() {
     );
     return;
   }
-  elVocal.scene.style.setProperty(
-    '--colonnes',
-    String(Math.max(1, Math.ceil(Math.sqrt(tuiles.length))))
-  );
   elVocal.scene.replaceChildren(
     creerEl('div', {
       classe: 'vocal-grille',
       enfants: tuiles.map(creerTuileVocale),
     })
   );
+  ajusterColonnesVocales(tuiles.length);
+}
+
+function ajusterColonnesVocales(
+  nombre = elVocal.scene.querySelector('.vocal-grille')?.childElementCount ?? 0
+) {
+  const style = getComputedStyle(elVocal.scene);
+  const largeur =
+    elVocal.scene.clientWidth -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight);
+  const hauteur =
+    elVocal.scene.clientHeight -
+    parseFloat(style.paddingTop) -
+    parseFloat(style.paddingBottom);
+  const grille = window.LogiqueInterface.grilleVocale(nombre, largeur, hauteur);
+  elVocal.scene.style.setProperty('--colonnes', String(grille.colonnes));
+  if (grille.largeur) {
+    elVocal.scene.style.setProperty('--largeur-tuile', `${grille.largeur}px`);
+  } else {
+    elVocal.scene.style.removeProperty('--largeur-tuile');
+  }
+  centrerDerniereRangee(grille.colonnes);
+}
+
+function centrerDerniereRangee(colonnes) {
+  const tuiles = [
+    ...(elVocal.scene.querySelector('.vocal-grille')?.children ?? []),
+  ];
+  const reste = tuiles.length % colonnes;
+  tuiles.forEach((tuile, rang) => {
+    tuile.style.gridColumnStart =
+      reste && rang === tuiles.length - reste
+        ? String(colonnes - reste + 1)
+        : '';
+  });
+}
+
+if ('ResizeObserver' in window) {
+  new ResizeObserver(() => ajusterColonnesVocales()).observe(elVocal.scene);
 }
 
 function afficherControles() {
@@ -959,6 +978,7 @@ function afficherVocal() {
   afficherParticipantsBarreLaterale();
 
   elVocal.barre.hidden = !vocal.salle;
+  reserverPlaceBarreVocale();
   if (vocal.salle) {
     elVocal.barreSalon.textContent = vocal.nomSalon;
     elVocal.barreServeur.textContent = vocal.nomServeur;
@@ -1026,8 +1046,6 @@ function appliquerVolume(participant) {
   participant.setVolume?.(muet ? 0 : volume * sortie);
 }
 
-// ---- Périphériques et traitements choisis dans le profil (« Voix et vidéo »)
-
 function reglagesAudio() {
   return (
     window.AudioVocal?.lire() ?? {
@@ -1050,7 +1068,6 @@ function pisteMicroLocale() {
     : null;
 }
 
-/** Volume d'entrée : gain appliqué avant l'envoi (100 % = aucun traitement). */
 async function appliquerVolumeMicro(reglages = reglagesAudio()) {
   const piste = pisteMicroLocale();
   if (!piste?.setProcessor) return;
@@ -1072,10 +1089,6 @@ async function appliquerVolumeMicro(reglages = reglagesAudio()) {
   }
 }
 
-/**
- * Applique les réglages et rend ceux réellement en place : une bascule de
- * périphérique qui échoue garde l'ancien, pour être retentée ensuite.
- */
 async function appliquerReglagesAudio(precedents, reglages) {
   const salle = vocal.salle;
   if (!salle) return reglages;
@@ -1098,8 +1111,6 @@ async function appliquerReglagesAudio(precedents, reglages) {
   ) {
     appliques.micro = precedents.micro;
   }
-  // Micro et profil changés ensemble : la bascule de périphérique ne
-  // reprend pas les nouveaux traitements, on relance donc aussi la piste.
   if (traitementsChanges && piste?.restartTrack) {
     await piste
       .restartTrack(optionsCaptureMicro(reglages))
@@ -1118,11 +1129,6 @@ function changerReglagesAudio(changements) {
   return reglages;
 }
 
-/**
- * Les changements (curseur glissé, micro puis profil…) s'appliquent un par
- * un, chacun avec les derniers réglages enregistrés : une application lente
- * ne peut pas remettre un état dépassé après une plus récente.
- */
 let fileReglagesAudio = Promise.resolve();
 function planifierReglagesAudio() {
   fileReglagesAudio = fileReglagesAudio
@@ -1136,9 +1142,6 @@ function planifierReglagesAudio() {
     .catch(() => undefined);
   return fileReglagesAudio;
 }
-
-// ---- Menus rapides du panneau utilisateur (flèches à côté du micro et du
-// casque), comme sur Discord.
 
 function creerEntreeSousMenu(titre, sousTitre, options, choisir) {
   const liste = creerEl('div', {
@@ -1181,8 +1184,19 @@ function creerEntreeSousMenu(titre, sousTitre, options, choisir) {
   });
 }
 
+function suivreRemplissage(curseur) {
+  const remplir = () =>
+    curseur.style.setProperty(
+      '--remplissage',
+      `${(Number(curseur.value) / Number(curseur.max)) * 100}%`
+    );
+  remplir();
+  curseur.addEventListener('input', remplir);
+}
+
 function creerCurseurMenuAudio(cleTitre, valeur, changer) {
   const curseur = creerEl('input', {
+    classe: 'voix-curseur',
     attrs: {
       type: 'range',
       min: '0',
@@ -1192,6 +1206,7 @@ function creerCurseurMenuAudio(cleTitre, valeur, changer) {
     },
   });
   curseur.value = String(valeur);
+  suivreRemplissage(curseur);
   curseur.addEventListener('input', () => changer(Number(curseur.value)));
   return creerEl('label', {
     classe: 'vocal-menu-volume',
@@ -1213,16 +1228,11 @@ async function ouvrirMenuAudio(bouton, type) {
   const entree = type === 'entree';
   const reglages = reglagesAudio();
   const { entrees, sorties } = await window.AudioVocal.peripheriques();
-  // Repli sur le texte prévu si la traduction manque (clé renvoyée telle quelle).
-  const traduire = (cle, repli) => {
-    const texte = t(cle);
-    return texte === cle ? repli : texte;
-  };
   const bruts = entree ? entrees : sorties;
   const appareils = (bruts.length ? bruts : [{ id: 'default', nom: '' }]).map(
     (appareil, index) => ({
       id: appareil.id,
-      nom: window.AudioVocal.nomAffiche(appareil, index, traduire),
+      nom: window.AudioVocal.nomAffiche(appareil, index, t),
     })
   );
   const choisi = entree ? reglages.micro : reglages.sortie;
@@ -1334,6 +1344,7 @@ function ouvrirMenuVocal(evenement, participant) {
     texte: `${Math.round(reglage.volume * 100)} %`,
   });
   const curseur = creerEl('input', {
+    classe: 'voix-curseur',
     attrs: {
       type: 'range',
       min: '0',
@@ -1343,6 +1354,7 @@ function ouvrirMenuVocal(evenement, participant) {
     },
   });
   curseur.value = String(Math.round(reglage.volume * 100));
+  suivreRemplissage(curseur);
   curseur.addEventListener('input', () => {
     reglage.volume = Number(curseur.value) / 100;
     valeur.textContent = `${curseur.value} %`;
@@ -1453,7 +1465,6 @@ function arreterDeRegarder(identite) {
 }
 
 function reinitialiserVocal() {
-  fileEtatAudio = Promise.resolve();
   for (const element of vocal.elementsPistes.values()) element.remove();
   vocal.elementsPistes.clear();
   vocal.regardes.clear();
@@ -1517,8 +1528,6 @@ function ecouterSalleVocale(salle, Evenement) {
   });
 }
 
-// Micro et sourdine changés vite : chaque mise à jour attend la précédente,
-// pour que l'attribut publié et le micro finissent sur le dernier état.
 let fileEtatAudio = Promise.resolve();
 function appliquerEtatAudio() {
   fileEtatAudio = fileEtatAudio
@@ -1613,9 +1622,8 @@ async function rejoindreVocal(salon) {
       abonnerParticipant(participant);
       appliquerVolume(participant);
     }
-    // Micro jamais ouvert dans un salon que l'on vient de quitter du regard.
     if (remplace()) return;
-    void appliquerEtatAudio();
+    await appliquerEtatAudio();
     jouerSonVocal('rejoindre');
     rafraichirPresenceVocale();
   } catch (erreur) {

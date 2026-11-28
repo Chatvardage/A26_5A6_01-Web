@@ -533,6 +533,51 @@
     return { noms: noms.slice(0, max), autres: Math.max(0, noms.length - max) };
   }
 
+  const LIEN =
+    /https?:\/\/(?:[^\s<>",]|,(?!https?:\/\/))*[^\s<>".,;:!?)\]}']/giu;
+  const compter = (texte, caractere) => texte.split(caractere).length - 1;
+
+  function decouperLiens(texte) {
+    const segments = [];
+    let suite = 0;
+    for (const trouve of texte.matchAll(LIEN)) {
+      const debut = trouve.index;
+      let url = trouve[0];
+      for (;;) {
+        const suivant = texte[debut + url.length];
+        const ouvrante = suivant === ')' ? '(' : suivant === ']' ? '[' : null;
+        if (!ouvrante || compter(url, ouvrante) <= compter(url, suivant)) {
+          break;
+        }
+        url += suivant;
+      }
+      if (debut > suite) {
+        segments.push({ texte: texte.slice(suite, debut), lien: false });
+      }
+      segments.push({ texte: url, lien: true });
+      suite = debut + url.length;
+    }
+    if (suite < texte.length) {
+      segments.push({ texte: texte.slice(suite), lien: false });
+    }
+    return segments;
+  }
+
+  function grilleVocale(nombre, largeur, hauteur, ecart = 10) {
+    if (nombre < 1 || largeur <= 0 || hauteur <= 0) {
+      return { colonnes: 1, largeur: null };
+    }
+    let meilleure = { colonnes: 1, largeur: 0 };
+    for (let colonnes = 1; colonnes <= nombre; colonnes += 1) {
+      const rangees = Math.ceil(nombre / colonnes);
+      const l = (largeur - ecart * (colonnes - 1)) / colonnes;
+      const h = (hauteur - ecart * (rangees - 1)) / rangees;
+      const tuile = Math.floor(Math.min(l, (h * 16) / 9));
+      if (tuile > meilleure.largeur) meilleure = { colonnes, largeur: tuile };
+    }
+    return meilleure;
+  }
+
   function ficheProfil(utilisateur, contexte = {}) {
     const pseudo = utilisateur?.pseudo || '';
     const alias = utilisateur?.alias || '';
@@ -605,5 +650,7 @@
     lecteursJusqua,
     resumeNoms,
     ficheProfil,
+    grilleVocale,
+    decouperLiens,
   });
 })(globalThis);

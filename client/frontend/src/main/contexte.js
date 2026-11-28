@@ -1,9 +1,10 @@
 const { LANGUE_PAR_DEFAUT } = require('../i18n/i18n.js');
+const personnalisation = require('../partage/personnalisation.json');
 
 const isDev = process.env.NODE_ENV === 'development';
 
-const THEME_PAR_DEFAUT = 'sombre';
-const THEMES_SUPPORTEES = ['sombre', 'clair'];
+const THEME_PAR_DEFAUT = personnalisation.defaut.theme;
+const THEMES_SUPPORTEES = Object.freeze([...personnalisation.themes]);
 const MODE_NOTIFICATION_PAR_DEFAUT = 'systeme';
 const MODES_NOTIFICATION = ['systeme', 'discret', 'aucune'];
 
@@ -11,6 +12,7 @@ const etat = {
   langueActuelle: LANGUE_PAR_DEFAUT,
   langueChoisieAvantConnexion: null,
   themeActuel: THEME_PAR_DEFAUT,
+  couleursPersoActuelles: null,
   modeNotificationActuel: MODE_NOTIFICATION_PAR_DEFAUT,
   aliasActuel: null,
   avatarActuel: null,

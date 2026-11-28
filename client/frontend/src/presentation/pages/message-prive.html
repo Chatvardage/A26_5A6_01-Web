@@ -65,6 +65,7 @@
         <button
           type="button"
           class="filter-button active"
+          aria-pressed="true"
           data-filter="all"
           data-i18n="dm.filterAll"
         >
@@ -73,6 +74,7 @@
         <button
           type="button"
           class="filter-button"
+          aria-pressed="false"
           data-filter="online"
           data-i18n="dm.filterOnline"
         >
@@ -276,7 +278,29 @@
             data-i18n-title="search.buttonTitle"
             data-i18n-aria-label="search.buttonTitle"
           >
-            <span aria-hidden="true">⌕</span>
+            <svg
+              class="icone-loupe"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                cx="7"
+                cy="7"
+                r="4.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="m10.5 10.5 3.5 3.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
             <span data-i18n="search.button">Rechercher</span>
           </button>
           <div
@@ -402,7 +426,29 @@
               data-i18n-title="search.buttonTitle"
               data-i18n-aria-label="search.buttonTitle"
             >
-              <span aria-hidden="true">⌕</span>
+              <svg
+                class="icone-loupe"
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle
+                  cx="7"
+                  cy="7"
+                  r="4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="m10.5 10.5 3.5 3.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
               <span data-i18n="search.button">Rechercher</span>
             </button>
             <button
@@ -710,7 +756,7 @@
       </div>
     </dialog>
 
-    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
     <script src="javascript/notif-prefs.js"></script>
     <script src="javascript/i18n-browser.js"></script>

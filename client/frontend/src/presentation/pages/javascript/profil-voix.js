@@ -1,6 +1,4 @@
 /* global AudioVocal, t -- définis par audio-vocal.js et profil.js */
-/* Section « Voix et vidéo » du profil : périphériques, volumes, test du micro
-   et profil d'entrée, sur le modèle de Discord. */
 (() => {
   const el = {
     micro: document.getElementById('voix-micro'),
@@ -18,14 +16,8 @@
   };
   if (!el.micro || typeof AudioVocal === 'undefined') return;
 
-  const traduire = (cle, repli) => {
-    const texte = typeof t === 'function' ? t(cle) : cle;
-    return texte && texte !== cle ? texte : repli;
-  };
   const SEGMENTS = 60;
   let essai = null;
-  // Démarrage en cours (getUserMedia est asynchrone) : chaque arrêt
-  // incrémente le jeton, ce qui annule un démarrage pas encore terminé.
   let jeton = 0;
   let demarrage = false;
 
@@ -63,7 +55,7 @@
       ...options.map((appareil, index) => {
         const option = document.createElement('option');
         option.value = appareil.id;
-        option.textContent = AudioVocal.nomAffiche(appareil, index, traduire);
+        option.textContent = AudioVocal.nomAffiche(appareil, index, t);
         return option;
       })
     );
@@ -71,9 +63,6 @@
     select.value = existe ? choisi : options[0].id;
   }
 
-  // Sans autorisation du micro, les noms des périphériques restent vides.
-  // On ne la demande que sur une action de l'utilisateur (ouvrir une liste),
-  // jamais à la simple ouverture du profil.
   let nomsDebloques = false;
   async function remplirPeripheriques({ debloquer = false } = {}) {
     let { entrees, sorties } = await AudioVocal.peripheriques();
@@ -88,17 +77,15 @@
         const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
         flux.getTracks().forEach((piste) => piste.stop());
         ({ entrees, sorties } = await AudioVocal.peripheriques());
-      } catch {
-        // Noms génériques : la liste reste utilisable.
-      }
+      } catch {}
     }
     const reglages = AudioVocal.lire();
     remplirListe(el.micro, entrees, reglages.micro);
     remplirListe(el.sortie, sorties, reglages.sortie);
   }
 
-  function afficherMessage(cle, repli) {
-    el.message.textContent = cle ? traduire(cle, repli) : '';
+  function afficherMessage(cle) {
+    el.message.textContent = cle ? t(cle) : '';
     el.message.hidden = !cle;
   }
 
@@ -163,15 +150,10 @@
         essai.image = requestAnimationFrame(mesurer);
       };
       mesurer();
-      // data-i18n suit l'état : un changement de langue garde le bon libellé.
       el.test.dataset.i18n = 'voiceSettings.micTestStop';
-      el.test.textContent = traduire(
-        'voiceSettings.micTestStop',
-        'Arrêter le test'
-      );
+      el.test.textContent = t('voiceSettings.micTestStop');
       el.test.classList.add('en-cours');
     } catch (erreur) {
-      // Échec après l'ouverture du micro : ne pas le laisser allumé.
       flux?.getTracks().forEach((piste) => piste.stop());
       void contexte?.close();
       if (mien !== jeton) return;
@@ -179,10 +161,7 @@
       const refuse =
         erreur?.name === 'NotAllowedError' || erreur?.name === 'SecurityError';
       afficherMessage(
-        refuse ? 'voiceSettings.micDenied' : 'voiceSettings.micMissing',
-        refuse
-          ? 'Accès au micro refusé : autorise-le dans les réglages du système.'
-          : 'Aucun micro utilisable n’a été trouvé.'
+        refuse ? 'voiceSettings.micDenied' : 'voiceSettings.micMissing'
       );
     } finally {
       if (mien === jeton) demarrage = false;
@@ -201,10 +180,7 @@
     essai = null;
     afficherNiveau(0);
     el.test.dataset.i18n = 'voiceSettings.micTestStart';
-    el.test.textContent = traduire(
-      'voiceSettings.micTestStart',
-      'Test du micro'
-    );
+    el.test.textContent = t('voiceSettings.micTestStart');
     el.test.classList.remove('en-cours');
   }
 
@@ -263,14 +239,11 @@
     void remplirPeripheriques();
   });
   window.addEventListener('pagehide', arreterTest);
+  window.addEventListener('i18n:change', () => void remplirPeripheriques());
 
   afficherReglages(AudioVocal.lire());
   afficherNiveau(0);
   void remplirPeripheriques();
-  // Ouvert depuis « Paramètres vocaux » (menus rapides de l'accueil). Le
-  // profil se remplit après coup (identité, appareils) et pousse la section
-  // vers le bas : on y revient quand la page est prête, puis quelques fois,
-  // tant que l'utilisateur n'a pas fait défiler lui-même.
   if (location.hash === '#section-voix') {
     let touche = false;
     for (const nom of ['wheel', 'touchmove', 'keydown', 'mousedown']) {
