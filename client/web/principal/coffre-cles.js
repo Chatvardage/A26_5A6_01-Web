@@ -7,6 +7,7 @@ const CLE_VALIDE = /^[A-Za-z0-9+/]{43}=$/;
 
 const enMemoire = new Map();
 const archivesEnMemoire = new Map();
+const contactsEnMemoire = new Map();
 let baseOuverte = null;
 
 function estPaire(valeur) {
@@ -164,6 +165,7 @@ function coffreClesAppareil(idUtilisateur) {
 
 function memoireAppareils(idUtilisateur) {
   const lireTout = async () => {
+    if (!(await coffreDisponible())) return contactsEnMemoire.get(idUtilisateur) ?? {};
     try {
       const contenu = await lireValeur(nomCle('contacts', idUtilisateur));
       return contenu && typeof contenu === 'object' ? contenu : {};
@@ -177,6 +179,10 @@ function memoireAppareils(idUtilisateur) {
       return Array.isArray(cles) && cles.every((cle) => CLE_VALIDE.test(cle)) ? cles : null;
     },
     async ecrire(contact, cles) {
+      if (!(await coffreDisponible())) {
+        contactsEnMemoire.set(idUtilisateur, { ...(await lireTout()), [contact]: cles });
+        return;
+      }
       await ecrireValeur(nomCle('contacts', idUtilisateur), {
         ...(await lireTout()),
         [contact]: cles,
@@ -210,6 +216,7 @@ function creerFabriqueChiffrement(creerChiffrementDm) {
 function oublierClesEnMemoire(idUtilisateur) {
   enMemoire.delete(idUtilisateur);
   archivesEnMemoire.delete(idUtilisateur);
+  contactsEnMemoire.delete(idUtilisateur);
 }
 
 module.exports = {

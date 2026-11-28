@@ -102,3 +102,19 @@ describe('apparence', () => {
     expect(couleurFond('sombre', null)).not.toBe(couleurFond('violet-sombre', null));
   });
 });
+
+describe('coffre de clés sans IndexedDB', () => {
+  it('garde en mémoire les appareils connus des contacts', async () => {
+    const { memoireAppareils, oublierClesEnMemoire } = exiger(
+      '../client/web/principal/coffre-cles.js',
+    );
+    const cle = `${'A'.repeat(43)}=`;
+    const memoire = memoireAppareils('ana');
+    expect(await memoire.lire('bruno')).toBeNull();
+    await memoire.ecrire('bruno', [cle]);
+    expect(await memoireAppareils('ana').lire('bruno')).toEqual([cle]);
+    expect(await memoireAppareils('carla').lire('bruno')).toBeNull();
+    oublierClesEnMemoire('ana');
+    expect(await memoire.lire('bruno')).toBeNull();
+  });
+});
