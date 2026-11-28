@@ -1,0 +1,151 @@
+/* global t -- défini par profil.js */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    statut: $('assistant-statut'),
+    connexion: $('assistant-connexion'),
+    motDePasse: $('assistant-mot-de-passe'),
+    connecter: $('assistant-connecter'),
+    connecte: $('assistant-connecte'),
+    claudeStatut: $('assistant-claude-statut'),
+    claude: $('assistant-claude'),
+    deconnecter: $('assistant-deconnecter'),
+    message: $('assistant-message'),
+  };
+  const api = window.electronAPI;
+  if (!el.statut || typeof api?.etatAssistantMcp !== 'function') return;
+
+  const traduire = (cle) => (typeof t === 'function' ? t(cle) : cle);
+  let extraits = {};
+
+  function annoncer(cle, genre, detail = '') {
+    el.message.textContent = [traduire(cle), detail].filter(Boolean).join(' ');
+    el.message.dataset.kind = genre;
+    el.message.hidden = false;
+  }
+
+  function ecrireStatut(element, cle) {
+    element.dataset.i18n = cle;
+    element.textContent = traduire(cle);
+  }
+
+  function afficher(etat) {
+    const disponible = etat?.disponible === true;
+    const connecte = disponible && etat.connecte === true;
+    ecrireStatut(
+      el.statut,
+      !disponible
+        ? 'assistantMcp.unavailable'
+        : connecte
+          ? 'assistantMcp.connected'
+          : 'assistantMcp.disconnected'
+    );
+    el.connexion.hidden = !disponible || connecte;
+    el.connecte.hidden = !connecte;
+    if (!connecte) return;
+    extraits = { json: etat.json, claudeCode: etat.claudeCode };
+    const { detecte, configure } = etat.claudeDesktop;
+    el.claude.hidden = !detecte;
+    ecrireStatut(
+      el.claudeStatut,
+      !detecte
+        ? 'assistantMcp.claudeMissing'
+        : configure
+          ? 'assistantMcp.claudeConfigured'
+          : 'assistantMcp.claudeNotConfigured'
+    );
+  }
+
+  async function actualiser() {
+    try {
+      afficher(await api.etatAssistantMcp());
+    } catch {
+      afficher(null);
+    }
+  }
+
+  async function avecBouton(bouton, action) {
+    bouton.disabled = true;
+    try {
+      await action();
+    } catch {
+      annoncer('assistantMcp.error', 'error');
+    } finally {
+      bouton.disabled = false;
+    }
+  }
+
+  const RAISONS_CONNEXION = {
+    identifiants: 'assistantMcp.passwordRequired',
+    lancement: 'assistantMcp.launchFailed',
+  };
+
+  el.connexion.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const motDePasse = el.motDePasse.value;
+    if (!motDePasse) {
+      annoncer('assistantMcp.passwordRequired', 'error');
+      return;
+    }
+    void avecBouton(el.connecter, async () => {
+      const resultat = await api.connecterAssistantMcp(motDePasse);
+      el.motDePasse.value = '';
+      if (resultat?.ok) {
+        annoncer('assistantMcp.connectedDone', 'ok');
+        await actualiser();
+        return;
+      }
+      annoncer(
+        RAISONS_CONNEXION[resultat?.raison] ?? 'assistantMcp.connectFailed',
+        'error',
+        resultat?.raison === 'refus' ? resultat.detail : ''
+      );
+    });
+  });
+
+  const RAISONS_CLAUDE = {
+    absent: 'assistantMcp.claudeMissing',
+    invalide: 'assistantMcp.claudeInvalid',
+  };
+
+  el.claude.addEventListener('click', () =>
+    avecBouton(el.claude, async () => {
+      const resultat = await api.configurerClaudeDesktop();
+      if (resultat?.ok) annoncer('assistantMcp.claudeAdded', 'ok');
+      else
+        annoncer(
+          RAISONS_CLAUDE[resultat?.raison] ?? 'assistantMcp.error',
+          'error'
+        );
+      await actualiser();
+    })
+  );
+
+  for (const bouton of document.querySelectorAll('[data-copier]')) {
+    bouton.addEventListener('click', () =>
+      avecBouton(bouton, async () => {
+        await navigator.clipboard.writeText(extraits[bouton.dataset.copier]);
+        annoncer('assistantMcp.copied', 'ok');
+      })
+    );
+  }
+
+  el.deconnecter.addEventListener('click', () =>
+    avecBouton(el.deconnecter, async () => {
+      const resultat = await api.deconnecterAssistantMcp();
+      annoncer(
+        resultat?.ok
+          ? 'assistantMcp.disconnectedDone'
+          : resultat?.enAttente
+            ? 'assistantMcp.revocationPending'
+            : resultat?.perdu
+              ? 'assistantMcp.revocationLost'
+              : 'assistantMcp.error',
+        resultat?.ok ? 'ok' : 'error'
+      );
+      await actualiser();
+    })
+  );
+
+  void actualiser();
+})();

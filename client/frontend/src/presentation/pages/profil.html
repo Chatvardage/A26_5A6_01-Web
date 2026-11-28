@@ -149,6 +149,13 @@
             </button>
             <button
               type="button"
+              data-target="section-assistant"
+              data-i18n="assistantMcp.title"
+            >
+              Assistant IA
+            </button>
+            <button
+              type="button"
               data-target="section-preferences"
               data-i18n="profile.preferencesSectionTitle"
             >
@@ -626,6 +633,121 @@
             </section>
 
             <section
+              id="section-assistant"
+              class="profile-section"
+              aria-labelledby="assistant-title"
+            >
+              <header class="section-header">
+                <h2 id="assistant-title" data-i18n="assistantMcp.title">
+                  Assistant IA
+                </h2>
+              </header>
+              <div class="section-body">
+                <p class="field-hint" data-i18n="assistantMcp.hint">
+                  Connecte un assistant IA (Claude, Cursor, VS Code…) pour qu’il
+                  gère les rôles de tes serveurs en ton nom. Il ne peut jamais
+                  faire plus que toi.
+                </p>
+                <p
+                  id="assistant-statut"
+                  class="field-hint"
+                  data-i18n="assistantMcp.checking"
+                >
+                  Vérification…
+                </p>
+                <form id="assistant-connexion" autocomplete="off" hidden>
+                  <div class="field">
+                    <label
+                      for="assistant-mot-de-passe"
+                      data-i18n="profile.currentPasswordLabel"
+                    >
+                      Mot de passe actuel
+                    </label>
+                    <input
+                      id="assistant-mot-de-passe"
+                      type="password"
+                      autocomplete="current-password"
+                      required
+                    />
+                  </div>
+                  <footer class="section-footer">
+                    <button
+                      id="assistant-connecter"
+                      class="primary-button"
+                      data-i18n="assistantMcp.connect"
+                    >
+                      Connecter un assistant
+                    </button>
+                  </footer>
+                </form>
+                <div id="assistant-connecte" class="assistant-blocs" hidden>
+                  <h3 class="voix-sous-titre">Claude Desktop</h3>
+                  <p
+                    id="assistant-claude-statut"
+                    class="field-hint"
+                    aria-live="polite"
+                  ></p>
+                  <button
+                    id="assistant-claude"
+                    class="secondary-button"
+                    type="button"
+                    data-i18n="assistantMcp.claudeAdd"
+                  >
+                    Ajouter à Claude Desktop
+                  </button>
+                  <h3
+                    class="voix-sous-titre"
+                    data-i18n="assistantMcp.otherTitle"
+                  >
+                    Autres assistants
+                  </h3>
+                  <p class="field-hint" data-i18n="assistantMcp.otherHint">
+                    Copie la configuration, colle-la dans les serveurs MCP de
+                    ton assistant (fichier mcp.json de Cursor ou de VS Code,
+                    réglages MCP de Windsurf…), puis redémarre-le.
+                  </p>
+                  <button
+                    class="ghost-button"
+                    type="button"
+                    data-copier="json"
+                    data-i18n="assistantMcp.copyConfig"
+                  >
+                    Copier la configuration
+                  </button>
+                  <h3 class="voix-sous-titre">Claude Code</h3>
+                  <p class="field-hint" data-i18n="assistantMcp.claudeCodeHint">
+                    Copie la commande, puis lance-la dans un terminal.
+                  </p>
+                  <button
+                    class="ghost-button"
+                    type="button"
+                    data-copier="claudeCode"
+                    data-i18n="assistantMcp.copyCommand"
+                  >
+                    Copier la commande
+                  </button>
+                  <footer class="section-footer">
+                    <button
+                      id="assistant-deconnecter"
+                      class="secondary-button danger"
+                      type="button"
+                      data-i18n="assistantMcp.disconnect"
+                    >
+                      Déconnecter l’assistant
+                    </button>
+                  </footer>
+                </div>
+                <p
+                  id="assistant-message"
+                  class="field-message"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></p>
+              </div>
+            </section>
+
+            <section
               id="section-preferences"
               class="profile-section"
               aria-labelledby="preferences-title"
@@ -1028,5 +1150,6 @@
     <script src="javascript/profil.js"></script>
     <script src="javascript/audio-vocal.js"></script>
     <script src="javascript/profil-voix.js"></script>
+    <script src="javascript/profil-assistant.js"></script>
   </body>
 </html>

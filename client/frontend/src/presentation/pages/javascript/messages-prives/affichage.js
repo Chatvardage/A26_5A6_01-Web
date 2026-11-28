@@ -8,6 +8,9 @@ function renderConversationList() {
 
   const filtered = getFilteredConversations();
   listElement.innerHTML = '';
+  listElement.dataset.vide = t(
+    state.currentFilter === 'online' ? 'dm.noOneOnline' : 'dm.noConversations'
+  );
 
   const afficherRonds = NotifPrefs.afficheRonds(state.currentUserId);
   const indexActif = filtered.findIndex(
@@ -418,10 +421,7 @@ async function renderActiveConversation(options = {}) {
     const author = isOwn
       ? t('dm.me')
       : ChatUiShared.nomAffiche(otherUser) || t('dm.defaultUser');
-    const timeLabel = new Date(message.envoi).toLocaleTimeString(
-      ChatUiShared.localeApp(),
-      { hour: '2-digit', minute: '2-digit' }
-    );
+    const timeLabel = ChatUiShared.heureMessage(message.envoi);
 
     row.classList.add('message-row');
     row.dataset.messageId = message.id;

@@ -77,9 +77,10 @@ async function ouvrirMessagePriveAvec(autre) {
   }
 }
 
-function ouvrirProfilUtilisateur(donnees) {
+function ouvrirProfilUtilisateur(donnees, rolesServeur) {
   if (!donnees) return;
   ChatUiShared.ouvrirFicheProfil({
+    rolesServeur,
     utilisateur: donnees,
     enLigne: presences[donnees.id] === 'en-ligne',
     t,
@@ -464,6 +465,7 @@ window.electronAPI.onProfilsPublicsChange?.(async () => {
 });
 const DELAI_RECHARGEMENT_SERVEURS_MS = 150;
 let minuteurRechargementServeurs = null;
+const serveursModifies = new Set();
 window.electronAPI.onPresenceVocaleChange?.((evenement) => {
   if (evenement?.serveurId === etat.serveurActif?.id) {
     rafraichirPresenceVocale();
@@ -481,11 +483,27 @@ window.electronAPI.onServeurChange?.((evenement) => {
   } else if (evenement.raison === 'supprime' && nom) {
     notifier(t('servers.deletedNotice', { name: nom }));
   }
+  const membresOuverts =
+    el.dialogue.open &&
+    el.dialogue.dataset.membresServeur === evenement.serveurId;
+  if (membresOuverts && pourMoi && evenement.raison === 'expulse') {
+    el.dialogue.close();
+  }
+  serveursModifies.add(evenement.serveurId);
   window.clearTimeout(minuteurRechargementServeurs);
-  minuteurRechargementServeurs = window.setTimeout(
-    () => actualiser({ conserverPositionScroll: true }),
-    DELAI_RECHARGEMENT_SERVEURS_MS
-  );
+  minuteurRechargementServeurs = window.setTimeout(async () => {
+    const modifies = new Set(serveursModifies);
+    serveursModifies.clear();
+    await actualiser({ conserverPositionScroll: true });
+    const membresServeur = el.dialogue.dataset.membresServeur;
+    if (
+      el.dialogue.open &&
+      modifies.has(membresServeur) &&
+      etat.serveurActif?.id === membresServeur
+    ) {
+      el.membres.click();
+    }
+  }, DELAI_RECHARGEMENT_SERVEURS_MS);
 });
 window.electronAPI.onPreferencesChange((nouvelles) => {
   appliquerPreferences(nouvelles);
@@ -497,6 +515,7 @@ window.electronAPI.onPreferencesChange((nouvelles) => {
 window.electronAPI.onPresenceChange((presence) => {
   presences[presence.utilisateurId] = presence.statut;
   afficherPresenceCourante();
+  ChatUiShared.actualiserPresenceChoix(el.dialogue, presence, t);
 
   const presenceMembre = Array.from(
     el.dialogue?.querySelectorAll('.member-presence[data-user-id]') ?? []

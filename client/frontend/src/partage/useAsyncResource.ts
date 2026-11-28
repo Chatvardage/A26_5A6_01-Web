@@ -80,26 +80,43 @@ export function useAsyncResource<T>(
     await loadInto(id);
   }, [loadInto]);
 
-  const refresh = useCallback(async () => {
+  const latestRefresh = useRef<{ id: number; result: Promise<boolean> } | null>(
+    null
+  );
+
+  const refresh = useCallback(() => {
     const id = ++requestId.current;
     setRefreshError(null);
     setRefreshing(true);
-    try {
-      const data = await load();
-      if (id !== requestId.current) return;
-      settle(data);
-    } catch (error) {
-      if (id !== requestId.current) return;
-      const message = describeRef.current(error);
-      setRemote((prev) =>
-        prev && prev.load === load && prev.state.status === 'ready'
-          ? prev
-          : { load, state: { status: 'error', message } }
-      );
-      setRefreshError(message);
-    } finally {
-      if (id === requestId.current) setRefreshing(false);
-    }
+    const superseded = (): Promise<boolean> => {
+      const latest = latestRefresh.current;
+      return latest && latest.id !== id && latest.id === requestId.current
+        ? latest.result
+        : Promise.resolve(false);
+    };
+    const run = async (): Promise<boolean> => {
+      try {
+        const data = await load();
+        if (id !== requestId.current) return superseded();
+        settle(data);
+        return true;
+      } catch (error) {
+        if (id !== requestId.current) return superseded();
+        const message = describeRef.current(error);
+        setRemote((prev) =>
+          prev && prev.load === load && prev.state.status === 'ready'
+            ? prev
+            : { load, state: { status: 'error', message } }
+        );
+        setRefreshError(message);
+        return false;
+      } finally {
+        if (id === requestId.current) setRefreshing(false);
+      }
+    };
+    const result = run();
+    latestRefresh.current = { id, result };
+    return result;
   }, [load, settle]);
 
   return { state, refreshing, refreshError, retry, refresh };

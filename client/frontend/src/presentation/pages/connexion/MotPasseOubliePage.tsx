@@ -86,18 +86,21 @@ export function MotPasseOubliePage({
           alt=""
           aria-hidden="true"
         />
-        <h1>{t(langue, 'auth.forgotPassword')}</h1>
+        <h1 className="login-card-title">{t(langue, 'auth.forgotPassword')}</h1>
         <label htmlFor="reset-email">{t(langue, 'auth.emailLabel')}</label>
         <input
           id="reset-email"
+          aria-describedby={message ? 'reinitialisation-message' : undefined}
           type="email"
           autoComplete="email"
+          placeholder={t(langue, 'auth.emailPlaceholder')}
           maxLength={254}
           value={courriel}
           onChange={(event) => setCourriel(event.target.value)}
         />
         {message && (
           <p
+            id="reinitialisation-message"
             className="field-message"
             role="status"
             aria-live="polite"

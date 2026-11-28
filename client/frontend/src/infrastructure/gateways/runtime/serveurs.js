@@ -42,6 +42,8 @@ module.exports = {
       acces: brut.acces,
       ecriture: brut.ecriture,
       peutEcrire: brut.peutEcrire,
+      mesPermissions: brut.mesPermissions ?? 0,
+      surcharges: brut.surcharges ?? [],
       vocal: brut.vocal === true,
       visibilite: reserve ? 'prive' : 'public',
       creeParId: brut.creePar ?? null,
@@ -69,7 +71,11 @@ module.exports = {
       icone: serveur.icone ?? null,
       public: serveur.public,
       parDefaut: serveur.parDefaut,
+      proprietaireId: serveur.proprietaireId ?? null,
       monRole: serveur.monRole,
+      mesPermissions: serveur.mesPermissions ?? 0,
+      mesRoles: serveur.mesRoles ?? [],
+      roles: serveur.roles ?? [],
       nombreMembres: serveur.nombreMembres,
       salonIds: serveur.salons.map((salon) => salon.id),
     };
@@ -335,10 +341,46 @@ module.exports = {
     );
   },
 
-  async changerRoleMembre({ serveurId, utilisateurId, role }) {
+  async creerRole({ serveurId, nom, couleur, permissions }) {
     return this.appelHttp(
-      `/api/servers/${encodeURIComponent(serveurId)}/members/${encodeURIComponent(utilisateurId)}`,
-      { methode: 'PATCH', corps: { role } }
+      `/api/servers/${encodeURIComponent(serveurId)}/roles`,
+      { methode: 'POST', corps: { nom, couleur, permissions } }
+    );
+  },
+
+  async modifierRole({ serveurId, roleId, ...modifications }) {
+    return this.appelHttp(
+      `/api/servers/${encodeURIComponent(serveurId)}/roles/${encodeURIComponent(roleId)}`,
+      { methode: 'PATCH', corps: modifications }
+    );
+  },
+
+  async supprimerRole({ serveurId, roleId }) {
+    await this.appelHttp(
+      `/api/servers/${encodeURIComponent(serveurId)}/roles/${encodeURIComponent(roleId)}`,
+      { methode: 'DELETE' }
+    );
+    return { roleId };
+  },
+
+  async ordonnerRoles({ serveurId, ids }) {
+    return this.appelHttp(
+      `/api/servers/${encodeURIComponent(serveurId)}/roles/ordre`,
+      { methode: 'PUT', corps: { ids } }
+    );
+  },
+
+  async definirSurchargeSalon({ salonId, type, cibleId, autoriser, refuser }) {
+    return this.appelHttp(
+      `/api/channels/${encodeURIComponent(salonId)}/surcharges/${encodeURIComponent(type)}/${encodeURIComponent(cibleId)}`,
+      { methode: 'PUT', corps: { autoriser, refuser } }
+    );
+  },
+
+  async attribuerRole({ serveurId, utilisateurId, roleId, attribuer }) {
+    return this.appelHttp(
+      `/api/servers/${encodeURIComponent(serveurId)}/members/${encodeURIComponent(utilisateurId)}/roles/${encodeURIComponent(roleId)}`,
+      { methode: attribuer ? 'PUT' : 'DELETE' }
     );
   },
 

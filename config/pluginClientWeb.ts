@@ -17,6 +17,7 @@ const MODULES_REMPLACES = [
   'notifications',
   'menu',
   'reseau',
+  'assistant-mcp-canaux',
 ];
 const LIVEKIT = ['livekit-client.umd.js', 'livekit-client.e2ee.worker.js'];
 export const ADAPTATIONS: Record<string, Array<[string, string]>> = {

@@ -59,8 +59,23 @@ exposerCanal('serveurs:bannis', (donnees) => chatGateway.listerBannis(donnees));
 exposerCanal('serveurs:lever-bannissement', (donnees) =>
   chatGateway.leverBannissement(donnees)
 );
-exposerCanal('serveurs:changer-role', (donnees) =>
-  chatGateway.changerRoleMembre(donnees)
+exposerCanal('serveurs:roles-creer', (donnees) =>
+  chatGateway.creerRole(donnees)
+);
+exposerCanal('serveurs:roles-modifier', (donnees) =>
+  chatGateway.modifierRole(donnees)
+);
+exposerCanal('serveurs:roles-supprimer', (donnees) =>
+  chatGateway.supprimerRole(donnees)
+);
+exposerCanal('serveurs:roles-ordonner', (donnees) =>
+  chatGateway.ordonnerRoles(donnees)
+);
+exposerCanal('salons:surcharge', (donnees) =>
+  chatGateway.definirSurchargeSalon(donnees)
+);
+exposerCanal('serveurs:roles-attribuer', (donnees) =>
+  chatGateway.attribuerRole(donnees)
 );
 exposerCanal('serveurs:inviter', (donnees) => chatGateway.inviter(donnees));
 exposerCanal('serveurs:membres', (donnees) =>

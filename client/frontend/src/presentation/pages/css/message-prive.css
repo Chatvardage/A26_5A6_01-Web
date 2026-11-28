@@ -225,7 +225,7 @@ body {
 
   position: relative;
 
-  background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+  background: var(--primary);
 
   flex-shrink: 0;
 }
@@ -325,16 +325,16 @@ body {
   display: flex;
   flex-direction: column;
 
-  gap: 18px;
+  gap: 8px;
 }
 
 .message-row {
   display: flex;
   gap: 12px;
 
-  padding: 4px 8px;
+  padding: 4px 10px;
 
-  border-radius: 8px;
+  border-radius: 10px;
 
   transition: background 0.15s ease;
 }
@@ -856,4 +856,14 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
+}
+
+#conversation-list:empty::before {
+  content: attr(data-vide);
+  display: block;
+  padding: 16px 12px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
 }

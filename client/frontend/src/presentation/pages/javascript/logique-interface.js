@@ -406,10 +406,10 @@
   const MESSAGE_BIENVENUE_ID = '00000000-0000-4000-8000-000000000101';
 
   function cleNomSalon(salon) {
-    const parDefaut = SALONS_PAR_DEFAUT[salon.id];
-    return parDefaut && salon.nom === parDefaut.nomOriginal
-      ? parDefaut.cle
-      : null;
+    const parDefaut = Object.values(SALONS_PAR_DEFAUT).find(
+      ({ nomOriginal }) => nomOriginal === salon.nom
+    );
+    return parDefaut?.cle ?? null;
   }
 
   function cleContenuMessage(message) {
@@ -596,6 +596,68 @@
     };
   }
 
+  function rolesDuProfil(roles, roleIds, roleAffiche) {
+    const ids = roleIds ?? [];
+    return {
+      statut:
+        roleAffiche === 'proprietaire' || roleAffiche === 'admin'
+          ? roleAffiche
+          : null,
+      roles: (roles ?? [])
+        .filter((role) => !role.parDefaut && ids.includes(role.id))
+        .sort((a, b) => b.position - a.position)
+        .map(({ id, nom, couleur }) => ({
+          id,
+          nom,
+          couleur: couleur ?? null,
+        })),
+    };
+  }
+
+  const BITS_SALON = Object.freeze([1, 2, 4]);
+
+  function choixSurcharge(surcharge, bit) {
+    if ((surcharge?.refuser ?? 0) & bit) return 'refuser';
+    if ((surcharge?.autoriser ?? 0) & bit) return 'autoriser';
+    return 'heriter';
+  }
+
+  function surchargeDepuisChoix(choix) {
+    return BITS_SALON.reduce(
+      (total, bit) => ({
+        autoriser: total.autoriser | (choix[bit] === 'autoriser' ? bit : 0),
+        refuser: total.refuser | (choix[bit] === 'refuser' ? bit : 0),
+      }),
+      { autoriser: 0, refuser: 0 }
+    );
+  }
+
+  function ciblesSurcharges(serveur, surcharges) {
+    const roles = [...(serveur?.roles ?? [])].sort(
+      (a, b) =>
+        Number(b.parDefaut) - Number(a.parDefaut) || b.position - a.position
+    );
+    const parCible = new Map(
+      (surcharges ?? []).map((s) => [`${s.type}:${s.cibleId}`, s])
+    );
+    return [
+      ...roles.map((role) => ({
+        type: 'role',
+        cibleId: role.id,
+        role,
+        surcharge: parCible.get(`role:${role.id}`) ?? null,
+      })),
+      ...(surcharges ?? [])
+        .filter((s) => s.type === 'membre')
+        .map((s) => ({
+          type: 'membre',
+          cibleId: s.cibleId,
+          role: null,
+          surcharge: s,
+        })),
+    ];
+  }
+
   racine.LogiqueInterface = Object.freeze({
     fusionnerHistorique,
     finHistoriqueApresActualisation,
@@ -650,6 +712,11 @@
     lecteursJusqua,
     resumeNoms,
     ficheProfil,
+    rolesDuProfil,
+    BITS_SALON,
+    choixSurcharge,
+    surchargeDepuisChoix,
+    ciblesSurcharges,
     grilleVocale,
     decouperLiens,
   });

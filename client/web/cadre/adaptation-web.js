@@ -27,7 +27,10 @@
 
   function suivreLaSuperposition() {
     new MutationObserver(() => {
-      if (!document.body.classList.contains('superposition-ouverte')) return;
+      if (!document.body.classList.contains('superposition-ouverte')) {
+        basculerTiroir(tiroirOuvert());
+        return;
+      }
       if (!tiroirOuvert()) return;
       try {
         sessionStorage.setItem(CLE_TIROIR, '1');
@@ -43,11 +46,16 @@
     return racine.classList.contains(CLASSE_TIROIR);
   }
 
+  function boutonMenu() {
+    if (window.parent !== window.top) {
+      return window.parent.document.querySelector('.app-titlebar-menu');
+    }
+    return document.querySelector('.app-titlebar-menu');
+  }
+
   function basculerTiroir(ouvrir) {
     racine.classList.toggle(CLASSE_TIROIR, ouvrir && MOBILE.matches);
-    document
-      .querySelector('.app-titlebar-menu')
-      ?.setAttribute('aria-expanded', String(tiroirOuvert()));
+    boutonMenu()?.setAttribute('aria-expanded', String(tiroirOuvert()));
   }
 
   function creerBoutonMenu() {
@@ -88,13 +96,17 @@
   }
 
   function surveillerSelection() {
-    document.addEventListener('click', (evenement) => {
-      if (
-        evenement.target.closest?.('#channel-list > *, #conversation-list > *, #open-invitations')
-      ) {
-        basculerTiroir(false);
-      }
-    });
+    document.addEventListener(
+      'click',
+      (evenement) => {
+        if (
+          evenement.target.closest?.('#channel-list > *, #conversation-list > *, #open-invitations')
+        ) {
+          basculerTiroir(false);
+        }
+      },
+      true,
+    );
     const invites = new Set();
     const nomDm = document.querySelector('#topbar .user-name');
     const appliquerNomDm = () => {
@@ -253,7 +265,11 @@
       }
     });
     try {
-      if (sessionStorage.getItem(CLE_TIROIR) === '1' && MOBILE.matches) {
+      if (
+        sessionStorage.getItem(CLE_TIROIR) === '1' &&
+        MOBILE.matches &&
+        document.querySelector('#channel-list, #conversation-list')
+      ) {
         restaurationJusqua = Date.now() + DELAI_RESTAURATION_MS;
         basculerTiroir(true);
       }

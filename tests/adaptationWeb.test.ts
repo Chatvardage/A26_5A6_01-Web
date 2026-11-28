@@ -14,7 +14,7 @@ function suivre(cible: EventTarget) {
     rappel: EventListenerOrEventListenerObject | null,
     options?: boolean | AddEventListenerOptions,
   ) {
-    if (rappel) ecouteurs.push(() => cible.removeEventListener(type, rappel));
+    if (rappel) ecouteurs.push(() => cible.removeEventListener(type, rappel, options));
     return original.call(cible, type, rappel, options);
   };
   return () => {
@@ -108,6 +108,20 @@ describe('adaptation web des pages du client', () => {
     expect(ouvert()).toBe(false);
   });
 
+  it('ferme le tiroir quand la conversation choisie est réaffichée pendant le clic', () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="dm-sidebar"><ul id="conversation-list"><li><button>Groupe</button></li></ul></aside><main id="main"></main>',
+    );
+    const liste = document.getElementById('conversation-list')!;
+    liste.addEventListener('click', () => {
+      liste.innerHTML = '<li><button>Groupe</button></li>';
+    });
+    document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
+    expect(ouvert()).toBe(true);
+    liste.querySelector('button')?.click();
+    expect(ouvert()).toBe(false);
+  });
+
   it('garde le tiroir ouvert quand le salon actif est seulement réaffiché', async () => {
     preparerPage(
       '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><main id="main"><span id="active-channel-name"># général</span><header id="topbar"><div class="user-name">Alice</div></header></main>',
@@ -178,7 +192,7 @@ describe('adaptation web des pages du client', () => {
 
   it('rouvre le tiroir sur la page suivante s’il était ouvert', async () => {
     const page =
-      '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><main id="main"><span id="active-channel-name">annonces</span></main>';
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"><ul id="channel-list"></ul></aside><main id="main"><span id="active-channel-name">annonces</span></main>';
     preparerPage(page);
     document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
     window.dispatchEvent(new Event('pagehide'));
@@ -192,6 +206,9 @@ describe('adaptation web des pages du client', () => {
     window.dispatchEvent(new Event('pagehide'));
     sessionStorage.setItem('chatvardage.tiroir', '0');
     preparerPage(page);
+    expect(ouvert()).toBe(false);
+    sessionStorage.setItem('chatvardage.tiroir', '1');
+    preparerPage('<nav id="server-rail"></nav><main id="main"></main>');
     expect(ouvert()).toBe(false);
   });
 

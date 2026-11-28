@@ -5,6 +5,7 @@ const {
 } = require('./contexte');
 const { chatGateway } = require('./gateway');
 const { exposerCanal } = require('./securite');
+const { deconnecterAssistantMcp } = require('./assistant-mcp-canaux');
 const { afficherPageConnexion } = require('./fenetre');
 const { effacerContexte } = require('./telemetrie-electron');
 const { retirerNotificationMessage } = require('./notifications');
@@ -49,12 +50,14 @@ function oublierPreferencesDuCompte() {
 }
 
 exposerCanal('session:deconnexion', async () => {
+  await deconnecterAssistantMcp();
   await chatGateway.deconnexion();
   oublierPreferencesDuCompte();
   etat.cibleNavigation = null;
 });
 
 exposerCanal('session:deconnexion-partout', async () => {
+  await deconnecterAssistantMcp();
   await chatGateway.deconnexionPartout();
   oublierPreferencesDuCompte();
   etat.cibleNavigation = null;
@@ -75,6 +78,7 @@ exposerCanal('session:utilisateur-connecte', () =>
 );
 
 chatGateway.on('session-expiree', (details) => {
+  void deconnecterAssistantMcp();
   oublierPreferencesDuCompte();
   etat.cibleNavigation = null;
   etat.motifRetourConnexion = details?.suspendu

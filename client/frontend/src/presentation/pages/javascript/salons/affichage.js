@@ -74,6 +74,7 @@ function notifier(message, erreur = false) {
 }
 
 function ouvrirDialogue(titre, contenu) {
+  delete el.dialogue.dataset.membresServeur;
   el.titreDialogue.textContent = titre;
   el.contenuDialogue.replaceChildren(
     ...(Array.isArray(contenu) ? contenu : [contenu])
@@ -129,20 +130,42 @@ async function actualiser(options = {}) {
     notifier(messageErreur(erreur), true);
   }
   actualiserBadgeMessagesPrives();
+  void actualiserNonLusGroupesPrives();
+}
+
+let nonLusGroupesPrives = 0;
+let requeteNonLusGroupes = 0;
+
+async function actualiserNonLusGroupesPrives() {
+  const requete = ++requeteNonLusGroupes;
+  try {
+    const groupes = await window.electronAPI.listerGroupesPrives();
+    if (requete !== requeteNonLusGroupes) return;
+    nonLusGroupesPrives = groupes.reduce(
+      (total, groupe) => total + (groupe.nonLus ?? 0),
+      0
+    );
+  } catch {
+    return;
+  }
+  actualiserBadgeMessagesPrives();
+  mettreAJourBadgeApplication();
 }
 
 function mettreAJourBadgeApplication() {
   if (typeof serviceNotifications?.setBadgeCount !== 'function') return;
   NotifPrefs.appliquerBadge(
     serviceNotifications,
-    NotifPrefs.afficheRonds(utilisateurActuelId) ? NotifPrefs.totalNonLus() : 0
+    NotifPrefs.afficheRonds(utilisateurActuelId)
+      ? NotifPrefs.totalNonLus() + nonLusGroupesPrives
+      : 0
   );
 }
 
 function actualiserBadgeMessagesPrives() {
   const nonLu =
     NotifPrefs.afficheRonds(utilisateurActuelId) &&
-    NotifPrefs.totalNonLus({ type: 'prive' }) > 0;
+    (NotifPrefs.totalNonLus({ type: 'prive' }) > 0 || nonLusGroupesPrives > 0);
   document
     .querySelectorAll('#message-prive-btn .notif-dot')
     .forEach((dot) => (dot.hidden = !nonLu));
@@ -474,10 +497,7 @@ function afficherMessages(options = {}) {
                   creerEl('span', { classe: 'author', texte: auteur }),
                   creerEl('span', {
                     classe: 'timestamp',
-                    texte: new Date(message.date).toLocaleTimeString(
-                      ChatUiShared.localeApp(),
-                      { hour: '2-digit', minute: '2-digit' }
-                    ),
+                    texte: ChatUiShared.heureMessage(message.date),
                   }),
                   ...(message.modification
                     ? [
@@ -530,7 +550,10 @@ function afficherMessages(options = {}) {
           ?.appendChild(creerActionsMessageNonLivre(message));
       } else if (
         estMessagePersonnel ||
-        ChatUiShared.peutModererServeur(roleActuel())
+        ChatUiShared.aPermission(
+          salonActif()?.mesPermissions,
+          ChatUiShared.PERMISSIONS.GERER_MESSAGES
+        )
       ) {
         const actions = creerActionsMessage(
           message,
@@ -755,16 +778,17 @@ el.messages.addEventListener('scroll', () => {
 function afficherActions() {
   const salon = salonActif();
   const serveur = etat.serveurActif;
-  const role = roleActuel();
+  const { PERMISSIONS, peutServeur } = ChatUiShared;
   el.inviter.hidden =
-    !serveur || serveur.parDefaut || !ChatUiShared.peutModererServeur(role);
+    !serveur || serveur.parDefaut || !peutServeur(serveur, PERMISSIONS.INVITER);
   el.membres.disabled = !serveur;
   el.compteur.textContent = String(etat.invitations.length);
   el.compteur.hidden = etat.invitations.length === 0;
 
-  if (el.creer) el.creer.hidden = !ChatUiShared.peutModererServeur(role);
+  const gereSalons = peutServeur(serveur, PERMISSIONS.GERER_SALONS);
+  if (el.creer) el.creer.hidden = !gereSalons;
   if (el.roomSettings) {
-    el.roomSettings.hidden = !salon || !ChatUiShared.peutModererServeur(role);
+    el.roomSettings.hidden = !salon || !gereSalons;
   }
   if (el.creerRail) el.creerRail.hidden = false;
   if (el.menuServeur) el.menuServeur.disabled = !serveur;

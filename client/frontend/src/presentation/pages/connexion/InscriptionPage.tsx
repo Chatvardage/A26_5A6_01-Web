@@ -174,6 +174,7 @@ export function InscriptionPage({
         <label htmlFor="courriel-input">{t(langue, 'auth.emailLabel')}</label>
         <input
           id="courriel-input"
+          aria-describedby={erreurSoumission ? 'inscription-erreur' : undefined}
           name="courriel"
           type="email"
           autoComplete="email"
@@ -188,6 +189,7 @@ export function InscriptionPage({
         </label>
         <input
           id="mot-de-passe-inscription-input"
+          aria-describedby={erreurSoumission ? 'inscription-erreur' : undefined}
           name="motDePasse"
           type="password"
           autoComplete="new-password"
@@ -203,6 +205,7 @@ export function InscriptionPage({
 
         {erreurSoumission && (
           <p
+            id="inscription-erreur"
             className="field-message"
             role="status"
             aria-live="polite"

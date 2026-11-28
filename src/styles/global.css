@@ -88,7 +88,8 @@ a {
   }
 
   .site-header nav {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    row-gap: 0;
     margin-inline: calc(-1 * var(--space-2));
   }
 

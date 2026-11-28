@@ -16,7 +16,7 @@
 .app-titlebar-telecharger {
   display: inline-flex;
   align-items: center;
-  height: 22px;
+  min-height: 24px;
   padding: 0 12px;
   border-radius: 999px;
   background: var(--primary, #168f70);
@@ -69,15 +69,15 @@
   background: rgba(127, 127, 127, 0.18);
 }
 
-:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(1) {
+.app-titlebar-menu[aria-expanded='true'] span:nth-child(1) {
   transform: translateY(5px) rotate(45deg);
 }
 
-:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(2) {
+.app-titlebar-menu[aria-expanded='true'] span:nth-child(2) {
   opacity: 0;
 }
 
-:root.web-tiroir-ouvert .app-titlebar-menu span:nth-child(3) {
+.app-titlebar-menu[aria-expanded='true'] span:nth-child(3) {
   transform: translateY(-5px) rotate(-45deg);
 }
 
@@ -85,7 +85,7 @@
   display: none;
   align-items: center;
   gap: 6px;
-  height: 22px;
+  min-height: 24px;
   padding: 0 10px;
   border: 0;
   border-radius: 999px;
@@ -121,71 +121,18 @@
   display: none;
 }
 
-:root.web .message-row {
-  position: relative;
-  margin: 0 -10px;
-  padding: 4px 10px;
-  border-radius: 10px;
-  transition: background 0.12s ease;
+:root.web [data-target='section-assistant'],
+:root.web #section-assistant {
+  display: none;
 }
 
-:root.web .message-row:hover,
 :root.web .message-row.web-actions-visibles {
   background: rgba(127, 127, 127, 0.08);
 }
 
-:root.web .message-actions:not(.confirming-delete) {
-  position: absolute;
-  top: -10px;
-  right: 8px;
-  z-index: 2;
-  margin: 0;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--bg-panel);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-  pointer-events: none;
-}
-
-:root.web .message-row:hover .message-actions,
-:root.web .message-actions:has(:focus-visible),
 :root.web .message-row.web-actions-visibles .message-actions {
   opacity: 1;
   pointer-events: auto;
-}
-
-:root.web
-  .message-row:not(:hover, .web-actions-visibles, .non-livre)
-  .message-actions:not(.confirming-delete, :has(:focus-visible)) {
-  opacity: 0;
-}
-
-:root.web .message-row.non-livre .message-actions:not(.confirming-delete) {
-  position: static;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  pointer-events: auto;
-}
-
-:root.web .message-action {
-  border-color: transparent;
-}
-
-:root.web .message-action:hover {
-  border-color: var(--border);
-}
-
-:root.web #message-list,
-:root.web #private-group-messages {
-  gap: 8px;
-}
-
-@media (hover: none) {
-  .message-row.web-actions-visibles .message-actions {
-    opacity: 1;
-  }
 }
 
 @media (pointer: coarse) {
