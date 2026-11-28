@@ -131,4 +131,15 @@ describe('préférences du navigateur', () => {
     expect(prefs.prendreInscription(fenetre, 'a@b.c')).toBeNull();
     expect(fenetre.stockage.size).toBe(0);
   });
+
+  it('inscrit quand même si le stockage local refuse l’écriture', async () => {
+    const fenetre = faux(['en'], true);
+    fenetre.localStorage.setItem = () => {
+      throw new DOMException('plein', 'QuotaExceededError');
+    };
+    const inscription = vi.fn().mockResolvedValue(session('a@b.c'));
+    const { inscrire } = brancher(fenetre, { inscription, authentifier: vi.fn() });
+    await expect(inscrire({ courriel: 'a@b.c' })).resolves.toEqual(session('a@b.c'));
+    expect(inscription).toHaveBeenCalled();
+  });
 });

@@ -37,14 +37,18 @@ function stockage(fenetre) {
 
 function memoriserInscription(fenetre, courriel, preferences) {
   if (typeof courriel !== 'string' || !courriel.trim()) return;
-  stockage(fenetre)?.setItem(
-    CLE_INSCRIPTION,
-    JSON.stringify({
-      courriel: courriel.trim().toLowerCase(),
-      langue: preferences.langue,
-      theme: preferences.theme,
-    }),
-  );
+  try {
+    stockage(fenetre)?.setItem(
+      CLE_INSCRIPTION,
+      JSON.stringify({
+        courriel: courriel.trim().toLowerCase(),
+        langue: preferences.langue,
+        theme: preferences.theme,
+      }),
+    );
+  } catch {
+    return;
+  }
 }
 
 function prendreInscription(fenetre, courriel) {
