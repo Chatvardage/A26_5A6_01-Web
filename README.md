@@ -17,7 +17,7 @@ et affiche, pour chaque plateforme, la version, la date de publication et les in
 - Détection automatique de l'OS et bouton de téléchargement recommandé
 - Une carte par plateforme : version, date, architecture, taille, version minimale de l'OS
 - Instructions d'installation et restrictions propres à chaque plateforme (Android, iOS, Windows, macOS, Linux)
-- Badge « Bientôt disponible » pour les builds pas encore publiés
+- Bouton désactivé « Bientôt disponible » pour les builds pas encore publiés
 - Interface responsive (mobile-first) et accessible (WCAG 2.1 AA)
 
 ## Client web
