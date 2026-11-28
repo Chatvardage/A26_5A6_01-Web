@@ -164,29 +164,27 @@ function coffreClesAppareil(idUtilisateur) {
 }
 
 function memoireAppareils(idUtilisateur) {
-  const lireTout = async () => {
-    if (!(await coffreDisponible())) return contactsEnMemoire.get(idUtilisateur) ?? {};
-    try {
-      const contenu = await lireValeur(nomCle('contacts', idUtilisateur));
-      return contenu && typeof contenu === 'object' ? contenu : {};
-    } catch {
-      return {};
-    }
+  const nom = (contact) => nomCle('contacts', `${idUtilisateur}:${contact}`);
+  const contactsMemoire = () => {
+    if (!contactsEnMemoire.has(idUtilisateur)) contactsEnMemoire.set(idUtilisateur, new Map());
+    return contactsEnMemoire.get(idUtilisateur);
   };
   return {
     async lire(contact) {
-      const cles = (await lireTout())[contact];
+      let cles;
+      if (await coffreDisponible()) {
+        cles = await lireValeur(nom(contact)).catch(() => null);
+      } else {
+        cles = contactsMemoire().get(contact);
+      }
       return Array.isArray(cles) && cles.every((cle) => CLE_VALIDE.test(cle)) ? cles : null;
     },
     async ecrire(contact, cles) {
       if (!(await coffreDisponible())) {
-        contactsEnMemoire.set(idUtilisateur, { ...(await lireTout()), [contact]: cles });
+        contactsMemoire().set(contact, cles);
         return;
       }
-      await ecrireValeur(nomCle('contacts', idUtilisateur), {
-        ...(await lireTout()),
-        [contact]: cles,
-      });
+      await ecrireValeur(nom(contact), cles);
     },
   };
 }

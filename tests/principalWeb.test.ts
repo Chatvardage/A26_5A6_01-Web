@@ -114,6 +114,10 @@ describe('coffre de clés sans IndexedDB', () => {
     await memoire.ecrire('bruno', [cle]);
     expect(await memoireAppareils('ana').lire('bruno')).toEqual([cle]);
     expect(await memoireAppareils('carla').lire('bruno')).toBeNull();
+    await Promise.all([memoire.ecrire('dina', [cle]), memoire.ecrire('eli', [cle])]);
+    expect(await memoire.lire('dina')).toEqual([cle]);
+    expect(await memoire.lire('eli')).toEqual([cle]);
+    expect(await memoire.lire('bruno')).toEqual([cle]);
     oublierClesEnMemoire('ana');
     expect(await memoire.lire('bruno')).toBeNull();
   });
