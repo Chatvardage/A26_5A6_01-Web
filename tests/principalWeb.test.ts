@@ -122,3 +122,11 @@ describe('coffre de clés sans IndexedDB', () => {
     expect(await memoire.lire('bruno')).toBeNull();
   });
 });
+
+describe('assistant IA', () => {
+  it('ne lance aucun serveur MCP dans le navigateur', async () => {
+    const assistant = exiger('../client/web/principal/assistant-mcp-canaux.js');
+    expect(assistant.installerAssistantMcp()).toBeUndefined();
+    await expect(assistant.deconnecterAssistantMcp()).resolves.toBeUndefined();
+  });
+});
