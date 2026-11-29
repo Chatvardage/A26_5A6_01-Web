@@ -106,6 +106,15 @@ module.exports = {
     void this.rafraichirProfil(id).catch(() => undefined);
   },
 
+  traiterCompteSupprime(evt) {
+    const id = evt?.userId;
+    if (typeof id !== 'string' || id === this.utilisateurConnecte?.id) return;
+    this.utilisateursConnus.delete(id);
+    this.profilsPublics.delete(id);
+    this.partenairesDmConnus.delete(id);
+    this.emettre('synchronisation-requise');
+  },
+
   traiterServeurEntrant(evt) {
     if (typeof evt?.serveurId !== 'string' || typeof evt.raison !== 'string') {
       return;

@@ -507,6 +507,7 @@
       "logoutOthers": "Déconnecter les autres appareils",
       "logoutOthersHint": "Ferme ta session sur tous tes autres appareils ; celui-ci reste connecté.",
       "logoutOthersDone": "Les autres appareils ont été déconnectés.",
+      "logoutOthersConfirm": "Tous tes autres appareils seront déconnectés ; celui-ci reste connecté. Clique de nouveau pour confirmer.",
       "emailReadonlyHint": "Le courriel ne peut pas être modifié.",
       "currentPasswordIncorrect": "Mot de passe actuel incorrect.",
       "logoutAllConfirm": "Tous tes appareils, y compris celui-ci, seront déconnectés. Clique de nouveau pour confirmer."
@@ -1303,6 +1304,7 @@
       "logoutOthers": "Sign out other devices",
       "logoutOthersHint": "Ends your session on all your other devices; this one stays signed in.",
       "logoutOthersDone": "Your other devices have been signed out.",
+      "logoutOthersConfirm": "All your other devices will be signed out; this one stays signed in. Click again to confirm.",
       "emailReadonlyHint": "The email address cannot be changed.",
       "currentPasswordIncorrect": "Current password is incorrect.",
       "logoutAllConfirm": "All your devices, including this one, will be signed out. Click again to confirm."
