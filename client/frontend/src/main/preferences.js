@@ -65,6 +65,7 @@ function appliquerApparence(donnees) {
 }
 
 function appliquerPreferencesLocales(donnees) {
+  const avant = JSON.stringify(preferencesCourantes());
   appliquerApparence(donnees);
   if (
     LANGUES_SUPPORTEES.includes(donnees.langue) &&
@@ -78,7 +79,7 @@ function appliquerPreferencesLocales(donnees) {
   }
   if ('alias' in donnees) etat.aliasActuel = donnees.alias || null;
   if ('avatar' in donnees) etat.avatarActuel = donnees.avatar || null;
-  diffuserPreferences();
+  if (JSON.stringify(preferencesCourantes()) !== avant) diffuserPreferences();
   return preferencesCourantes();
 }
 

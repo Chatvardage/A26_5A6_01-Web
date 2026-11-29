@@ -696,11 +696,13 @@ body {
   }
 
   .profile-nav {
+    top: -20px;
     flex-direction: row;
     overflow-x: auto;
+    scrollbar-width: thin;
     z-index: 1;
     padding: 4px;
-    border-radius: 10px;
+    border-radius: 0 0 10px 10px;
     background: var(--bg-app);
   }
 

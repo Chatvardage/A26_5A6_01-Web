@@ -578,10 +578,23 @@
         actions.hidden = false;
       };
 
-      champ.addEventListener('input', () => {
+      const memoriserSaisie = (focus) => {
+        if (lireEtatAction(message.id).mode !== 'edition') return;
         definirEtatAction(message.id, {
           mode: 'edition',
           brouillon: champ.value,
+          focus,
+          selection: [champ.selectionStart, champ.selectionEnd],
+        });
+      };
+      champ.addEventListener('input', () => memoriserSaisie(true));
+      champ.addEventListener('keyup', () => memoriserSaisie(true));
+      champ.addEventListener('click', () => memoriserSaisie(true));
+      champ.addEventListener('select', () => memoriserSaisie(true));
+      champ.addEventListener('focus', () => memoriserSaisie(true));
+      champ.addEventListener('blur', () => {
+        queueMicrotask(() => {
+          if (champ.isConnected) memoriserSaisie(false);
         });
       });
 
@@ -737,7 +750,19 @@
 
     const etat = lireEtatAction(message.id);
     if (etat.mode === 'edition' && peutModifier && reseauConnecte()) {
-      afficherEdition(etat.brouillon);
+      const champ = afficherEdition(etat.brouillon);
+      if (etat.focus) {
+        queueMicrotask(() => {
+          const actif = champ.ownerDocument.activeElement;
+          if (
+            !champ.isConnected ||
+            (actif && actif !== champ.ownerDocument.body)
+          )
+            return;
+          champ.setSelectionRange(...etat.selection);
+          champ.focus({ preventScroll: true });
+        });
+      }
     } else if (etat.mode === 'suppression' && reseauConnecte()) {
       afficherConfirmationSuppression();
     }
