@@ -209,6 +209,9 @@ window.addEventListener('DOMContentLoaded', async () => {
       document
         .querySelectorAll('.field-message')
         .forEach((message) => afficherMessageChamp(message, '', 'ok'));
+      document
+        .querySelectorAll('[data-confirme]')
+        .forEach((bouton) => delete bouton.dataset.confirme);
       rafraichirTextesEditeur();
       afficherEntete();
       afficherBoutonSupprimer();
@@ -994,6 +997,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     await window.electronAPI.allerALaConnexion();
   });
   el.logoutOthersBtn?.addEventListener('click', async () => {
+    if (el.logoutOthersBtn.dataset.confirme !== 'true') {
+      el.logoutOthersBtn.dataset.confirme = 'true';
+      afficherMessageChamp(
+        el.logoutOthersMessage,
+        t('profile.logoutOthersConfirm'),
+        'error'
+      );
+      return;
+    }
+    delete el.logoutOthersBtn.dataset.confirme;
     afficherMessageChamp(el.logoutOthersMessage, '', 'ok');
     el.logoutOthersBtn.disabled = true;
     try {
