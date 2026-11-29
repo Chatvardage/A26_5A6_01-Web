@@ -173,7 +173,7 @@
       "generic": "Une erreur est survenue.",
       "ERR_UTILISATEUR_INVALIDE": "Utilisateur invalide.",
       "ERR_SALON_INTROUVABLE": "Salon introuvable.",
-      "ERR_PSEUDO_PRIS": "Le pseudo « {pseudo} » est déjà utilisé.",
+      "ERR_PSEUDO_PRIS": "Le pseudo « {pseudo} » est déjà utilisé.",
       "ERR_NOM_SALON_REQUIS": "Le nom du salon est obligatoire.",
       "ERR_INVITATIONS_DESACTIVEES_PUBLIC": "Les invitations sont désactivées pour les salons publics : tous les utilisateurs y sont déjà membres.",
       "ERR_SEUL_HOTE_PEUT_INVITER": "Seul l’hôte peut inviter.",
@@ -244,6 +244,7 @@
     },
     "messages": {
       "edit": "Modifier",
+      "saveEdit": "Enregistrer la modification",
       "delete": "Supprimer",
       "edited": "modifié",
       "deleteConfirm": "Supprimer ce message ?",
@@ -602,7 +603,7 @@
         "ECRIRE": "Écrire",
         "GERER_MESSAGES": "Gérer les messages"
       },
-      "deleteRoleConfirm": "Supprimer « {name} » ? Ses membres le perdent et ses règles de salon sont effacées.",
+      "deleteRoleConfirm": "Supprimer « {name} » ? Ses membres le perdent et ses règles de salon sont effacées.",
       "roleColors": {
         "3ddc97": "Menthe",
         "1abc9c": "Turquoise",
@@ -793,7 +794,7 @@
       "claudeCodeHint": "Copie la commande, puis lance-la dans un terminal.",
       "copyCommand": "Copier la commande",
       "revocationPending": "Session de l’assistant effacée sur ce poste, mais Chatvardage est injoignable : la révocation sera réessayée au prochain lancement de l’assistant.",
-      "revocationLost": "Session de l’assistant effacée sur ce poste, mais elle n’a pas pu être révoquée ni gardée pour plus tard. Utilise « Se déconnecter partout » pour l’invalider."
+      "revocationLost": "Session de l’assistant effacée sur ce poste, mais elle n’a pas pu être révoquée ni gardée pour plus tard. Utilise « Se déconnecter partout » pour l’invalider."
     }
   },
   "en": {
@@ -1041,6 +1042,7 @@
     },
     "messages": {
       "edit": "Edit",
+      "saveEdit": "Save edit",
       "delete": "Delete",
       "edited": "edited",
       "deleteConfirm": "Delete this message?",

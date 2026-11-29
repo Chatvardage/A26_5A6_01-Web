@@ -563,7 +563,8 @@
       enregistrer.type = 'button';
       enregistrer.classList.add('message-edit-save');
       enregistrer.textContent = '✓';
-      enregistrer.title = t('messages.edit');
+      enregistrer.title = t('messages.saveEdit');
+      enregistrer.setAttribute('aria-label', t('messages.saveEdit'));
       enregistrer.dataset.requiresNetwork = 'true';
 
       const annuler = document.createElement('button');
@@ -571,6 +572,7 @@
       annuler.classList.add('message-edit-cancel');
       annuler.textContent = '✕';
       annuler.title = t('messages.cancel');
+      annuler.setAttribute('aria-label', t('messages.cancel'));
 
       const restaurerEdition = () => {
         definirEtatAction(message.id, { mode: 'normal' });
@@ -699,6 +701,14 @@
           confirmerSuppression.disabled = false;
         }
       });
+
+      for (const bouton of [annulerSuppression, confirmerSuppression]) {
+        bouton.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || annulerSuppression.disabled) return;
+          event.preventDefault();
+          annulerSuppression.click();
+        });
+      }
 
       actions.classList.add('confirming-delete');
       actions.replaceChildren(
@@ -1761,7 +1771,9 @@
     const message = resultat.message;
     const meta = document.createElement('span');
     meta.classList.add('search-result-meta');
-    meta.textContent = `${resultat.auteurNom ?? t('dm.defaultUser')} · ${heureMessage(
+    const auteurParDefaut =
+      resultat.type === 'salon' ? t('channels.system') : t('dm.defaultUser');
+    meta.textContent = `${resultat.auteurNom ?? auteurParDefaut} · ${heureMessage(
       message.date ?? message.envoi
     )}`;
 
