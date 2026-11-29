@@ -20,6 +20,7 @@ export const CHEMINS_COPIES = [
   'src/main/apparence.js',
   'src/main/session.js',
   'src/main/canaux-donnees.js',
+  'src/main/relecture-preferences.js',
   'src/i18n',
   'src/domain',
   'src/partage',

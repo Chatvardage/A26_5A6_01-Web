@@ -70,6 +70,7 @@ module.exports = {
     ecouter('typing', (evt) => this.traiterSaisieEntrante(evt));
     ecouter('presence.changed', (evt) => this.traiterPresenceEntrante(evt));
     ecouter('profil.changed', (evt) => this.traiterProfilEntrant(evt));
+    ecouter('preferences.changed', () => this.emettre('preferences-modifiees'));
     ecouter('compte.supprime', (evt) => this.traiterCompteSupprime(evt));
     ecouter('serveur.change', (evt) => this.traiterServeurEntrant(evt));
     ecouter('vocal.presence', (evt) => {

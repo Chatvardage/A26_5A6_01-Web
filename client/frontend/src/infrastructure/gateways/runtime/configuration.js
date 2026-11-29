@@ -16,13 +16,21 @@ module.exports = {
   },
 
   async configObtenir() {
+    return (await this.lireConfig()).config;
+  },
+
+  async lireConfig() {
     const generation = this.generationSession;
+    const reussiesAvant = this.ecrituresConfigReussies;
     const config = this.mapperConfig(
       await this.appelHttp('/api/config-utilisateur')
     );
     this.verifierGenerationSession(generation);
-    this.memoriserProfilSoi(config);
-    return config;
+    const fraiche =
+      this.ecrituresConfigEnCours === 0 &&
+      reussiesAvant === this.ecrituresConfigReussies;
+    if (fraiche) this.memoriserProfilSoi(config);
+    return { config, fraiche };
   },
 
   async configModifier({
@@ -42,12 +50,24 @@ module.exports = {
     if (langue !== undefined) corps.langue = langue;
     if (modeNotification !== undefined)
       corps.modeNotification = modeNotification;
-    const config = this.mapperConfig(
-      await this.appelHttp('/api/config-utilisateur', {
+    this.ecrituresConfigEnCours += 1;
+    let reponse;
+    try {
+      reponse = await this.appelHttp('/api/config-utilisateur', {
         methode: 'PATCH',
         corps,
-      })
-    );
+      });
+      if (generation === this.generationSession) {
+        this.ecrituresConfigReussies += 1;
+      }
+    } finally {
+      this.ecrituresConfigEnCours -= 1;
+      if (this.ecrituresConfigEnCours === 0 && this.profilSoiARelire) {
+        this.profilSoiARelire = false;
+        void this.rafraichirProfilSoi();
+      }
+    }
+    const config = this.mapperConfig(reponse);
     this.verifierGenerationSession(generation);
     this.memoriserProfilSoi(config);
     if (alias !== undefined || avatar !== undefined) this.annoncerProfil();
@@ -79,8 +99,13 @@ module.exports = {
     const moi = this.utilisateurConnecte?.id;
     if (!moi) return;
     try {
-      const config = await this.configObtenir();
+      const { config, fraiche } = await this.lireConfig();
       this.verifierGenerationSession(generation);
+      if (!fraiche) {
+        if (this.ecrituresConfigEnCours > 0) this.profilSoiARelire = true;
+        else void this.rafraichirProfilSoi();
+        return;
+      }
       if (
         config.vuLaDerniereFois !== null &&
         this.presences[moi] !== config.statutPresence

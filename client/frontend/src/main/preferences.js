@@ -20,6 +20,7 @@ const {
   lireApparenceLocale,
   ecrireApparenceLocale,
 } = require('./apparence');
+const { creerRelecturePreferences } = require('./relecture-preferences');
 
 const apparenceLocale = lireApparenceLocale(app.getPath('userData'));
 etat.themeActuel = apparenceLocale.theme;
@@ -64,6 +65,7 @@ function appliquerApparence(donnees) {
 }
 
 function appliquerPreferencesLocales(donnees) {
+  const avant = JSON.stringify(preferencesCourantes());
   appliquerApparence(donnees);
   if (
     LANGUES_SUPPORTEES.includes(donnees.langue) &&
@@ -77,20 +79,35 @@ function appliquerPreferencesLocales(donnees) {
   }
   if ('alias' in donnees) etat.aliasActuel = donnees.alias || null;
   if ('avatar' in donnees) etat.avatarActuel = donnees.avatar || null;
-  diffuserPreferences();
+  if (JSON.stringify(preferencesCourantes()) !== avant) diffuserPreferences();
   return preferencesCourantes();
 }
 
-async function synchroniserPreferencesDepuisServeur() {
-  try {
-    appliquerPreferencesLocales(await chatGateway.configObtenir());
-  } catch (erreur) {
+const synchronisation = creerRelecturePreferences({
+  lire: () => chatGateway.configObtenir(),
+  appliquer: appliquerPreferencesLocales,
+  peutLire: () => Boolean(chatGateway.obtenirUtilisateurConnecte()),
+  signalerErreur: (erreur) => {
     console.error(
       '[preferences] chargement depuis le serveur impossible :',
       erreur
     );
-  }
+  },
+});
+
+function synchroniserPreferencesDepuisServeur() {
+  return synchronisation.relire();
 }
+
+chatGateway.on('synchronisation-requise', () => {
+  void synchroniserPreferencesDepuisServeur();
+});
+chatGateway.on('preferences-modifiees', () => {
+  void synchroniserPreferencesDepuisServeur();
+});
+app.on('browser-window-focus', () => {
+  void synchroniserPreferencesDepuisServeur();
+});
 
 async function apresOuvertureSession(resultat) {
   if (resultat) {
@@ -122,14 +139,18 @@ async function enregistrerPreferences(donnees) {
   if (!chatGateway.obtenirUtilisateurConnecte()) {
     return appliquerPreferencesLocales(donnees);
   }
-  return appliquerPreferencesLocales(await chatGateway.configModifier(donnees));
+  return appliquerPreferencesLocales(
+    await synchronisation.ecrire(() => chatGateway.configModifier(donnees))
+  );
 }
 
 function persisterPreferenceEnArrierePlan(donnees) {
   if (!chatGateway.obtenirUtilisateurConnecte()) return;
-  chatGateway.configModifier(donnees).catch((erreur) => {
-    console.error('[preferences] enregistrement impossible :', erreur);
-  });
+  synchronisation
+    .ecrire(() => chatGateway.configModifier(donnees))
+    .catch((erreur) => {
+      console.error('[preferences] enregistrement impossible :', erreur);
+    });
 }
 
 chatGateway.on('profil-soi', (config) => {
@@ -137,7 +158,9 @@ chatGateway.on('profil-soi', (config) => {
 });
 exposerCanal('config:obtenir', () => chatGateway.configObtenir());
 exposerCanal('config:modifier', async (donnees) => {
-  const config = await chatGateway.configModifier(donnees);
+  const config = await synchronisation.ecrire(() =>
+    chatGateway.configModifier(donnees)
+  );
   appliquerPreferencesLocales(config);
   return config;
 });

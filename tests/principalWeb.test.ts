@@ -130,3 +130,22 @@ describe('assistant IA', () => {
     await expect(assistant.deconnecterAssistantMcp()).resolves.toBeUndefined();
   });
 });
+
+describe('module electron du navigateur', () => {
+  it('relaie le retour au premier plan de la fenêtre', () => {
+    const { app } = exiger('../client/web/principal/electron.js');
+    const rappel = vi.fn();
+    app.on('browser-window-focus', rappel);
+    app.on('autre-evenement', rappel);
+    window.dispatchEvent(new Event('focus'));
+    expect(rappel).toHaveBeenCalledTimes(1);
+    const visibilite = vi.spyOn(document, 'visibilityState', 'get');
+    visibilite.mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(rappel).toHaveBeenCalledTimes(1);
+    visibilite.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(rappel).toHaveBeenCalledTimes(2);
+    visibilite.mockRestore();
+  });
+});
