@@ -1836,6 +1836,21 @@ dialog::backdrop {
   outline: none;
 }
 
+#dialog-content select {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text-primary);
+  background: var(--bg-panel-alt);
+  font-size: 0.85rem;
+}
+
+#dialog-content select option {
+  color: var(--text-primary);
+  background: var(--bg-panel);
+}
+
 #dialog-content .checkbox-row {
   display: flex;
   align-items: flex-start;
@@ -3927,19 +3942,35 @@ dialog.dialog-large {
 
 .role-row {
   justify-content: space-between;
-  flex-wrap: wrap;
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
 .role-row-name {
   display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
   align-items: center;
   gap: 8px;
-  color: var(--role-couleur, var(--text-primary));
+  color: var(--text-primary);
 }
 
 .role-row .member-actions {
+  flex: 0 0 auto;
   flex-direction: row;
   flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.member-role--custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.member-role--custom .profile-card-role-dot {
+  width: 8px;
+  height: 8px;
 }
 
 .role-form-identity {
@@ -4090,11 +4121,13 @@ dialog.dialog-large {
 }
 
 .channel-permission-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  display: grid;
+  gap: 4px;
   font-size: 0.85rem;
+}
+
+.channel-permission-row select {
+  width: 100%;
 }
 
 .channel-permission-target .member-actions {

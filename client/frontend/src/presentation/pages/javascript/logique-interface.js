@@ -596,6 +596,15 @@
     };
   }
 
+  const NOM_ROLE_MODERATEUR = 'Modérateur';
+
+  function cleNomRole(role) {
+    if (role.parDefaut) return 'servers.everyoneRole';
+    return role.moderateur && role.nom === NOM_ROLE_MODERATEUR
+      ? 'channels.roleModerator'
+      : null;
+  }
+
   function rolesDuProfil(roles, roleIds, roleAffiche) {
     const ids = roleIds ?? [];
     return {
@@ -606,10 +615,11 @@
       roles: (roles ?? [])
         .filter((role) => !role.parDefaut && ids.includes(role.id))
         .sort((a, b) => b.position - a.position)
-        .map(({ id, nom, couleur }) => ({
-          id,
-          nom,
-          couleur: couleur ?? null,
+        .map((role) => ({
+          id: role.id,
+          nom: role.nom,
+          cle: cleNomRole(role),
+          couleur: role.couleur ?? null,
         })),
     };
   }
@@ -697,6 +707,7 @@
     doitSuivreNouveauMessage,
     trierConversations,
     SALONS_PAR_DEFAUT,
+    cleNomRole,
     MESSAGE_BIENVENUE_ID,
     cleNomSalon,
     cleContenuMessage,

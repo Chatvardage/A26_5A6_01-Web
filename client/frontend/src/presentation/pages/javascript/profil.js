@@ -847,11 +847,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     $('copy-backup-code')?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(codeSauvegarde.value);
-        afficherMessageChamp(
-          messageRecuperation,
-          t('recovery.copied'),
-          'success'
-        );
+        afficherMessageChamp(messageRecuperation, t('recovery.copied'), 'ok');
       } catch {
         codeSauvegarde.select();
       }
@@ -875,7 +871,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         afficherMessageChamp(
           messageRecuperation,
           t(persistant ? 'recovery.restored' : 'recovery.restoredTemporary'),
-          'success'
+          'ok'
         );
       });
     });

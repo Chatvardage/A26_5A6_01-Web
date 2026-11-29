@@ -413,6 +413,11 @@ function repondreInvitation(serveurId, accepter) {
 
 const { PERMISSIONS } = ChatUiShared;
 
+function nomRole(role) {
+  const cle = window.LogiqueInterface.cleNomRole(role);
+  return cle ? t(cle) : role.nom;
+}
+
 function profilRoles(serveur, roleIds, role) {
   if (!serveur) return undefined;
   const { statut, roles } = window.LogiqueInterface.rolesDuProfil(
@@ -426,7 +431,7 @@ function profilRoles(serveur, roleIds, role) {
     statut: statut
       ? t(statut === 'admin' ? 'channels.roleAdmin' : 'servers.roleOwner')
       : null,
-    roles,
+    roles: roles.map((r) => ({ ...r, nom: r.cle ? t(r.cle) : r.nom })),
   };
 }
 
@@ -532,7 +537,10 @@ el.membres.addEventListener('click', () => {
         },
       }),
     ];
-    if (CLES_ROLE[role]) {
+    const roleModerateur = (serveur.roles ?? []).some(
+      (r) => r.moderateur && roles.includes(r.id)
+    );
+    if (CLES_ROLE[role] && !(role === 'moderateur' && roleModerateur)) {
       details.push(
         creerEl('span', {
           classe: `member-role member-role--${role}`,
@@ -542,12 +550,18 @@ el.membres.addEventListener('click', () => {
     }
     for (const r of serveur.roles ?? []) {
       if (r.parDefaut || !roles.includes(r.id)) continue;
-      const badge = creerEl('span', {
-        classe: 'member-role member-role--custom',
-        texte: r.nom,
+      const pastille = creerEl('span', {
+        classe: 'profile-card-role-dot',
+        attrs: { 'aria-hidden': 'true' },
       });
-      badge.style.color = ChatUiShared.couleurRole(r.couleur);
-      details.push(badge);
+      const hex = ChatUiShared.couleurRole(r.couleur);
+      if (hex) pastille.style.setProperty('--role-couleur', hex);
+      details.push(
+        creerEl('span', {
+          classe: 'member-role member-role--custom',
+          enfants: [pastille, document.createTextNode(nomRole(r))],
+        })
+      );
     }
     const identite = creerEl('div', {
       classe: 'member-identity',
@@ -570,7 +584,7 @@ el.membres.addEventListener('click', () => {
         if (r.parDefaut || !r.gerable) continue;
         const possede = roles.includes(r.id);
         const bouton = creerBouton(
-          `${possede ? '✓ ' : '+ '}${r.nom}`,
+          `${possede ? '✓ ' : '+ '}${nomRole(r)}`,
           'member-action',
           () =>
             agir(
@@ -785,11 +799,6 @@ el.roomSettings?.addEventListener('click', () => {
     }),
     reserve.ligne,
     lectureSeule.ligne,
-    creerBouton(
-      t('roomSettings.permissions'),
-      'secondary-button full-width',
-      () => ouvrirPermissionsSalon(etat.serveurActif, salon)
-    ),
     creerBouton(t('roomSettings.save'), 'primary-button full-width', () => {
       const nom = champNom.value.trim();
       if (!nom) {
@@ -808,6 +817,11 @@ el.roomSettings?.addEventListener('click', () => {
         t('roomSettings.updated')
       );
     }),
+    creerBouton(
+      t('roomSettings.permissions'),
+      'secondary-button full-width',
+      () => ouvrirPermissionsSalon(etat.serveurActif, salon)
+    ),
     creerBoutonConfirme(
       t('roomSettings.delete'),
       t('roomSettings.deleteConfirm'),
@@ -1028,7 +1042,10 @@ function creerSelecteurCouleur(couleurInitiale) {
       couleur === null ? 'role-color-swatch none' : 'role-color-swatch',
       () => choisir(couleur)
     );
-    const libelle = couleur === null ? t('servers.colorNone') : hex;
+    const libelle =
+      couleur === null
+        ? t('servers.colorNone')
+        : t(`servers.roleColors.${hex.slice(1)}`);
     bouton.setAttribute('aria-label', libelle);
     bouton.title = libelle;
     if (hex) bouton.style.setProperty('--role-couleur', hex);
@@ -1067,7 +1084,8 @@ function formulaireRole(serveur, role) {
   });
   const lire = () => {
     const permissions = cases.reduce(
-      (total, { bit, champ }) => (champ.checked ? total | bit : total),
+      (total, { bit, champ }) =>
+        champ.checked && (role || !champ.disabled) ? total | bit : total,
       0
     );
     return {
@@ -1107,7 +1125,12 @@ function formulaireRole(serveur, role) {
       ],
     }),
   ];
-  return { elements, lire };
+  const actualiserPermissions = (suivant) => {
+    for (const { bit, champ } of cases) {
+      champ.disabled = !ChatUiShared.aPermission(suivant.mesPermissions, bit);
+    }
+  };
+  return { elements, lire, actualiserPermissions };
 }
 
 function ouvrirDialogueLarge(titre, contenu) {
@@ -1119,17 +1142,19 @@ el.dialogue.addEventListener('close', () =>
   el.dialogue.classList.remove('dialog-large')
 );
 
-function ouvrirGestionRoles(serveur) {
-  const roles = serveur.roles ?? [];
-  const ordre = roles
-    .filter((r) => !r.parDefaut)
-    .sort((a, b) => a.position - b.position)
-    .map((r) => r.id);
+function ouvrirGestionRoles(serveurInitial) {
+  let serveur = serveurInitial;
+  const roles = () => serveur.roles ?? [];
+  const ordre = () =>
+    roles()
+      .filter((r) => !r.parDefaut)
+      .sort((a, b) => a.position - b.position)
+      .map((r) => r.id);
   let deplacementEnCours = false;
   const deplacer = (roleId, delta) => {
     if (deplacementEnCours) return;
     deplacementEnCours = true;
-    const ids = [...ordre];
+    const ids = ordre();
     const de = ids.indexOf(roleId);
     [ids[de], ids[de + delta]] = [ids[de + delta], ids[de]];
     return agir(
@@ -1140,7 +1165,6 @@ function ouvrirGestionRoles(serveur) {
       deplacementEnCours = false;
     });
   };
-  const nomRole = (r) => (r.parDefaut ? t('servers.everyoneRole') : r.nom);
   const ouvrirEdition = (r) => {
     const formulaire = formulaireRole(serveur, r);
     ouvrirDialogueLarge(nomRole(r), [
@@ -1155,66 +1179,91 @@ function ouvrirGestionRoles(serveur) {
               roleId: r.id,
               ...valeurs,
             }),
-          t('servers.roleUpdated')
+          t('servers.roleUpdated'),
+          () => ouvrirGestionRoles(etat.serveurActif)
         );
       }),
     ]);
   };
-  const lignes = roles.map((r) => {
-    const index = ordre.indexOf(r.id);
-    const pastille = creerEl('span', {
-      classe: 'profile-card-role-dot',
-      attrs: { 'aria-hidden': 'true' },
-    });
-    const hex = ChatUiShared.couleurRole(r.couleur);
-    const nom = creerEl('span', {
-      classe: 'member-name role-row-name',
-      enfants: [pastille, document.createTextNode(nomRole(r))],
-    });
-    if (hex) nom.style.setProperty('--role-couleur', hex);
-    const actions = [];
-    if (r.gerable) {
-      actions.push(
-        creerBouton(t('servers.editRole'), 'member-action', () =>
-          ouvrirEdition(r)
-        )
-      );
-      if (index >= 0 && index < ordre.length - 1) {
+  const creerLignes = () => {
+    const ids = ordre();
+    return roles().map((r) => {
+      const index = ids.indexOf(r.id);
+      const pastille = creerEl('span', {
+        classe: 'profile-card-role-dot',
+        attrs: { 'aria-hidden': 'true' },
+      });
+      const hex = ChatUiShared.couleurRole(r.couleur);
+      const nom = creerEl('span', {
+        classe: 'member-name role-row-name',
+        enfants: [pastille, document.createTextNode(nomRole(r))],
+      });
+      if (hex) nom.style.setProperty('--role-couleur', hex);
+      const actions = [];
+      const nommer = (bouton, cle) => {
+        const libelle = `${t(cle)} · ${nomRole(r)}`;
+        bouton.setAttribute('aria-label', libelle);
+        bouton.title = libelle;
+        return bouton;
+      };
+      if (r.gerable) {
         actions.push(
-          creerBouton('↑', 'member-action', () => deplacer(r.id, 1))
-        );
-      }
-      if (index > 0) {
-        actions.push(
-          creerBouton('↓', 'member-action', () => deplacer(r.id, -1))
-        );
-      }
-      if (!r.parDefaut && !r.moderateur) {
-        actions.push(
-          creerBoutonConfirme(
-            t('servers.deleteRole'),
-            t('servers.deleteRoleConfirm', { name: r.nom }),
-            () =>
-              agir(
-                () =>
-                  window.electronAPI.supprimerRole({
-                    serveurId: serveur.id,
-                    roleId: r.id,
-                  }),
-                t('servers.roleDeleted')
-              ),
-            'member-action danger'
+          nommer(
+            creerBouton(t('servers.editRole'), 'member-action', () =>
+              ouvrirEdition(r)
+            ),
+            'servers.editRole'
           )
         );
+        if (index >= 0 && index < ids.length - 1) {
+          actions.push(
+            nommer(
+              creerBouton('↑', 'member-action', () => deplacer(r.id, 1)),
+              'servers.moveRoleUp'
+            )
+          );
+        }
+        if (index > 0) {
+          actions.push(
+            nommer(
+              creerBouton('↓', 'member-action', () => deplacer(r.id, -1)),
+              'servers.moveRoleDown'
+            )
+          );
+        }
+        if (!r.parDefaut && !r.moderateur) {
+          actions.push(
+            creerBoutonConfirme(
+              t('servers.deleteRole'),
+              t('servers.deleteRoleConfirm', { name: nomRole(r) }),
+              () =>
+                agir(
+                  () =>
+                    window.electronAPI.supprimerRole({
+                      serveurId: serveur.id,
+                      roleId: r.id,
+                    }),
+                  t('servers.roleDeleted'),
+                  () => ouvrirGestionRoles(etat.serveurActif)
+                ),
+              'member-action danger'
+            )
+          );
+          nommer(actions.at(-1), 'servers.deleteRole');
+        }
       }
-    }
-    return creerEl('div', {
-      classe: 'member-row role-row',
-      enfants: [
-        nom,
-        creerEl('div', { classe: 'member-actions', enfants: actions }),
-      ],
+      return creerEl('div', {
+        classe: 'member-row role-row',
+        enfants: [
+          nom,
+          creerEl('div', { classe: 'member-actions', enfants: actions }),
+        ],
+      });
     });
+  };
+  const listeRoles = creerEl('div', {
+    classe: 'member-list',
+    enfants: creerLignes(),
   });
   const nouveau = formulaireRole(serveur, null);
   ouvrirDialogueLarge(t('servers.rolesTitle', { name: serveur.nom }), [
@@ -1225,7 +1274,7 @@ function ouvrirGestionRoles(serveur) {
           classe: 'roles-layout-list',
           enfants: [
             creerEl('h3', { texte: t('servers.rolesListTitle') }),
-            creerEl('div', { classe: 'member-list', enfants: lignes }),
+            listeRoles,
           ],
         }),
         creerEl('section', {
@@ -1245,7 +1294,8 @@ function ouvrirGestionRoles(serveur) {
                       serveurId: serveur.id,
                       ...valeurs,
                     }),
-                  t('servers.roleCreated')
+                  t('servers.roleCreated'),
+                  () => ouvrirGestionRoles(etat.serveurActif)
                 );
               }
             ),
@@ -1254,6 +1304,35 @@ function ouvrirGestionRoles(serveur) {
       ],
     }),
   ]);
+  el.dialogue.dataset.rolesServeur = serveur.id;
+  let rafraichissementEnAttente = false;
+  listeRoles.addEventListener('click', () =>
+    queueMicrotask(() => {
+      if (
+        rafraichissementEnAttente &&
+        !listeRoles.querySelector('.confirm-delete-row')
+      ) {
+        el.dialogue.rafraichirRoles?.(serveur);
+      }
+    })
+  );
+  el.dialogue.rafraichirRoles = (suivant) => {
+    serveur = suivant;
+    nouveau.actualiserPermissions(suivant);
+    rafraichissementEnAttente = Boolean(
+      listeRoles.querySelector('.confirm-delete-row')
+    );
+    if (rafraichissementEnAttente) return;
+    const actif = listeRoles.contains(document.activeElement)
+      ? document.activeElement.getAttribute('aria-label')
+      : null;
+    listeRoles.replaceChildren(...creerLignes());
+    if (actif) {
+      [...listeRoles.querySelectorAll('button')]
+        .find((bouton) => bouton.getAttribute('aria-label') === actif)
+        ?.focus();
+    }
+  };
 }
 
 const CLES_PERMISSION_SALON = {
@@ -1264,7 +1343,7 @@ const CLES_PERMISSION_SALON = {
 
 function nomCibleSurcharge(cible) {
   if (cible.role) {
-    return cible.role.parDefaut ? t('servers.everyoneRole') : cible.role.nom;
+    return nomRole(cible.role);
   }
   const nom = ChatUiShared.nomAffiche(
     cible.utilisateur ?? utilisateur(cible.cibleId)
