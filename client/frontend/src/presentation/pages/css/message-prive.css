@@ -540,6 +540,12 @@ body {
   font: inherit;
 }
 
+.conversation > .group-conversation-name {
+  margin: -10px;
+  padding: 10px;
+  border-radius: inherit;
+}
+
 .group-conversation-name .conversation-info {
   flex: 1;
 }

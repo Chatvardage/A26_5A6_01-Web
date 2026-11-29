@@ -211,6 +211,16 @@ function annulerReponseDm() {
   messageInput?.focus();
 }
 
+messageInput?.addEventListener('keydown', (event) => {
+  if (
+    event.key !== 'Escape' ||
+    !reponsesEnCoursDm.has(state.activeConversationId)
+  )
+    return;
+  event.preventDefault();
+  annulerReponseDm();
+});
+
 async function allerAuMessageCiteDm(messageId) {
   if (!ChatUiShared.allerAuMessageAffiche(messageList, messageId)) {
     await allerAuMessageDm(messageId);

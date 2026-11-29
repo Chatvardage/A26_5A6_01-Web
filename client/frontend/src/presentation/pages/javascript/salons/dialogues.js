@@ -599,6 +599,8 @@ el.membres.addEventListener('click', () => {
               rouvrirMembres
             )
         );
+        bouton.setAttribute('aria-pressed', String(possede));
+        bouton.setAttribute('aria-label', `${nomRole(r)} · ${nom}`);
         if (
           r.moderateur &&
           possede &&
@@ -666,6 +668,10 @@ el.membres.addEventListener('click', () => {
             ligneActions.replaceWith(confirmation);
           }
         );
+        bouton.setAttribute(
+          'aria-label',
+          `${t(peutExpulser ? 'servers.kick' : 'servers.kickAndBan')} · ${nom}`
+        );
         actions.push(bouton);
       }
     }
@@ -675,11 +681,13 @@ el.membres.addEventListener('click', () => {
       !serveur.parDefaut &&
       utilisateurId !== utilisateurActuelId
     ) {
-      actions.push(
-        creerBouton(t('servers.kick'), 'member-action danger', () =>
-          choisirNouveauProprietaire(utilisateurId, nom)
-        )
+      const bouton = creerBouton(
+        t('servers.kick'),
+        'member-action danger',
+        () => choisirNouveauProprietaire(utilisateurId, nom)
       );
+      bouton.setAttribute('aria-label', `${t('servers.kick')} · ${nom}`);
+      actions.push(bouton);
     }
     const enfants = [avatarMembre, identite];
     if (actions.length > 0) {

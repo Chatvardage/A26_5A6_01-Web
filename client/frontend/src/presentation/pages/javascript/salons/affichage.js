@@ -338,6 +338,12 @@ function annulerReponseSalon() {
   el.message?.focus();
 }
 
+el.message?.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !reponsesEnCoursSalon.has(salonActifId)) return;
+  event.preventDefault();
+  annulerReponseSalon();
+});
+
 async function allerAuMessageCiteSalon(messageId) {
   if (!ChatUiShared.allerAuMessageAffiche(el.messages, messageId)) {
     await allerAuMessageSalon(messageId);

@@ -294,12 +294,13 @@
       );
   }
 
-  function creerAvatarPersonne(classe, personne, initiale = true) {
+  function creerAvatarPersonne(classe, personne) {
     const avatar = document.createElement('span');
     avatar.className = classe;
     avatar.setAttribute('aria-hidden', 'true');
-    if (initiale)
-      avatar.textContent = (personne.pseudo ?? '?').charAt(0).toUpperCase();
+    avatar.textContent = (ChatUiShared.nomAffiche(personne) || '?')
+      .charAt(0)
+      .toUpperCase();
     ChatUiShared.remplirAvatar(avatar, personne.avatar);
     return avatar;
   }
@@ -448,8 +449,7 @@
       'avatar member-avatar group-member-avatar',
       personne.id === state.currentUserId
         ? { ...personne, avatar: state.preferences?.avatar ?? personne.avatar }
-        : personne,
-      false
+        : personne
     );
     const identite = document.createElement('div');
     identite.className = 'member-identity';
