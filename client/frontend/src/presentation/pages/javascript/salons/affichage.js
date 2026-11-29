@@ -75,6 +75,8 @@ function notifier(message, erreur = false) {
 
 function ouvrirDialogue(titre, contenu) {
   delete el.dialogue.dataset.membresServeur;
+  delete el.dialogue.dataset.rolesServeur;
+  el.dialogue.rafraichirRoles = null;
   el.titreDialogue.textContent = titre;
   el.contenuDialogue.replaceChildren(
     ...(Array.isArray(contenu) ? contenu : [contenu])

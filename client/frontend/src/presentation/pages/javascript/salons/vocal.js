@@ -464,6 +464,20 @@ function sourcesVocales() {
   return bibliothequeVocale()?.Track?.Source ?? {};
 }
 
+const LIBELLES_ETAT_VOCAL = {
+  microCoupe: 'voice.stateMuted',
+  casqueCoupe: 'voice.stateDeafened',
+  hautParleurCoupe: 'voice.stateMutedForMe',
+};
+
+function iconeEtatVocal(nom) {
+  const icone = iconeVocale(nom);
+  icone.removeAttribute('aria-hidden');
+  icone.setAttribute('role', 'img');
+  icone.setAttribute('aria-label', t(LIBELLES_ETAT_VOCAL[nom]));
+  return icone;
+}
+
 function iconeVocale(nom) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -565,11 +579,11 @@ function creerAvatarVocal(participant, classe = 'vocal-avatar') {
 function etiquetteParticipant(participant, suffixe = '') {
   const etiquette = creerEl('span', { classe: 'vocal-tile-name' });
   if (!estLocal(participant) && reglageVolume(participant.identity).muet) {
-    etiquette.append(iconeVocale('hautParleurCoupe'));
+    etiquette.append(iconeEtatVocal('hautParleurCoupe'));
   } else if (enSourdine(participant))
-    etiquette.append(iconeVocale('casqueCoupe'));
+    etiquette.append(iconeEtatVocal('casqueCoupe'));
   else if (!participant.isMicrophoneEnabled) {
-    etiquette.append(iconeVocale('microCoupe'));
+    etiquette.append(iconeEtatVocal('microCoupe'));
   }
   etiquette.append(
     document.createTextNode(nomParticipantVocal(participant) + suffixe)
@@ -882,8 +896,8 @@ function creerItemPresence(salonId, present) {
     });
     item.append(live);
   }
-  if (present.sourdine) item.append(iconeVocale('casqueCoupe'));
-  else if (present.microCoupe) item.append(iconeVocale('microCoupe'));
+  if (present.sourdine) item.append(iconeEtatVocal('casqueCoupe'));
+  else if (present.microCoupe) item.append(iconeEtatVocal('microCoupe'));
   return item;
 }
 
@@ -927,9 +941,9 @@ function afficherParticipantsBarreLaterale() {
         item.addEventListener('contextmenu', (evenement) =>
           ouvrirMenuVocal(evenement, participant)
         );
-        if (enSourdine(participant)) item.append(iconeVocale('casqueCoupe'));
+        if (enSourdine(participant)) item.append(iconeEtatVocal('casqueCoupe'));
         else if (!participant.isMicrophoneEnabled) {
-          item.append(iconeVocale('microCoupe'));
+          item.append(iconeEtatVocal('microCoupe'));
         }
         return item;
       })

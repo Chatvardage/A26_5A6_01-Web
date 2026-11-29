@@ -601,7 +601,21 @@
         "ECRIRE": "Écrire",
         "GERER_MESSAGES": "Gérer les messages"
       },
-      "deleteRoleConfirm": "Supprimer « {name} » ? Ses membres le perdent et ses règles de salon sont effacées."
+      "deleteRoleConfirm": "Supprimer « {name} » ? Ses membres le perdent et ses règles de salon sont effacées.",
+      "roleColors": {
+        "3ddc97": "Menthe",
+        "1abc9c": "Turquoise",
+        "3498db": "Bleu",
+        "5865f2": "Indigo",
+        "9b59b6": "Violet",
+        "e91e63": "Rose",
+        "e74c3c": "Rouge",
+        "e67e22": "Orange",
+        "f1c40f": "Jaune",
+        "95a5a6": "Gris"
+      },
+      "moveRoleUp": "Monter",
+      "moveRoleDown": "Descendre"
     },
     "titlebar": {
       "minimize": "Réduire",
@@ -710,7 +724,10 @@
       "e2eeActive": "🔒 Chiffré de bout en bout",
       "e2eeWaiting": "Échange des clés de chiffrement…",
       "e2eeUndecryptable": "Impossible de déchiffrer",
-      "e2eeNotEncrypted": "Non chiffré : ce participant n'utilise pas le chiffrement de bout en bout"
+      "e2eeNotEncrypted": "Non chiffré : ce participant n'utilise pas le chiffrement de bout en bout",
+      "stateMuted": "Micro coupé",
+      "stateDeafened": "En sourdine",
+      "stateMutedForMe": "Muet pour toi"
     },
     "voiceSettings": {
       "title": "Voix et vidéo",
@@ -1380,7 +1397,21 @@
         "ECRIRE": "Write",
         "GERER_MESSAGES": "Manage messages"
       },
-      "deleteRoleConfirm": "Delete “{name}”? Its members lose it and its channel rules are erased."
+      "deleteRoleConfirm": "Delete “{name}”? Its members lose it and its channel rules are erased.",
+      "roleColors": {
+        "3ddc97": "Mint",
+        "1abc9c": "Turquoise",
+        "3498db": "Blue",
+        "5865f2": "Indigo",
+        "9b59b6": "Purple",
+        "e91e63": "Pink",
+        "e74c3c": "Red",
+        "e67e22": "Orange",
+        "f1c40f": "Yellow",
+        "95a5a6": "Gray"
+      },
+      "moveRoleUp": "Move up",
+      "moveRoleDown": "Move down"
     },
     "titlebar": {
       "minimize": "Minimize",
@@ -1489,7 +1520,10 @@
       "e2eeActive": "🔒 End-to-end encrypted",
       "e2eeWaiting": "Exchanging encryption keys…",
       "e2eeUndecryptable": "Unable to decrypt",
-      "e2eeNotEncrypted": "Not encrypted: this participant isn't using end-to-end encryption"
+      "e2eeNotEncrypted": "Not encrypted: this participant isn't using end-to-end encryption",
+      "stateMuted": "Muted",
+      "stateDeafened": "Deafened",
+      "stateMutedForMe": "Muted for you"
     },
     "voiceSettings": {
       "title": "Voice & Video",

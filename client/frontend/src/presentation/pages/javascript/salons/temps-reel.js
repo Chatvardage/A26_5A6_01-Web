@@ -503,6 +503,14 @@ window.electronAPI.onServeurChange?.((evenement) => {
     ) {
       el.membres.click();
     }
+    const rolesServeur = el.dialogue.dataset.rolesServeur;
+    if (
+      el.dialogue.open &&
+      modifies.has(rolesServeur) &&
+      etat.serveurActif?.id === rolesServeur
+    ) {
+      el.dialogue.rafraichirRoles?.(etat.serveurActif);
+    }
   }, DELAI_RECHARGEMENT_SERVEURS_MS);
 });
 window.electronAPI.onPreferencesChange((nouvelles) => {
