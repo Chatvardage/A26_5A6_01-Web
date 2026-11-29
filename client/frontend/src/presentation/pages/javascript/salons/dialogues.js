@@ -1466,7 +1466,9 @@ function ouvrirPermissionsSalon(serveur, salon) {
     enfants: cibles.map((cible) => blocSurcharge(salon, cible)),
   });
   ouvrirDialogueLarge(
-    t('roomSettings.permissionsTitle', { name: nomSalon(salon) }),
+    t('roomSettings.permissionsTitle', {
+      name: salon.vocal ? nomSalon(salon) : `#${nomSalon(salon)}`,
+    }),
     [
       creerEl('p', {
         classe: 'dialog-hint',
