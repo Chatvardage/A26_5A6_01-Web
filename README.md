@@ -22,7 +22,7 @@ et affiche, pour chaque plateforme, la version, la date de publication et les in
 
 ## Client web
 
-Le client web reprend **tel quel** le client Electron du [Frontend](https://github.com/Chatvardage/A26_5A6_01-Frontend) : ses pages (connexion React, `index.html`, `message-prive.html`, `profil.html`), leurs scripts et styles, `preload.js`, le runtime `RealGatewayRuntime` et les modules du processus principal qui ne dépendent pas d'Electron (`preferences`, `session`, `canaux-donnees`, `contexte`). Seul ce qui touche au système est réécrit pour le navigateur :
+Le client web reprend **tel quel** le client Electron du [Frontend](https://github.com/Chatvardage/A26_5A6_01-Frontend) : ses pages (connexion React, `index.html`, `message-prive.html`, `profil.html`), leurs scripts et styles, `preload.js`, le runtime `RealGatewayRuntime` et les modules du processus principal qui ne dépendent pas d'Electron (`preferences`, `relecture-preferences`, `session`, `canaux-donnees`, `contexte`). Seul ce qui touche au système est réécrit pour le navigateur :
 
 | Electron                                                            | Navigateur                                                                                                           |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |

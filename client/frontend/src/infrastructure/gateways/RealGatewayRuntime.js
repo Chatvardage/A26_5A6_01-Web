@@ -41,6 +41,9 @@ class RealGatewayRuntime {
     this.etatsSaisie = [];
 
     this.presences = {};
+    this.ecrituresConfigEnCours = 0;
+    this.ecrituresConfigReussies = 0;
+    this.profilSoiARelire = false;
 
     this.profilsPublics = new Map();
     this.avatarsARafraichir = false;
