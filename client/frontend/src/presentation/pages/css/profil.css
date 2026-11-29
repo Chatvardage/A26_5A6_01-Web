@@ -484,10 +484,11 @@ body {
 .theme-card {
   flex-direction: column;
   align-items: stretch;
-  padding: 12px 10px;
+  padding: 12px 8px;
 }
 
 .theme-card .choice-title {
+  font-size: 0.88rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
