@@ -1066,7 +1066,11 @@ function creerSelecteurCouleur(couleurInitiale) {
 function formulaireRole(serveur, role) {
   const parDefaut = role?.parDefaut === true;
   const champNom = creerEl('input', {
-    attrs: { maxlength: '50', value: role ? role.nom : '' },
+    attrs: { maxlength: '50', value: role ? nomRole(role) : '' },
+  });
+  let nomModifie = false;
+  champNom.addEventListener('input', () => {
+    nomModifie = true;
   });
   champNom.disabled = parDefaut;
   const couleur = creerSelecteurCouleur(role ? role.couleur : null);
@@ -1089,7 +1093,11 @@ function formulaireRole(serveur, role) {
       0
     );
     return {
-      ...(parDefaut ? {} : { nom: champNom.value.trim() }),
+      ...(parDefaut
+        ? {}
+        : {
+            nom: role && !nomModifie ? role.nom : champNom.value.trim(),
+          }),
       couleur: couleur.valeur(),
       ...(role && permissions === role.permissions ? {} : { permissions }),
     };

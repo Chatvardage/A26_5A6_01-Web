@@ -244,11 +244,13 @@ function creerActionsMessage(
   message,
   texteEl,
   peutModifier = true,
-  surRepondre
+  surRepondre,
+  boutonsSupplementaires = []
 ) {
   return ChatUiShared.creerActionsMessage({
     peutModifier,
     surRepondre,
+    boutonsSupplementaires,
     message,
     texteEl,
     api: window.electronAPI,
@@ -561,18 +563,19 @@ function afficherMessages(options = {}) {
           message,
           texteEl,
           estMessagePersonnel,
-          surRepondre
+          surRepondre,
+          !estMessagePersonnel && message.auteurId !== 'system'
+            ? [
+                ChatUiShared.creerBoutonSignalement({
+                  message,
+                  t,
+                  notifier,
+                  messageErreur,
+                  getEtatReseau: () => etatReseau,
+                }),
+              ]
+            : []
         );
-        if (!estMessagePersonnel && message.auteurId !== 'system')
-          actions.append(
-            ChatUiShared.creerBoutonSignalement({
-              message,
-              t,
-              notifier,
-              messageErreur,
-              getEtatReseau: () => etatReseau,
-            })
-          );
         article.querySelector('.message-body')?.appendChild(actions);
       } else {
         const actions = ChatUiShared.creerActionsReponse({

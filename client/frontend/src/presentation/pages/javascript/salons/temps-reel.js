@@ -100,7 +100,7 @@ ChatUiShared.brancherRechercheMessages({
   conversationActive: () => {
     const salon = etat.salons.find((item) => item.id === salonActifId);
     return salon
-      ? { type: 'salon', conversationId: salon.id, nom: `# ${nomSalon(salon)}` }
+      ? { type: 'salon', conversationId: salon.id, nom: `#${nomSalon(salon)}` }
       : null;
   },
   surChoix: ouvrirConversation,

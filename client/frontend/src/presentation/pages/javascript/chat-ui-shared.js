@@ -521,6 +521,7 @@
     surJaime,
     surSelecteur,
     estVerrouille,
+    boutonsSupplementaires = [],
   }) {
     const actions = document.createElement('div');
     actions.classList.add('message-actions');
@@ -712,7 +713,9 @@
       afficherConfirmationSuppression().focus();
     });
 
-    const boutons = peutModifier ? [modifier, supprimer] : [supprimer];
+    const boutons = peutModifier
+      ? [modifier, supprimer, ...boutonsSupplementaires]
+      : [supprimer, ...boutonsSupplementaires];
     if (surRepondre) {
       boutons.unshift(
         creerBoutonRepondre({ message, t, surRepondre, getEtatReseau })
@@ -823,7 +826,7 @@
 
   function heureMessage(valeur, maintenant = new Date()) {
     const date = new Date(valeur);
-    const heure = { hour: '2-digit', minute: '2-digit' };
+    const heure = { hour: 'numeric', minute: '2-digit' };
     if (date.toDateString() === maintenant.toDateString()) {
       return date.toLocaleTimeString(localeApp(), heure);
     }
