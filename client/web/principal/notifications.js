@@ -5,7 +5,7 @@ const { etat, cleanText, envoyerVersRenderer } = require('../../frontend/src/mai
 const { exposerCanal } = require('./securite');
 
 const ICONE_NOTIFICATION = '/icons/logo-192.png';
-const TITRE_PAGE = 'ChatVardage';
+const TITRE_PAGE = 'Chatvardage';
 const notificationsParMessage = new Map();
 
 function notificationsPermises() {

@@ -34,7 +34,7 @@ function envoyer(canal, donnees) {
     try {
       rappel(donnees);
     } catch (erreur) {
-      console.error(`[ChatVardage] écouteur ${canal} :`, erreur);
+      console.error(`[Chatvardage] écouteur ${canal} :`, erreur);
     }
   }
 }

@@ -128,7 +128,7 @@ function demarrer(cadre) {
     quandAutreCompte: () => window.location.reload(),
     quandConnecte: () => window.location.reload(),
   });
-  console.log(`[ChatVardage] Gateway actif : ${configurationApi.baseUrlHttp}`);
+  console.log(`[Chatvardage] Gateway actif : ${configurationApi.baseUrlHttp}`);
   return chatGateway;
 }
 

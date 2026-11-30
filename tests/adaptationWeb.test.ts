@@ -36,7 +36,7 @@ function executerScript() {
 function preparerPage(corps: string, mobile = true, tactile = false) {
   document.documentElement.className = '';
   document.head.innerHTML = '';
-  document.body.innerHTML = `<div class="app-titlebar"><span class="app-titlebar-title">ChatVardage</span><div class="app-titlebar-controls"><button>x</button></div></div>${corps}`;
+  document.body.innerHTML = `<div class="app-titlebar"><span class="app-titlebar-title">Chatvardage</span><div class="app-titlebar-controls"><button>x</button></div></div>${corps}`;
   window.matchMedia = vi.fn().mockImplementation((requete: string) => ({
     matches: requete.includes('max-width') ? mobile : requete.includes('hover: none') && tactile,
     addEventListener: vi.fn(),
