@@ -128,6 +128,14 @@ describe('assistant IA', () => {
     const assistant = exiger('../client/web/principal/assistant-mcp-canaux.js');
     expect(assistant.installerAssistantMcp()).toBeUndefined();
     await expect(assistant.deconnecterAssistantMcp()).resolves.toBeUndefined();
+    const securite = exiger('../client/web/principal/securite.js');
+    expect(await securite.invoquer('mcp:etat')).toEqual({
+      disponible: false,
+      bureau: { telechargement: '/telechargement/', guide: '/guide-beta.html#assistant' },
+    });
+    for (const canal of ['mcp:connecter', 'mcp:deconnecter', 'mcp:configurer-claude-desktop']) {
+      expect(await securite.invoquer(canal, {})).toEqual({ ok: false });
+    }
   });
 });
 

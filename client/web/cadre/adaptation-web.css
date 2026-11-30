@@ -121,11 +121,6 @@
   display: none;
 }
 
-:root.web [data-target='section-assistant'],
-:root.web #section-assistant {
-  display: none;
-}
-
 :root.web .message-row.web-actions-visibles {
   background: rgba(127, 127, 127, 0.08);
 }
