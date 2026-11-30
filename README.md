@@ -24,18 +24,18 @@ et affiche, pour chaque plateforme, la version, la date de publication et les in
 
 Le client web reprend **tel quel** le client Electron du [Frontend](https://github.com/Chatvardage/A26_5A6_01-Frontend) : ses pages (connexion React, `index.html`, `message-prive.html`, `profil.html`), leurs scripts et styles, `preload.js`, le runtime `RealGatewayRuntime` et les modules du processus principal qui ne dépendent pas d'Electron (`preferences`, `relecture-preferences`, `session`, `canaux-donnees`, `contexte`). Seul ce qui touche au système est réécrit pour le navigateur :
 
-| Electron                                                            | Navigateur                                                                                                           |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Processus principal (passerelle HTTP + Socket.IO, canaux `ipcMain`) | Page hôte `/` (`client/web/principal/`), assemblée par esbuild dans le plugin Vite `config/pluginClientWeb.ts`       |
-| `BrowserWindow` qui charge les pages                                | Cadre (`iframe`) de même origine ; la page hôte garde la connexion d'une page à l'autre                              |
-| `preload.js` + `contextBridge`                                      | `client/web/cadre/pont.js` fournit `ipcRenderer` et `contextBridge`, puis le même `preload.js` expose `electronAPI`  |
-| Boutons de fenêtre de la barre de titre                             | Bouton **Télécharger** (`client/web/cadre/adaptation-web.js`)                                                        |
-| Session chiffrée par `safeStorage`                                  | `localStorage` (`chatvardage.session`)                                                                               |
-| Clés d'appareil chiffrées par `safeStorage`                         | IndexedDB (`chatvardage-coffre`), chiffrées par une clé AES-GCM WebCrypto non exportable                             |
-| Notifications système, badge                                        | API Notification du navigateur (permission demandée au premier clic), compteur dans le titre de l'onglet             |
-| `net` / `powerMonitor`                                              | Événements `online` / `offline` et retour au premier plan                                                            |
-| Salons vocaux (LiveKit, `desktopCapturer`)                          | Même code LiveKit chiffré de bout en bout ; partage d'écran par le sélecteur du navigateur (`getDisplayMedia`)       |
-| Assistant IA (serveur MCP local pour Claude Desktop)                | Absent : le navigateur ne peut pas lancer le serveur MCP ; la section du profil est masquée (`assistant-mcp-canaux`) |
+| Electron                                                            | Navigateur                                                                                                                                                                                    |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Processus principal (passerelle HTTP + Socket.IO, canaux `ipcMain`) | Page hôte `/` (`client/web/principal/`), assemblée par esbuild dans le plugin Vite `config/pluginClientWeb.ts`                                                                                |
+| `BrowserWindow` qui charge les pages                                | Cadre (`iframe`) de même origine ; la page hôte garde la connexion d'une page à l'autre                                                                                                       |
+| `preload.js` + `contextBridge`                                      | `client/web/cadre/pont.js` fournit `ipcRenderer` et `contextBridge`, puis le même `preload.js` expose `electronAPI`                                                                           |
+| Boutons de fenêtre de la barre de titre                             | Bouton **Télécharger** (`client/web/cadre/adaptation-web.js`)                                                                                                                                 |
+| Session chiffrée par `safeStorage`                                  | `localStorage` (`chatvardage.session`)                                                                                                                                                        |
+| Clés d'appareil chiffrées par `safeStorage`                         | IndexedDB (`chatvardage-coffre`), chiffrées par une clé AES-GCM WebCrypto non exportable                                                                                                      |
+| Notifications système, badge                                        | API Notification du navigateur (permission demandée au premier clic), compteur dans le titre de l'onglet                                                                                      |
+| `net` / `powerMonitor`                                              | Événements `online` / `offline` et retour au premier plan                                                                                                                                     |
+| Salons vocaux (LiveKit, `desktopCapturer`)                          | Même code LiveKit chiffré de bout en bout ; partage d'écran par le sélecteur du navigateur (`getDisplayMedia`)                                                                                |
+| Assistant IA (serveur MCP local pour Claude Desktop)                | Absent : le navigateur ne peut pas lancer le serveur MCP ; la section du profil guide vers l'app de bureau (téléchargement, guide BETA) et les actions sont refusées (`assistant-mcp-canaux`) |
 
 ### Interface web et téléphone
 

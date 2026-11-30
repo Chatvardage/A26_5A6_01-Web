@@ -36,7 +36,7 @@ function executerScript() {
 function preparerPage(corps: string, mobile = true, tactile = false) {
   document.documentElement.className = '';
   document.head.innerHTML = '';
-  document.body.innerHTML = `<div class="app-titlebar"><span class="app-titlebar-title">ChatVardage</span><div class="app-titlebar-controls"><button>x</button></div></div>${corps}`;
+  document.body.innerHTML = `<div class="app-titlebar"><span class="app-titlebar-title">Chatvardage</span><div class="app-titlebar-controls"><button>x</button></div></div>${corps}`;
   window.matchMedia = vi.fn().mockImplementation((requete: string) => ({
     matches: requete.includes('max-width') ? mobile : requete.includes('hover: none') && tactile,
     addEventListener: vi.fn(),
@@ -119,6 +119,17 @@ describe('adaptation web des pages du client', () => {
     document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
     expect(ouvert()).toBe(true);
     liste.querySelector('button')?.click();
+    expect(ouvert()).toBe(false);
+  });
+
+  it('ferme le tiroir au choix d’un message de la recherche globale, pas d’une ligne du résumé', () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"><ul id="channel-list"></ul></aside><main id="main"></main><dialog class="recherche-globale"><button class="search-result recherche-ligne">#général</button><ul class="search-results"><li><button class="search-result">message</button></li></ul></dialog>',
+    );
+    document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
+    document.querySelector<HTMLButtonElement>('.recherche-ligne')?.click();
+    expect(ouvert()).toBe(true);
+    document.querySelector<HTMLButtonElement>('.search-results .search-result')?.click();
     expect(ouvert()).toBe(false);
   });
 

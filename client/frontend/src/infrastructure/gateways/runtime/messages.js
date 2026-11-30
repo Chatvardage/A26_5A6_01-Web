@@ -470,6 +470,75 @@ module.exports = {
     return { resultats, curseurSuivant: page?.nextCursor ?? null };
   },
 
+  async resumerRecherche({ texte }) {
+    const generation = this.generationSession;
+    const brut = await this.appelHttp(
+      `/api/messages/search/summary?${new URLSearchParams({ q: texte })}`
+    );
+    this.verifierGenerationSession(generation);
+    const moi = this.utilisateurConnecte?.id;
+    const total = (entree) =>
+      Number.isSafeInteger(entree?.count) && entree.count > 0
+        ? entree.count
+        : 0;
+    const cible = (entree, prefixe) =>
+      typeof entree?.conversationId === 'string' &&
+      entree.conversationId.startsWith(prefixe)
+        ? entree.conversationId.slice(prefixe.length)
+        : null;
+    const prives = (
+      Array.isArray(brut?.directMessages) ? brut.directMessages : []
+    )
+      .map((entree) => ({
+        autreId: cible(entree, 'dm:'),
+        total: total(entree),
+      }))
+      .filter(({ autreId, total }) => autreId && total > 0);
+    const serveursBruts = (Array.isArray(brut?.servers) ? brut.servers : [])
+      .filter((entree) => typeof entree?.serverId === 'string')
+      .filter((entree) => total(entree) > 0);
+    await this.resoudrePseudos(prives.map(({ autreId }) => autreId));
+    if (serveursBruts.some(({ serverId }) => !this.serveurs.has(serverId))) {
+      await this.chargerServeurs().catch(() => undefined);
+    }
+    this.verifierGenerationSession(generation);
+    const nom = (id) =>
+      this.profilsPublics.get(id)?.alias ??
+      this.utilisateursConnus.get(id)?.pseudo ??
+      null;
+    return {
+      prives: prives.map(({ autreId, total }) => ({
+        conversationId: creerDmId(moi, autreId),
+        nom: nom(autreId),
+        total,
+      })),
+      serveurs: serveursBruts.map((entree) => {
+        const serveur = this.serveurs.get(entree.serverId);
+        const salons = new Map(
+          (serveur?.salons ?? []).map((salon) => [salon.id, salon])
+        );
+        return {
+          serveurId: entree.serverId,
+          nom: serveur?.nom ?? null,
+          parDefaut: Boolean(serveur?.parDefaut),
+          total: total(entree),
+          salons: (Array.isArray(entree.channels) ? entree.channels : [])
+            .map((salon) => ({
+              salonId: cible(salon, 'room:'),
+              total: total(salon),
+            }))
+            .filter(({ salonId, total }) => salonId && total > 0)
+            .map(({ salonId, total }) => ({
+              salonId,
+              nom: salons.get(salonId)?.nom ?? null,
+              vocal: Boolean(salons.get(salonId)?.vocal),
+              total,
+            })),
+        };
+      }),
+    };
+  },
+
   nomLecteur(id) {
     return (
       this.profilsPublics.get(id)?.alias ??

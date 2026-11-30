@@ -41,7 +41,7 @@ function sauvegarderSessionPersiste(session) {
       stockage()?.removeItem(CLE_SESSION);
     }
   } catch (erreur) {
-    console.error('[ChatVardage] persistance de session impossible :', erreur);
+    console.error('[Chatvardage] persistance de session impossible :', erreur);
   }
 }
 

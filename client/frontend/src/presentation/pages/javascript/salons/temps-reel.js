@@ -52,10 +52,13 @@ async function ouvrirConversation(cible) {
     await window.electronAPI.definirCibleNavigation({
       type: 'prive',
       id: conversationId,
+      messageId: cible.messageId,
     });
     ouvrirSuperposition('message-prive.html');
   }
 }
+
+window.ouvrirConversationTrouvee = ouvrirConversation;
 
 if (typeof serviceNotifications?.onNavigateToConversation === 'function') {
   serviceNotifications.onNavigateToConversation(ouvrirConversation);
@@ -104,6 +107,38 @@ ChatUiShared.brancherRechercheMessages({
       : null;
   },
   surChoix: ouvrirConversation,
+});
+
+const rechercheGlobale = ChatUiShared.brancherRechercheGlobale({
+  bouton: document.querySelector('#recherche-globale-btn'),
+  api: window.electronAPI,
+  t,
+  messageErreur,
+  serveursRapides: () =>
+    (etat.serveurs ?? []).map((serveur) => ({
+      id: serveur.id,
+      nom: serveur.nom,
+    })),
+  surOuvrirServeur: (serveurId) => void changerServeur(serveurId),
+  surChoix: ouvrirConversation,
+});
+
+const boutonRechercheServeur = document.querySelector(
+  '#search-dialog .recherche-serveur'
+);
+document.querySelector('#open-search')?.addEventListener('click', () => {
+  if (boutonRechercheServeur)
+    boutonRechercheServeur.hidden = !etat.serveurActif;
+});
+boutonRechercheServeur?.addEventListener('click', () => {
+  const serveur = etat.serveurActif;
+  if (!serveur) return;
+  const texte = document.querySelector('#search-dialog .search-input')?.value;
+  document.querySelector('#search-dialog')?.close();
+  rechercheGlobale.ouvrir({
+    serveur: { id: serveur.id, nom: serveur.nom },
+    texte,
+  });
 });
 
 async function integrerMessageSalonRecu(payload) {

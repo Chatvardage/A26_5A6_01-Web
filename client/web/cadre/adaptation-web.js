@@ -100,7 +100,9 @@
       'click',
       (evenement) => {
         if (
-          evenement.target.closest?.('#channel-list > *, #conversation-list > *, #open-invitations')
+          evenement.target.closest?.(
+            '#channel-list > *, #conversation-list > *, #open-invitations, .recherche-globale .search-result:not(.recherche-ligne)',
+          )
         ) {
           basculerTiroir(false);
         }

@@ -417,6 +417,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   mesAppareils: () => ipcRenderer.invoke('chiffrement:mes-appareils'),
   rechercherMessages: (donnees) =>
     ipcRenderer.invoke('messages:rechercher', donnees),
+  resumerRecherche: (texte) =>
+    ipcRenderer.invoke('messages:resumer-recherche', { texte }),
   etatAssistantMcp: () => ipcRenderer.invoke('mcp:etat'),
   connecterAssistantMcp: (motDePasse) =>
     ipcRenderer.invoke('mcp:connecter', { motDePasse }),

@@ -5,15 +5,19 @@ const { etat, cleanText, envoyerVersRenderer } = require('../../frontend/src/mai
 const { exposerCanal } = require('./securite');
 
 const ICONE_NOTIFICATION = '/icons/logo-192.png';
-const TITRE_PAGE = 'ChatVardage';
+const TITRE_PAGE = 'Chatvardage';
 const notificationsParMessage = new Map();
 
 function notificationsPermises() {
   return typeof Notification !== 'undefined' && Notification.permission === 'granted';
 }
 
+let permissionDemandee = false;
+
 function demanderPermissionNotifications() {
+  if (permissionDemandee) return;
   if (typeof Notification === 'undefined' || Notification.permission !== 'default') return;
+  permissionDemandee = true;
   Promise.resolve(Notification.requestPermission()).catch(() => undefined);
 }
 

@@ -139,6 +139,9 @@ exposerCanal('messages:marquer-lu', (donnees) =>
 exposerCanal('messages:rechercher', (donnees) =>
   chatGateway.rechercherMessages(donnees)
 );
+exposerCanal('messages:resumer-recherche', (donnees) =>
+  chatGateway.resumerRecherche(donnees)
+);
 exposerCanal('messages:lectures', (donnees) =>
   chatGateway.obtenirLectures(donnees)
 );

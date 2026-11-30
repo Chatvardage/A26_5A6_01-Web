@@ -736,9 +736,12 @@
       afficherConfirmationSuppression().focus();
     });
 
-    const boutons = peutModifier
-      ? [modifier, supprimer, ...boutonsSupplementaires]
-      : [supprimer, ...boutonsSupplementaires];
+    const copier = creerBoutonCopier({ message, t, notifier });
+    const boutons = [
+      ...(copier ? [copier] : []),
+      ...(peutModifier ? [modifier, supprimer] : [supprimer]),
+      ...boutonsSupplementaires,
+    ];
     if (surRepondre) {
       boutons.unshift(
         creerBoutonRepondre({ message, t, surRepondre, getEtatReseau })
@@ -792,6 +795,31 @@
     bouton.addEventListener('click', () => {
       if (getEtatReseau?.()?.statut !== 'connecte') return;
       surRepondre(message);
+    });
+    return bouton;
+  }
+
+  function texteACopier(message, t) {
+    if (message.illisible) return '';
+    const cle = window.LogiqueInterface?.cleContenuMessage(message);
+    return cle ? t(cle) : (message.contenu ?? '');
+  }
+
+  function creerBoutonCopier({ message, t, notifier }) {
+    if (!texteACopier(message, t).trim()) return null;
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.classList.add('message-action', 'message-action-copier');
+    bouton.dataset.action = 'copier';
+    bouton.textContent = t('messages.copy');
+    bouton.title = t('messages.copy');
+    bouton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(texteACopier(message, t));
+        notifier?.(t('messages.copied'));
+      } catch {
+        notifier?.(t('messages.copyFailed'), true);
+      }
     });
     return bouton;
   }
@@ -935,6 +963,8 @@
     actions.classList.add('message-actions');
     if (options.surJaime) actions.append(...creerBoutonsReaction(options));
     if (options.surRepondre) actions.appendChild(creerBoutonRepondre(options));
+    const copier = creerBoutonCopier(options);
+    if (copier) actions.appendChild(copier);
     return actions;
   }
 
@@ -1927,6 +1957,357 @@
       ?.addEventListener('click', () => dialogue.close());
   }
 
+  const normaliserNom = (valeur) =>
+    String(valeur ?? '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase();
+
+  function creerDialogueRechercheGlobale() {
+    const dialogue = document.createElement('dialog');
+    dialogue.classList.add('search-dialog', 'recherche-globale');
+    const panneau = document.createElement('div');
+    panneau.classList.add('search-panel');
+    const entete = document.createElement('div');
+    entete.classList.add('dialog-header');
+    const retour = document.createElement('button');
+    retour.type = 'button';
+    retour.classList.add('ghost-button', 'recherche-retour');
+    retour.hidden = true;
+    const titre = document.createElement('h2');
+    titre.classList.add('search-title');
+    const fermer = document.createElement('button');
+    fermer.type = 'button';
+    fermer.classList.add('close-button', 'search-close');
+    fermer.textContent = '×';
+    entete.append(titre, fermer);
+    const champ = document.createElement('input');
+    champ.type = 'search';
+    champ.classList.add('search-input');
+    champ.maxLength = 100;
+    champ.autocomplete = 'off';
+    const statut = document.createElement('p');
+    statut.classList.add('search-status');
+    statut.setAttribute('role', 'status');
+    statut.setAttribute('aria-live', 'polite');
+    const resume = document.createElement('div');
+    resume.classList.add('recherche-resume');
+    const liste = document.createElement('ul');
+    liste.classList.add('search-results');
+    const plus = document.createElement('button');
+    plus.type = 'button';
+    plus.classList.add('secondary-button', 'full-width', 'search-more');
+    plus.hidden = true;
+    panneau.append(entete, retour, champ, statut, resume, liste, plus);
+    dialogue.appendChild(panneau);
+    document.body.appendChild(dialogue);
+    return {
+      dialogue,
+      retour,
+      titre,
+      fermer,
+      champ,
+      statut,
+      resume,
+      liste,
+      plus,
+    };
+  }
+
+  function brancherRechercheGlobale({
+    bouton,
+    api,
+    t,
+    messageErreur,
+    serveursRapides = () => [],
+    surOuvrirServeur,
+    surChoix,
+  }) {
+    const ui = creerDialogueRechercheGlobale();
+    const {
+      dialogue,
+      retour,
+      titre,
+      fermer,
+      champ,
+      statut,
+      resume,
+      liste,
+      plus,
+    } = ui;
+    let porteeServeur = null;
+    let conversation = null;
+    let texte = '';
+    let donnees = null;
+    let numeroRequete = 0;
+    let curseur = null;
+    let minuteur = null;
+
+    const libelleTotal = (n) =>
+      n === 1 ? t('search.resultsOne') : t('search.resultsMany', { n });
+    const nomSalonTrouve = (salon) => {
+      const cle = window.LogiqueInterface?.cleNomSalon({ nom: salon.nom });
+      const nom = cle ? t(cle) : (salon.nom ?? t('search.channel'));
+      return salon.vocal ? nom : `#${nom}`;
+    };
+
+    function traduire() {
+      titre.textContent = conversation
+        ? t('search.titleIn', { name: conversation.nom })
+        : porteeServeur
+          ? t('search.titleIn', { name: porteeServeur.nom })
+          : t('search.everywhere');
+      retour.textContent = `← ${t('search.back')}`;
+      fermer.setAttribute('aria-label', t('channels.close'));
+      champ.placeholder = t('search.placeholder');
+      champ.setAttribute('aria-label', t('search.placeholder'));
+      plus.textContent = t('search.more');
+    }
+
+    function ligne({ nom, total, etiquette, action }) {
+      const element = document.createElement('li');
+      const choix = document.createElement('button');
+      choix.type = 'button';
+      choix.classList.add('search-result', 'recherche-ligne');
+      const titreLigne = document.createElement('span');
+      titreLigne.classList.add('recherche-ligne-nom');
+      titreLigne.textContent = nom;
+      const detail = document.createElement('span');
+      detail.classList.add('search-result-meta');
+      detail.textContent =
+        total === undefined ? etiquette : libelleTotal(total);
+      choix.append(titreLigne, detail);
+      choix.addEventListener('click', action);
+      element.appendChild(choix);
+      return element;
+    }
+
+    function section(entete, lignes) {
+      if (lignes.length === 0) return null;
+      const bloc = document.createElement('section');
+      bloc.classList.add('recherche-section');
+      const h3 = document.createElement('h3');
+      h3.textContent = entete;
+      const ul = document.createElement('ul');
+      ul.classList.add('search-results');
+      ul.append(...lignes);
+      bloc.append(h3, ul);
+      return bloc;
+    }
+
+    function rendreResume({ enCours = false } = {}) {
+      const sections = [];
+      const cle = normaliserNom(texte);
+      if (!porteeServeur && cle) {
+        sections.push(
+          section(
+            t('search.quickServers'),
+            serveursRapides()
+              .filter((serveur) => normaliserNom(serveur.nom).includes(cle))
+              .slice(0, 8)
+              .map((serveur) =>
+                ligne({
+                  nom: serveur.nom,
+                  etiquette: t('search.openServer'),
+                  action: () => {
+                    dialogue.close();
+                    surOuvrirServeur(serveur.id);
+                  },
+                })
+              )
+          )
+        );
+      }
+      if (donnees && !porteeServeur) {
+        sections.push(
+          section(
+            t('search.privateMessages'),
+            donnees.prives.map((prive) =>
+              ligne({
+                nom: prive.nom ?? t('dm.defaultUser'),
+                total: prive.total,
+                action: () =>
+                  ouvrirConversation({
+                    type: 'prive',
+                    conversationId: prive.conversationId,
+                    nom: prive.nom ?? t('dm.defaultUser'),
+                  }),
+              })
+            )
+          )
+        );
+      }
+      for (const serveur of donnees?.serveurs ?? []) {
+        if (porteeServeur && serveur.serveurId !== porteeServeur.id) continue;
+        sections.push(
+          section(
+            serveur.nom ?? t('search.server'),
+            serveur.salons.map((salon) => {
+              const nom = nomSalonTrouve(salon);
+              return ligne({
+                nom,
+                total: salon.total,
+                action: () =>
+                  ouvrirConversation({
+                    type: 'salon',
+                    conversationId: salon.salonId,
+                    nom,
+                  }),
+              });
+            })
+          )
+        );
+      }
+      const visibles = sections.filter(Boolean);
+      resume.replaceChildren(...visibles);
+      if (enCours) statut.textContent = t('search.searching');
+      else if (!window.LogiqueInterface.peutRechercher(texte))
+        statut.textContent = t(
+          porteeServeur ? 'search.promptServer' : 'search.promptEverywhere'
+        );
+      else statut.textContent = visibles.length ? '' : t('search.noResults');
+    }
+
+    async function chargerResume() {
+      const numero = ++numeroRequete;
+      donnees = null;
+      rendreResume({ enCours: true });
+      try {
+        const reponse = await api.resumerRecherche(texte);
+        if (numero !== numeroRequete) return;
+        donnees = reponse;
+        rendreResume();
+      } catch (erreur) {
+        if (numero !== numeroRequete) return;
+        rendreResume();
+        statut.textContent = messageErreur(erreur);
+      }
+    }
+
+    async function chercherConversation({ suite = false } = {}) {
+      const numero = ++numeroRequete;
+      const terme = texte;
+      if (!suite) {
+        liste.replaceChildren();
+        curseur = null;
+      }
+      plus.hidden = true;
+      statut.textContent = t('search.searching');
+      try {
+        const page = await api.rechercherMessages({
+          texte: terme,
+          type: conversation.type,
+          conversationId: conversation.conversationId,
+          ...(suite && curseur ? { curseur } : {}),
+        });
+        if (numero !== numeroRequete) return;
+        for (const resultat of page.resultats) {
+          liste.appendChild(
+            creerResultatRecherche({
+              resultat,
+              terme,
+              t,
+              surChoix: (cible) => {
+                dialogue.close();
+                surChoix(cible);
+              },
+            })
+          );
+        }
+        curseur = page.curseurSuivant;
+        plus.hidden = !curseur;
+        statut.textContent = liste.children.length ? '' : t('search.noResults');
+      } catch (erreur) {
+        if (numero !== numeroRequete) return;
+        statut.textContent = messageErreur(erreur);
+      }
+    }
+
+    function relancer({ immediat = false } = {}) {
+      window.clearTimeout(minuteur);
+      numeroRequete += 1;
+      texte = champ.value.trim();
+      if (!window.LogiqueInterface.peutRechercher(texte)) {
+        donnees = null;
+        liste.replaceChildren();
+        plus.hidden = true;
+        if (conversation) statut.textContent = t('search.prompt');
+        else rendreResume();
+        return;
+      }
+      const lancer = () =>
+        void (conversation ? chercherConversation() : chargerResume());
+      donnees = null;
+      if (conversation) {
+        liste.replaceChildren();
+        plus.hidden = true;
+        statut.textContent = t('search.searching');
+      }
+      if (immediat) lancer();
+      else minuteur = window.setTimeout(lancer, DELAI_RECHERCHE_MS);
+      if (!conversation) rendreResume({ enCours: true });
+    }
+
+    function ouvrirConversation(cible) {
+      window.clearTimeout(minuteur);
+      conversation = cible;
+      resume.hidden = true;
+      retour.hidden = false;
+      traduire();
+      void chercherConversation();
+      retour.focus();
+    }
+
+    function revenir() {
+      window.clearTimeout(minuteur);
+      conversation = null;
+      numeroRequete += 1;
+      liste.replaceChildren();
+      plus.hidden = true;
+      resume.hidden = false;
+      retour.hidden = true;
+      traduire();
+      if (!donnees && window.LogiqueInterface.peutRechercher(texte))
+        void chargerResume();
+      else rendreResume();
+      (resume.querySelector('.recherche-ligne') ?? champ).focus();
+    }
+
+    function ouvrir({ serveur = null, texte: initial } = {}) {
+      porteeServeur = serveur;
+      conversation = null;
+      liste.replaceChildren();
+      plus.hidden = true;
+      resume.hidden = false;
+      retour.hidden = true;
+      if (initial !== undefined) champ.value = initial;
+      traduire();
+      if (!dialogue.open) dialogue.showModal();
+      champ.focus();
+      champ.select();
+      relancer({ immediat: true });
+    }
+
+    bouton?.addEventListener('click', () => ouvrir());
+    champ.addEventListener('input', () => relancer());
+    champ.addEventListener('keydown', (evenement) => {
+      if (evenement.key !== 'Enter') return;
+      evenement.preventDefault();
+      relancer({ immediat: true });
+    });
+    plus.addEventListener(
+      'click',
+      () => void chercherConversation({ suite: true })
+    );
+    retour.addEventListener('click', revenir);
+    fermer.addEventListener('click', () => dialogue.close());
+    dialogue.addEventListener('close', () => {
+      window.clearTimeout(minuteur);
+      numeroRequete += 1;
+    });
+    return { ouvrir, dialogue };
+  }
+
   function creerSeparateurNonLus(t) {
     const separateur = document.createElement('div');
     separateur.classList.add('unread-separator');
@@ -2302,6 +2683,8 @@
     creerLigneLecture,
     texteVuPar,
     brancherRechercheMessages,
+    brancherRechercheGlobale,
+    normaliserNom,
     creerResultatRecherche,
     afficherEtatReseau,
     afficherAvatarCourant,

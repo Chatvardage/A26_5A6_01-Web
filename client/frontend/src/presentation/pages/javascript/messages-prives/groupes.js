@@ -238,6 +238,7 @@
       .forEach((ligne) => ligne.remove());
     if (!groupes.length || state.currentFilter !== 'all') return;
     for (const groupe of groupes) {
+      if (!correspondAuFiltreNom(groupe.nom)) continue;
       const ligne = document.createElement('li');
       ligne.dataset.groupePrive = groupe.id;
       ligne.className = 'conversation';

@@ -88,6 +88,39 @@ describe('canaux vocaux et superposition', () => {
     retirer();
     expect(pages).toEqual(['message-prive.html']);
   });
+
+  it('retient la cible de navigation vers un serveur ou un message, et la rend une seule fois', async () => {
+    exiger('../client/web/principal/fenetre.js');
+    const { invoquer } = exiger('../client/web/principal/securite.js');
+    expect(
+      await invoquer('navigation:definir-cible', { type: 'salon', id: 'r1', messageId: 'm1' }),
+    ).toBe(true);
+    expect(await invoquer('navigation:prendre-cible', { types: ['salon'] })).toEqual({
+      type: 'salon',
+      id: 'r1',
+      messageId: 'm1',
+    });
+    expect(await invoquer('navigation:prendre-cible', { types: ['salon'] })).toBeNull();
+    expect(await invoquer('navigation:definir-cible', { type: 'serveur', id: 's1' })).toBe(true);
+    expect(await invoquer('navigation:prendre-cible', { types: ['serveur'] })).toEqual({
+      type: 'serveur',
+      id: 's1',
+      messageId: null,
+    });
+    expect(await invoquer('navigation:definir-cible', { type: 'inconnu', id: 'x' })).toBe(false);
+  });
+});
+
+describe('notifications du navigateur', () => {
+  it('ne redemande pas la permission pendant la visite après un refus ou une fermeture', async () => {
+    const requestPermission = vi.fn().mockResolvedValue('default');
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission });
+    const { demanderPermissionNotifications } = exiger('../client/web/principal/notifications.js');
+    demanderPermissionNotifications();
+    demanderPermissionNotifications();
+    expect(requestPermission).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
 });
 
 describe('apparence', () => {
@@ -128,6 +161,14 @@ describe('assistant IA', () => {
     const assistant = exiger('../client/web/principal/assistant-mcp-canaux.js');
     expect(assistant.installerAssistantMcp()).toBeUndefined();
     await expect(assistant.deconnecterAssistantMcp()).resolves.toBeUndefined();
+    const securite = exiger('../client/web/principal/securite.js');
+    expect(await securite.invoquer('mcp:etat')).toEqual({
+      disponible: false,
+      bureau: { telechargement: '/telechargement/', guide: '/guide-beta.html#assistant' },
+    });
+    for (const canal of ['mcp:connecter', 'mcp:deconnecter', 'mcp:configurer-claude-desktop']) {
+      expect(await securite.invoquer(canal, {})).toEqual({ ok: false });
+    }
   });
 });
 

@@ -101,6 +101,13 @@ function renderNewDmChoices() {
 const timersArretSaisieDm = {};
 
 function brancherFiltres() {
+  const champNom = document.getElementById('filtre-conversations');
+  champNom?.addEventListener('input', () => {
+    state.filtreNom = champNom.value;
+    limiteConversations = TAILLE_PAGE_CONVERSATIONS;
+    renderConversationList();
+  });
+
   filterButtons.forEach((button) => {
     button.addEventListener('click', async () => {
       state.currentFilter = button.dataset.filter ?? 'all';
