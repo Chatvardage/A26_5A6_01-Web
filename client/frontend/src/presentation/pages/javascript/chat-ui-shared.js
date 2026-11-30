@@ -802,11 +802,11 @@
   function texteACopier(message, t) {
     if (message.illisible) return '';
     const cle = window.LogiqueInterface?.cleContenuMessage(message);
-    return (cle ? t(cle) : (message.contenu ?? '')).trim();
+    return cle ? t(cle) : (message.contenu ?? '');
   }
 
   function creerBoutonCopier({ message, t, notifier }) {
-    if (!texteACopier(message, t)) return null;
+    if (!texteACopier(message, t).trim()) return null;
     const bouton = document.createElement('button');
     bouton.type = 'button';
     bouton.classList.add('message-action', 'message-action-copier');
@@ -2238,6 +2238,11 @@
       const lancer = () =>
         void (conversation ? chercherConversation() : chargerResume());
       donnees = null;
+      if (conversation) {
+        liste.replaceChildren();
+        plus.hidden = true;
+        statut.textContent = t('search.searching');
+      }
       if (immediat) lancer();
       else minuteur = window.setTimeout(lancer, DELAI_RECHERCHE_MS);
       if (!conversation) rendreResume({ enCours: true });

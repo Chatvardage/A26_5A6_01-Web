@@ -43,6 +43,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     const conversationId = cible?.conversationId;
     if (!conversationId) return;
     if (cible.type === 'prive') {
+      window.groupesPrivesDm?.fermerDiscussion();
       state.activeConversationId = conversationId;
       await renderActiveConversation();
       if (state.activeConversationId !== conversationId) return;
