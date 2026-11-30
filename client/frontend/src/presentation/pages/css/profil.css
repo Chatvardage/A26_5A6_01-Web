@@ -635,7 +635,11 @@ body {
   filter: brightness(1.08);
 }
 
-.danger-button:disabled,
+.danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .danger-button:focus-visible,
 .profile-nav button:focus-visible,
 .profile-section .primary-button:focus-visible {

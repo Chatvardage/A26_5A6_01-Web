@@ -1980,7 +1980,7 @@
     fermer.type = 'button';
     fermer.classList.add('close-button', 'search-close');
     fermer.textContent = '×';
-    entete.append(retour, titre, fermer);
+    entete.append(titre, fermer);
     const champ = document.createElement('input');
     champ.type = 'search';
     champ.classList.add('search-input');
@@ -1998,7 +1998,7 @@
     plus.type = 'button';
     plus.classList.add('secondary-button', 'full-width', 'search-more');
     plus.hidden = true;
-    panneau.append(entete, champ, statut, resume, liste, plus);
+    panneau.append(entete, retour, champ, statut, resume, liste, plus);
     dialogue.appendChild(panneau);
     document.body.appendChild(dialogue);
     return {
@@ -2255,7 +2255,7 @@
       retour.hidden = false;
       traduire();
       void chercherConversation();
-      champ.focus();
+      retour.focus();
     }
 
     function revenir() {
@@ -2270,7 +2270,7 @@
       if (!donnees && window.LogiqueInterface.peutRechercher(texte))
         void chargerResume();
       else rendreResume();
-      champ.focus();
+      (resume.querySelector('.recherche-ligne') ?? champ).focus();
     }
 
     function ouvrir({ serveur = null, texte: initial } = {}) {
