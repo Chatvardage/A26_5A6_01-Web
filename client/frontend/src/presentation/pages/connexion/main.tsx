@@ -12,6 +12,7 @@ import '@fontsource/nunito-sans/latin-700.css';
 import '@fontsource/baloo-2/latin-600.css';
 import '@fontsource/baloo-2/latin-700.css';
 import '@fontsource/baloo-2/latin-800.css';
+import '../css/polices.css';
 import './connexion.css';
 import '../javascript/erreurs-page.js';
 import { LoginPage, type GatewaySession } from './LoginPage';

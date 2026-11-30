@@ -13,7 +13,11 @@ const I18n =
         erreur instanceof Error ? erreur.message : String(erreur),
       initialiserDepuisElectronAPI: async () => 'fr',
       obtenirLangue: () => 'fr',
-      definirLangueActuelle: () => {},
+      langueChargee: () => true,
+      localeIntl: () => 'fr-CA',
+      languesProposees: () => [{ code: 'fr', nomNatif: 'Français' }],
+      nomNatif: (code) => code,
+      definirLangueActuelle: async () => false,
     };
   })();
 const t = I18n.t;
@@ -186,6 +190,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (editeurBloque) appliquerBlocage();
   }
 
+  let langueDemandee = null;
+  let demandeLangue = 0;
+
   function afficherPreferences(nouvelles) {
     const avatarChange = nouvelles.avatar !== preferences?.avatar;
     if (
@@ -203,23 +210,46 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (!apercuEnCours) {
       ThemeManager.appliquerTheme(nouvelles.theme, nouvelles.couleursPerso);
     }
-    if (nouvelles.langue && nouvelles.langue !== I18n.obtenirLangue()) {
-      I18n.definirLangueActuelle(nouvelles.langue);
-      appliquerTraductionsStatiques();
-      document
-        .querySelectorAll('.field-message')
-        .forEach((message) => afficherMessageChamp(message, '', 'ok'));
-      document
-        .querySelectorAll('[data-confirme]')
-        .forEach((bouton) => delete bouton.dataset.confirme);
-      rafraichirTextesEditeur();
-      afficherEntete();
-      afficherBoutonSupprimer();
-      void afficherAppareils();
+    if (
+      nouvelles.langue &&
+      (nouvelles.langue !== (langueDemandee ?? I18n.obtenirLangue()) ||
+        !I18n.langueChargee(nouvelles.langue))
+    ) {
+      const numero = ++demandeLangue;
+      langueDemandee = nouvelles.langue;
+      void I18n.definirLangueActuelle(nouvelles.langue).then((appliquee) => {
+        if (numero !== demandeLangue) return;
+        if (appliquee) retraduirePage();
+        else langueDemandee = null;
+      });
     }
     afficherSelecteurTheme();
-    cocher('langue', nouvelles.langue);
+    choisirLangueAffichee(nouvelles.langue);
     cocher('modeNotification', nouvelles.modeNotification);
+  }
+
+  function retraduirePage() {
+    appliquerTraductionsStatiques();
+    document
+      .querySelectorAll('.field-message')
+      .forEach((message) => afficherMessageChamp(message, '', 'ok'));
+    document
+      .querySelectorAll('[data-confirme]')
+      .forEach((bouton) => delete bouton.dataset.confirme);
+    rafraichirTextesEditeur();
+    afficherEntete();
+    afficherBoutonSupprimer();
+    void afficherAppareils();
+    afficherSelecteurTheme();
+  }
+
+  function dateAppareil(valeur) {
+    const date = new Date(valeur);
+    if (Number.isNaN(date.getTime())) return String(valeur);
+    return new Intl.DateTimeFormat(I18n.localeIntl(), {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    }).format(date);
   }
 
   let preferencesConfirmees = null;
@@ -281,7 +311,44 @@ window.addEventListener('DOMContentLoaded', async () => {
     return enregistrementEnCours;
   }
 
-  for (const nom of ['langue', 'modeNotification']) {
+  function remplirLangues() {
+    const choix = $('langue');
+    if (!choix) return;
+    choix.replaceChildren(
+      ...I18n.languesProposees().map(({ code, nomNatif }) => {
+        const option = document.createElement('option');
+        option.value = code;
+        option.lang = code;
+        option.textContent = nomNatif;
+        return option;
+      })
+    );
+    choisirLangueAffichee(preferences?.langue ?? I18n.obtenirLangue());
+  }
+
+  function choisirLangueAffichee(langue) {
+    const choix = $('langue');
+    if (!choix || !langue) return;
+    choix.querySelector('option[data-indisponible]')?.remove();
+    if (![...choix.options].some((option) => option.value === langue)) {
+      const option = document.createElement('option');
+      option.value = langue;
+      option.lang = langue;
+      option.textContent = I18n.nomNatif(langue);
+      option.disabled = true;
+      option.hidden = true;
+      option.dataset.indisponible = '';
+      choix.prepend(option);
+    }
+    choix.value = langue;
+  }
+
+  remplirLangues();
+  $('langue')?.addEventListener('change', (evenement) => {
+    void changerPreference('langue', evenement.target.value);
+  });
+
+  for (const nom of ['modeNotification']) {
     document.querySelectorAll(`input[name="${nom}"]`).forEach((radio) => {
       radio.addEventListener('change', () => {
         void changerPreference(nom, radio.value);
@@ -341,7 +408,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       ...EditeurCouleurs.messagesAvertissement(
         editeur.avertissementsCourants,
         t,
-        I18n.obtenirLangue()
+        I18n.localeIntl()
       ).map((texte) => creerEl('li', { texte }))
     );
   }
@@ -947,10 +1014,7 @@ window.addEventListener('DOMContentLoaded', async () => {
                 }),
                 creerEl('span', {
                   texte: t('devices.addedOn', {
-                    date: new Date(appareil.creeLe).toLocaleString(
-                      I18n.obtenirLangue() === 'en' ? 'en-CA' : 'fr-CA',
-                      { dateStyle: 'long', timeStyle: 'short' }
-                    ),
+                    date: dateAppareil(appareil.creeLe),
                   }),
                 }),
               ],

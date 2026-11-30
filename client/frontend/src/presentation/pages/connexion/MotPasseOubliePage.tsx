@@ -1,7 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react';
 import mascotLogo from '../../../../assets/icon.png';
 import { validationCourriel } from '../../../domain/entities/Utilisateur';
-import { t, LANGUES_SUPPORTEES } from '../../../i18n/i18n-web';
+import { t } from '../../../i18n/i18n-web';
+import { SelecteurLangue } from './SelecteurLangue';
 
 interface Props {
   demander: (courriel: string) => Promise<void>;
@@ -58,23 +59,7 @@ export function MotPasseOubliePage({
 
   return (
     <div className="screen-login">
-      <div
-        className="language-switch"
-        role="group"
-        aria-label={t(langue, 'auth.languageLabel')}
-      >
-        {LANGUES_SUPPORTEES.map((code) => (
-          <button
-            key={code}
-            type="button"
-            className={`lang-btn ${code === langue ? 'active' : ''}`}
-            onClick={() => changerLangue(code)}
-            aria-pressed={code === langue}
-          >
-            {code.toUpperCase()}
-          </button>
-        ))}
-      </div>
+      <SelecteurLangue langue={langue} changerLangue={changerLangue} />
       <div className="login-brand">Chatvardage</div>
       <form
         className="login-card"

@@ -360,6 +360,8 @@ function afficherMessages(options = {}) {
   actualiserApercuReponseSalon();
   const salon = salonActif();
   if (!salon) {
+    controleurVocalSalon.actualiserDisponibilite();
+    el.lectureSeule.hidden = true;
     el.messages.replaceChildren();
     el.nomSalon.textContent = t('channels.noChannelAccessible');
     el.prive.hidden = true;
@@ -477,7 +479,13 @@ function afficherMessages(options = {}) {
         t('channels.system');
       const estMessagePersonnel = message.auteurId === utilisateurActuelId;
       const texteEl = creerEl('p', { classe: 'text' });
-      ChatUiShared.remplirTexteMessage(texteEl, contenuMessage(message));
+      if (message.vocal) {
+        texteEl.appendChild(
+          window.AudioMessages.creerLecteur(message, t, notifier, messageErreur)
+        );
+      } else {
+        ChatUiShared.remplirTexteMessage(texteEl, contenuMessage(message));
+      }
       const classesRow = ['message-row'];
       if (estMessagePersonnel) classesRow.push('own');
       if (message.nonLivre) classesRow.push('non-livre');

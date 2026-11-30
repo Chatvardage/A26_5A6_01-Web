@@ -13,6 +13,7 @@ function mapperReponse(brut) {
       auteurId: reference.authorId ?? null,
       extrait: reference.excerpt ?? null,
       indisponible: Boolean(reference.unavailable),
+      ...(reference.vocal === true ? { vocal: true } : {}),
     },
   };
 }

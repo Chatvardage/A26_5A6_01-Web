@@ -11,7 +11,7 @@ const I18n =
         erreur instanceof Error ? erreur.message : String(erreur),
       initialiserDepuisElectronAPI: async () => 'fr',
       obtenirLangue: () => 'fr',
-      definirLangueActuelle: () => {},
+      definirLangueActuelle: async () => false,
     };
   })();
 const t = I18n.t;
@@ -135,10 +135,13 @@ const el = {
   reessayerConnexion: document.querySelector('#connection-retry'),
   avatarCourant: document.querySelector('#current-user-avatar'),
   envoyer: document.querySelector('#message-form button[type="submit"]'),
+  lectureSeule: document.querySelector('#salon-lecture-seule'),
 };
 
 function afficherEtatReseau(nouvelEtat = etatReseau) {
   etatReseau = nouvelEtat ?? etatReseau;
+  controleurVocalSalon.actualiserDisponibilite();
+  el.lectureSeule.hidden = !salonActif() || salonActif().peutEcrire;
   ChatUiShared.afficherEtatReseau({
     etat: etatReseau,
     elements: {

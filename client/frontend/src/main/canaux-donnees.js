@@ -190,6 +190,12 @@ exposerCanal('chiffrement:mes-appareils', () => chatGateway.mesAppareils());
 exposerCanal('envoyer-message-prive', (donnees) =>
   chatGateway.envoyerMessagePrive(donnees)
 );
+exposerCanal('messages:envoyer-vocal', (donnees) =>
+  chatGateway.envoyerVocal(donnees)
+);
+exposerCanal('messages:lire-vocal', (donnees) =>
+  chatGateway.lireVocal(donnees)
+);
 exposerCanal('demarrer-conversation-privee', (donnees) =>
   chatGateway.demarrerConversationPrivee(donnees)
 );

@@ -1,7 +1,7 @@
 'use strict';
 
 const { etat, THEMES_SUPPORTEES } = require('../../frontend/src/main/contexte');
-const { LANGUES_SUPPORTEES, LANGUE_PAR_DEFAUT } = require('../../frontend/src/i18n/i18n.js');
+const { LANGUES_DISPONIBLES, LANGUE_PAR_DEFAUT } = require('../../frontend/src/i18n/i18n.js');
 require('./telemetrie-electron');
 const { chatGateway, configurationApi } = require('./gateway');
 const { invoquer, ecouter, envelopperCanal } = require('./securite');
@@ -31,7 +31,7 @@ function restaurerPreferencesLocales() {
     ) {
       etat.couleursPersoActuelles = sauvegarde.couleursPerso;
     }
-    if (LANGUES_SUPPORTEES.includes(sauvegarde?.langue)) {
+    if (LANGUES_DISPONIBLES.includes(sauvegarde?.langue)) {
       etat.langueActuelle = sauvegarde.langue;
     }
   } catch {
@@ -41,7 +41,7 @@ function restaurerPreferencesLocales() {
 
 function preferencesVisiteur() {
   return preferencesNavigateur({
-    supportees: LANGUES_SUPPORTEES,
+    supportees: LANGUES_DISPONIBLES,
     parDefaut: LANGUE_PAR_DEFAUT,
   });
 }

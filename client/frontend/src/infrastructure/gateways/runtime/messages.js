@@ -115,7 +115,15 @@ module.exports = {
       id: brut.id,
       conversationId: creerDmId(brut.senderId, brut.recipientId),
       auteurId: brut.senderId,
-      contenu: brut.content,
+      contenu: brut.vocalDureeMs != null ? '[Vocal]' : brut.content,
+      ...(brut.vocalDureeMs != null
+        ? {
+            vocal: {
+              dureeMs: brut.vocalDureeMs,
+              chiffre: brut.chiffre === true || brut.dechiffre === true,
+            },
+          }
+        : {}),
       envoi: cree,
       ...(brut.chiffre === true || brut.dechiffre === true
         ? { chiffre: true }

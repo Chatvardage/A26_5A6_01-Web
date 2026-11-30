@@ -33,11 +33,14 @@ const CLES_LIBELLES_FENETRE = {
 
 async function traduireLibellesFenetre() {
   try {
-    const [dictionnaires, langue] = await Promise.all([
-      ipcRenderer.invoke('i18n:dictionnaires'),
-      ipcRenderer.invoke('langue:obtenir'),
-    ]);
-    const traductions = dictionnaires?.[langue]?.titlebar ?? {};
+    const langue = await ipcRenderer.invoke('langue:obtenir');
+    const dictionnaires = await ipcRenderer.invoke('i18n:dictionnaires', {
+      langue,
+    });
+    const traductions = {
+      ...dictionnaires?.fr?.titlebar,
+      ...dictionnaires?.[langue]?.titlebar,
+    };
     return Object.fromEntries(
       Object.entries(CLES_LIBELLES_FENETRE).map(([nom, cle]) => [
         nom,
@@ -107,11 +110,20 @@ window.addEventListener('DOMContentLoaded', () => {
       agrandir.replaceChildren(creerIconeFenetre(etatBouton));
       definirLibelle(agrandir, libelles[etatBouton]);
     };
-    traduireLibellesFenetre().then((traduits) => {
-      libelles = traduits;
-      definirLibelle(reduire, libelles.reduire);
-      definirLibelle(fermer, libelles.fermer);
-      afficherMaximisee(maximiseeCourante);
+    let demandeLibelles = 0;
+    const retraduire = () => {
+      const demande = ++demandeLibelles;
+      traduireLibellesFenetre().then((traduits) => {
+        if (demande !== demandeLibelles) return;
+        libelles = traduits;
+        definirLibelle(reduire, libelles.reduire);
+        definirLibelle(fermer, libelles.fermer);
+        afficherMaximisee(maximiseeCourante);
+      });
+    };
+    retraduire();
+    ipcRenderer.on('preferences:change', (_event, preferences) => {
+      if (preferences?.langue) retraduire();
     });
     ipcRenderer.on('fenetre:maximisee', (_event, maximisee) =>
       afficherMaximisee(maximisee)
@@ -279,8 +291,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   obtenirLangue: () => ipcRenderer.invoke('langue:obtenir'),
   definirLangue: (langue) => ipcRenderer.invoke('langue:definir', { langue }),
-  obtenirDictionnairesI18n: () => ipcRenderer.invoke('i18n:dictionnaires'),
+  obtenirDictionnairesI18n: (langue) =>
+    ipcRenderer.invoke('i18n:dictionnaires', { langue }),
   obtenirLangueParDefaut: () => ipcRenderer.invoke('i18n:langue-par-defaut'),
+  obtenirLanguesI18n: () => ipcRenderer.invoke('i18n:langues'),
 
   obtenirTheme: () => ipcRenderer.invoke('theme:obtenir'),
   obtenirThemeComplet: () => ipcRenderer.invoke('theme:obtenir-complet'),
@@ -382,6 +396,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('obtenir-messages-prive-avant', donnees),
   envoyerMessagePrive: (donnees) =>
     ipcRenderer.invoke('envoyer-message-prive', donnees),
+  envoyerVocal: (donnees) =>
+    ipcRenderer.invoke('messages:envoyer-vocal', donnees),
+  lireVocal: (donnees) => ipcRenderer.invoke('messages:lire-vocal', donnees),
   obtenirNonLus: () => ipcRenderer.invoke('messages:non-lus'),
   marquerConversationLue: (donnees) =>
     ipcRenderer.invoke('messages:marquer-lu', donnees),

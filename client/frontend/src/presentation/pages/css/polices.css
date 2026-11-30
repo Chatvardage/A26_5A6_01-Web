@@ -1,0 +1,28 @@
+html:lang(zh) {
+  --police-ui:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC',
+    'Source Han Sans SC', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+html:lang(ja) {
+  --police-ui:
+    -apple-system, BlinkMacSystemFont, 'Hiragino Sans',
+    'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo UI', Meiryo,
+    'Noto Sans CJK JP', 'Noto Sans JP', 'Source Han Sans JP', 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
+}
+
+html:lang(ko) {
+  --police-ui:
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic',
+    'Noto Sans CJK KR', 'Noto Sans KR', 'Source Han Sans KR', 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
+}
+
+html:lang(hi) {
+  --police-ui:
+    -apple-system, BlinkMacSystemFont, 'Kohinoor Devanagari', 'Nirmala UI',
+    Mangal, 'Noto Sans Devanagari', 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+}

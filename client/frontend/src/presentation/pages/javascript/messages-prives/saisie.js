@@ -138,14 +138,53 @@ function brancherFormulaireMessage() {
   if (messageForm && messageInput) {
     const choix = document.getElementById('dm-encrypt');
     brancherCadenasMessage(choix);
+    const controleurVocal = window.AudioMessages.initialiser({
+      cible: () => state.activeConversationId,
+    });
+    let envoiVocal = false;
     messageForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const content = messageInput.value.trim();
-      if (!content || !state.activeConversationId) {
+      const vocal = controleurVocal.obtenir();
+      if ((!content && !vocal) || !state.activeConversationId || envoiVocal) {
         return;
       }
 
       const chiffrer = choix?.getAttribute('aria-pressed') === 'true';
+      if (vocal) {
+        const conversationId = state.activeConversationId;
+        if (vocal.destination !== conversationId) {
+          notifier(t('audio.wrongConversation'), true);
+          return;
+        }
+        const reponse = reponsesEnCoursDm.get(conversationId) ?? null;
+        envoiVocal = true;
+        controleurVocal.verrouiller(true);
+        if (choix) choix.disabled = true;
+        try {
+          const envoye = await window.electronAPI.envoyerVocal({
+            type: 'dm',
+            cibleId: conversationId,
+            donnees: await vocal.blob.arrayBuffer(),
+            dureeMs: vocal.duree,
+            reponseAId: reponse?.id,
+            chiffrer,
+          });
+          if (controleurVocal.obtenir() === vocal) controleurVocal.effacer();
+          choix?.setAttribute('aria-pressed', 'false');
+          if (reponsesEnCoursDm.get(conversationId) === reponse)
+            reponsesEnCoursDm.delete(conversationId);
+          actualiserApercuReponseDm();
+          await integrerMessagePrive(envoye);
+        } catch (erreur) {
+          notifier(messageErreur(erreur), true);
+        } finally {
+          envoiVocal = false;
+          controleurVocal.verrouiller(false);
+          if (choix) choix.disabled = false;
+        }
+        return;
+      }
       choix?.setAttribute('aria-pressed', 'false');
       const auteurId = state.currentUserId;
       const conversationId = state.activeConversationId;

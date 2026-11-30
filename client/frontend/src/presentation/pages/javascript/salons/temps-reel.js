@@ -548,8 +548,9 @@ window.electronAPI.onServeurChange?.((evenement) => {
     }
   }, DELAI_RECHARGEMENT_SERVEURS_MS);
 });
-window.electronAPI.onPreferencesChange((nouvelles) => {
-  appliquerPreferences(nouvelles);
+window.electronAPI.onPreferencesChange(async (nouvelles) => {
+  await appliquerPreferences(nouvelles);
+  appliquerTraductionsStatiques();
   afficherEtatReseau();
   afficherTout();
   afficherPresenceCourante();
