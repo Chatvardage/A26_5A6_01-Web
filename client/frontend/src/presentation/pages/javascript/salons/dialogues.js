@@ -88,6 +88,7 @@ el.creer.addEventListener('click', () => {
     creerBouton(t('channels.create'), 'primary-button full-width', () => {
       if (!champNom.value.trim()) {
         notifier(t('channels.nameRequired'), true);
+        champNom.focus();
         return;
       }
       return agir(async () => {
@@ -113,6 +114,7 @@ el.creerRail.addEventListener('click', () => {
     () => {
       if (!champNom.value.trim()) {
         notifier(t('servers.nameRequired'), true);
+        champNom.focus();
         return;
       }
       return agir(async () => {
@@ -754,28 +756,28 @@ el.membres.addEventListener('click', () => {
         if (!liste.length) return;
         bannis.replaceChildren(
           creerEl('h3', { texte: t('servers.bannedTitle') }),
-          ...liste.map((ban) =>
-            creerEl('div', {
+          ...liste.map((ban) => {
+            const nom = ban.pseudo ?? t('channels.unknownUser');
+            const lever = creerBouton(t('servers.unban'), 'member-action', () =>
+              agir(
+                () =>
+                  window.electronAPI.leverBannissement({
+                    serveurId: serveur.id,
+                    utilisateurId: ban.utilisateurId,
+                  }),
+                t('servers.unbanned'),
+                rouvrirMembres
+              )
+            );
+            lever.setAttribute('aria-label', `${t('servers.unban')} · ${nom}`);
+            return creerEl('div', {
               classe: 'member-row',
               enfants: [
-                creerEl('span', {
-                  classe: 'member-name',
-                  texte: ban.pseudo ?? t('channels.unknownUser'),
-                }),
-                creerBouton(t('servers.unban'), 'member-action', () =>
-                  agir(
-                    () =>
-                      window.electronAPI.leverBannissement({
-                        serveurId: serveur.id,
-                        utilisateurId: ban.utilisateurId,
-                      }),
-                    t('servers.unbanned'),
-                    rouvrirMembres
-                  )
-                ),
+                creerEl('span', { classe: 'member-name', texte: nom }),
+                lever,
               ],
-            })
-          )
+            });
+          })
         );
       })
       .catch(() => undefined);
@@ -927,7 +929,11 @@ el.menuServeur?.addEventListener('click', () => {
       public_.ligne,
       creerBouton(t('roomSettings.save'), 'primary-button full-width', () => {
         const nom = champNom.value.trim();
-        if (!nom) return;
+        if (!nom) {
+          notifier(t('servers.nameRequired'), true);
+          champNom.focus();
+          return undefined;
+        }
         return agir(
           () =>
             window.electronAPI.modifierServeur({
@@ -1146,7 +1152,7 @@ function formulaireRole(serveur, role) {
       champ.disabled = !ChatUiShared.aPermission(suivant.mesPermissions, bit);
     }
   };
-  return { elements, lire, actualiserPermissions };
+  return { elements, lire, actualiserPermissions, champNom };
 }
 
 function ouvrirDialogueLarge(titre, contenu) {
@@ -1187,7 +1193,11 @@ function ouvrirGestionRoles(serveurInitial) {
       ...formulaire.elements,
       creerBouton(t('roomSettings.save'), 'primary-button full-width', () => {
         const valeurs = formulaire.lire();
-        if (valeurs.nom === '') return;
+        if (valeurs.nom === '') {
+          notifier(t('servers.roleNameRequired'), true);
+          formulaire.champNom.focus();
+          return undefined;
+        }
         return agir(
           () =>
             window.electronAPI.modifierRole({
@@ -1303,7 +1313,11 @@ function ouvrirGestionRoles(serveurInitial) {
               'primary-button full-width',
               () => {
                 const valeurs = nouveau.lire();
-                if (!valeurs.nom) return;
+                if (!valeurs.nom) {
+                  notifier(t('servers.roleNameRequired'), true);
+                  nouveau.champNom.focus();
+                  return undefined;
+                }
                 return agir(
                   () =>
                     window.electronAPI.creerRole({

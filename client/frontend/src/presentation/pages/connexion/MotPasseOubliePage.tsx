@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import mascotLogo from '../../../../assets/icon.png';
 import { validationCourriel } from '../../../domain/entities/Utilisateur';
 import { t, LANGUES_SUPPORTEES } from '../../../i18n/i18n-web';
@@ -32,13 +32,15 @@ export function MotPasseOubliePage({
   const [courriel, setCourriel] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  const champRef = useRef<HTMLInputElement>(null);
 
   async function soumettre(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (enCours) return;
     const adresse = courriel.trim();
-    if (!validationCourriel(adresse) || adresse.length > 254) {
-      setMessage('auth.invalidEmail');
+    if (!adresse || !validationCourriel(adresse) || adresse.length > 254) {
+      setMessage(adresse ? 'auth.invalidEmail' : 'auth.emailRequired');
+      champRef.current?.focus();
       return;
     }
     setEnCours(true);
@@ -48,6 +50,7 @@ export function MotPasseOubliePage({
       setMessage('auth.resetAccepted');
     } catch (erreur) {
       setMessage(cleErreur(erreur, langue));
+      champRef.current?.focus();
     } finally {
       setEnCours(false);
     }
@@ -97,6 +100,7 @@ export function MotPasseOubliePage({
           maxLength={254}
           value={courriel}
           onChange={(event) => setCourriel(event.target.value)}
+          ref={champRef}
         />
         {message && (
           <p

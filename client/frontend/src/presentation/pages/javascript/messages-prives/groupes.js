@@ -641,6 +641,11 @@
       statutDialogue.textContent = t('privateGroups.people');
       return;
     }
+    if (!select('private-group-name').value.trim()) {
+      statutDialogue.textContent = t('privateGroups.nameRequired');
+      select('private-group-name').focus();
+      return;
+    }
     if (soumettre.disabled) return;
     creationEnCours = true;
     afficherPhoto();

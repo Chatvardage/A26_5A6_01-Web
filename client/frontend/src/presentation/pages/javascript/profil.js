@@ -215,6 +215,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       rafraichirTextesEditeur();
       afficherEntete();
       afficherBoutonSupprimer();
+      void afficherAppareils();
     }
     afficherSelecteurTheme();
     cocher('langue', nouvelles.langue);
@@ -222,6 +223,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   let preferencesConfirmees = null;
+  let lectureAppareils = 0;
+  let appareilsConnus = null;
   let chaineEnregistrements = Promise.resolve();
 
   function enregistrerPreferences(modifications) {
@@ -657,8 +660,13 @@ window.addEventListener('DOMContentLoaded', async () => {
     afficherEntete();
   }
 
-  el.pseudoInput?.addEventListener('input', majEtatFormulaireIdentite);
-  el.aliasInput?.addEventListener('input', majEtatFormulaireIdentite);
+  function surSaisieIdentite() {
+    afficherMessageChamp(el.identityMessage, '', 'ok');
+    majEtatFormulaireIdentite();
+  }
+
+  el.pseudoInput?.addEventListener('input', surSaisieIdentite);
+  el.aliasInput?.addEventListener('input', surSaisieIdentite);
 
   el.identityForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -667,6 +675,18 @@ window.addEventListener('DOMContentLoaded', async () => {
     const pseudo = el.pseudoInput.value.trim();
     const alias = el.aliasInput.value.trim();
     if (!pseudo) return;
+    if (
+      pseudo !== utilisateur?.pseudo &&
+      !window.LogiqueInterface.pseudoValide(pseudo)
+    ) {
+      afficherMessageChamp(
+        el.identityMessage,
+        t('auth.invalidFormat'),
+        'error'
+      );
+      el.pseudoInput.focus();
+      return;
+    }
     afficherMessageChamp(el.identityMessage, '', 'ok');
     try {
       await avecChargement(bouton, async () => {
@@ -683,6 +703,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       afficherMessageChamp(el.identityMessage, t('profile.saved'), 'ok');
     } catch (erreur) {
       afficherMessageChamp(el.identityMessage, messageErreur(erreur), 'error');
+      el.pseudoInput.focus();
     }
     majEtatFormulaireIdentite();
   });
@@ -701,8 +722,13 @@ window.addEventListener('DOMContentLoaded', async () => {
     bouton.disabled = !change || !el.currentPasswordInput.value;
   }
 
-  el.newPasswordInput?.addEventListener('input', majEtatFormulaireCompte);
-  el.currentPasswordInput?.addEventListener('input', majEtatFormulaireCompte);
+  function surSaisieCompte() {
+    afficherMessageChamp(el.accountMessage, '', 'ok');
+    majEtatFormulaireCompte();
+  }
+
+  el.newPasswordInput?.addEventListener('input', surSaisieCompte);
+  el.currentPasswordInput?.addEventListener('input', surSaisieCompte);
 
   el.accountForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -721,6 +747,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         t('auth.invalidPassword'),
         'error'
       );
+      el.newPasswordInput.focus();
       return;
     }
     if (!motDePasseActuel) {
@@ -729,6 +756,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         t('profile.currentPasswordRequiredHint'),
         'error'
       );
+      el.currentPasswordInput.focus();
       return;
     }
     const donnees = { motDePasseActuel, motDePasse };
@@ -751,6 +779,11 @@ window.addEventListener('DOMContentLoaded', async () => {
         messageErreurMotDePasse(erreur),
         'error'
       );
+      const champ = String(erreur?.message ?? '').includes('ERR_HTTP_401')
+        ? el.currentPasswordInput
+        : el.newPasswordInput;
+      champ.focus();
+      champ.select();
     }
     majEtatFormulaireCompte();
   });
@@ -766,8 +799,19 @@ window.addEventListener('DOMContentLoaded', async () => {
     el.deleteActions.replaceChildren(bouton);
   }
 
+  function exigerMotDePasseSuppression() {
+    if (el.deletePasswordInput.value) return true;
+    afficherMessageChamp(
+      el.deleteMessage,
+      t('profile.currentPasswordRequiredHint'),
+      'error'
+    );
+    el.deletePasswordInput.focus();
+    return false;
+  }
+
   function afficherConfirmationSuppression() {
-    if (!el.deleteActions) return;
+    if (!el.deleteActions || !exigerMotDePasseSuppression()) return;
     const question = creerEl('span', {
       classe: 'confirm-question',
       texte: t('profile.deleteConfirm'),
@@ -785,16 +829,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     boutonAnnuler.addEventListener('click', afficherBoutonSupprimer);
     boutonConfirmer.addEventListener('click', async () => {
+      if (!exigerMotDePasseSuppression()) return;
       const motDePasseActuel = el.deletePasswordInput.value;
-      if (!motDePasseActuel) {
-        afficherMessageChamp(
-          el.deleteMessage,
-          t('profile.currentPasswordRequiredHint'),
-          'error'
-        );
-        el.deletePasswordInput.focus();
-        return;
-      }
       boutonAnnuler.disabled = true;
       boutonConfirmer.disabled = true;
       try {
@@ -809,6 +845,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         );
         boutonAnnuler.disabled = false;
         boutonConfirmer.disabled = false;
+        el.deletePasswordInput.focus();
+        el.deletePasswordInput.select();
       }
     });
 
@@ -866,6 +904,15 @@ window.addEventListener('DOMContentLoaded', async () => {
     formulaireRestauration.addEventListener('submit', (evenement) => {
       evenement.preventDefault();
       if (boutonRestaurer.disabled) return;
+      if (!$('recovery-code').value.trim()) {
+        afficherMessageChamp(
+          messageRecuperation,
+          t('recovery.codeRequired'),
+          'error'
+        );
+        $('recovery-code').focus();
+        return;
+      }
       void agirSurHistorique(async () => {
         const { persistant } = await window.electronAPI.restaurerHistoriqueDm(
           $('recovery-code').value
@@ -883,9 +930,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   async function afficherAppareils() {
     const liste = $('device-list');
     if (!liste) return;
-    const { appareils, changes } = await window.electronAPI
-      .mesAppareils()
-      .catch(() => ({ appareils: [], changes: false }));
+    const numero = ++lectureAppareils;
+    const lus = await window.electronAPI.mesAppareils().catch(() => null);
+    if (numero !== lectureAppareils) return;
+    appareilsConnus = lus ??
+      appareilsConnus ?? { appareils: [], changes: false };
+    const { appareils, changes } = appareilsConnus;
     $('own-devices-changed').hidden = !changes;
     liste.replaceChildren(
       ...(appareils.length
@@ -916,7 +966,10 @@ window.addEventListener('DOMContentLoaded', async () => {
       notifier(messageErreur(erreur), true);
       return;
     }
+    lectureAppareils += 1;
     $('own-devices-changed').hidden = true;
+    if (appareilsConnus)
+      appareilsConnus = { ...appareilsConnus, changes: false };
   });
   void afficherAppareils();
 

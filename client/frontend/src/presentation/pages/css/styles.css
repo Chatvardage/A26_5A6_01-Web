@@ -10,6 +10,10 @@
     U+FE0F, U+1F000-1FAFF, U+E0020-E007F;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 :root {
   --bg-app: #0a5447;
   --bg-panel: #0d3d38;
@@ -1032,6 +1036,11 @@ img {
   flex: 1 1 auto;
 }
 
+.member-row > .member-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .member-name {
   font-weight: 600;
   overflow: hidden;
@@ -2016,6 +2025,28 @@ input[type='search']::-webkit-search-cancel-button:hover {
   color: var(--text-muted);
 }
 
+.invitation-card {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.invitation-card > div:first-child {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.invitation-card > div:last-child {
+  display: flex;
+  gap: 8px;
+}
+
+.accept-invite,
+.reject-invite {
+  white-space: nowrap;
+}
+
 .dm-search {
   width: 100%;
   height: 38px;
@@ -2079,6 +2110,7 @@ input[type='search']::-webkit-search-cancel-button:hover {
 
 .user-choice-identity strong {
   color: var(--text-primary);
+  line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

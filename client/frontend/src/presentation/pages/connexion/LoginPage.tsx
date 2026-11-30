@@ -53,15 +53,21 @@ export function LoginPage({
   const [enCours, setEnCours] = useState(false);
 
   const identifiantRef = useRef<HTMLInputElement>(null);
+  const motDePasseRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
 
       const identifiantSaisi = identifiant.trim();
-      if (!identifiantSaisi || !motDePasse) {
-        setErreurSoumission({ cle: 'auth.invalidFormat' });
+      if (!identifiantSaisi) {
+        setErreurSoumission({ cle: 'auth.identifierRequired' });
         identifiantRef.current?.focus();
+        return;
+      }
+      if (!motDePasse) {
+        setErreurSoumission({ cle: 'auth.passwordMissing' });
+        motDePasseRef.current?.focus();
         return;
       }
 
@@ -152,6 +158,7 @@ export function LoginPage({
           placeholder={t(langue, 'auth.passwordPlaceholder')}
           value={motDePasse}
           onChange={(event) => setMotDePasse(event.target.value)}
+          ref={motDePasseRef}
         />
 
         {erreurSoumission && (

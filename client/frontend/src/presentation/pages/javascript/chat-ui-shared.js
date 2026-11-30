@@ -558,6 +558,7 @@
       champ.classList.add('message-edit-input');
       champ.value = brouillon ?? contenuInitial;
       champ.maxLength = 2000;
+      champ.setAttribute('aria-label', t('messages.editField'));
 
       const enregistrer = document.createElement('button');
       enregistrer.type = 'button';
@@ -576,8 +577,10 @@
 
       const restaurerEdition = () => {
         definirEtatAction(message.id, { mode: 'normal' });
+        const avaitFocus = editeur.contains(document.activeElement);
         editeur.replaceWith(texteEl);
         actions.hidden = false;
+        if (avaitFocus) modifier.focus();
       };
 
       const memoriserSaisie = (focus) => {
