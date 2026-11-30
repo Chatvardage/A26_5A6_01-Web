@@ -88,6 +88,27 @@ describe('canaux vocaux et superposition', () => {
     retirer();
     expect(pages).toEqual(['message-prive.html']);
   });
+
+  it('retient la cible de navigation vers un serveur ou un message, et la rend une seule fois', async () => {
+    exiger('../client/web/principal/fenetre.js');
+    const { invoquer } = exiger('../client/web/principal/securite.js');
+    expect(
+      await invoquer('navigation:definir-cible', { type: 'salon', id: 'r1', messageId: 'm1' }),
+    ).toBe(true);
+    expect(await invoquer('navigation:prendre-cible', { types: ['salon'] })).toEqual({
+      type: 'salon',
+      id: 'r1',
+      messageId: 'm1',
+    });
+    expect(await invoquer('navigation:prendre-cible', { types: ['salon'] })).toBeNull();
+    expect(await invoquer('navigation:definir-cible', { type: 'serveur', id: 's1' })).toBe(true);
+    expect(await invoquer('navigation:prendre-cible', { types: ['serveur'] })).toEqual({
+      type: 'serveur',
+      id: 's1',
+      messageId: null,
+    });
+    expect(await invoquer('navigation:definir-cible', { type: 'inconnu', id: 'x' })).toBe(false);
+  });
 });
 
 describe('apparence', () => {

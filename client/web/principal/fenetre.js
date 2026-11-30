@@ -85,7 +85,13 @@ exposerCanal('navigate', (page) => {
   naviguerVers(`${RACINE_PAGES}${page}`);
 });
 
-const TYPES_CIBLE_NAVIGATION = new Set(['salon', 'prive', 'ajout-serveur', 'invitations']);
+const TYPES_CIBLE_NAVIGATION = new Set([
+  'salon',
+  'serveur',
+  'prive',
+  'ajout-serveur',
+  'invitations',
+]);
 
 exposerCanal('navigation:superposition-demande', (page) => {
   if (typeof page !== 'string' || !PAGES_AUTORISEES.has(page)) {
@@ -94,12 +100,16 @@ exposerCanal('navigation:superposition-demande', (page) => {
   envoyer('navigation:superposition', page);
 });
 
-exposerCanal('navigation:definir-cible', ({ type, id }) => {
+exposerCanal('navigation:definir-cible', ({ type, id, messageId }) => {
   if (!TYPES_CIBLE_NAVIGATION.has(type)) {
     etat.cibleNavigation = null;
     return false;
   }
-  etat.cibleNavigation = { type, id: cleanText(id, 120) || null };
+  etat.cibleNavigation = {
+    type,
+    id: cleanText(id, 120) || null,
+    messageId: cleanText(messageId, 120) || null,
+  };
   return true;
 });
 
