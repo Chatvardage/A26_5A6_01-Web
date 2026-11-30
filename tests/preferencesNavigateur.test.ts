@@ -55,6 +55,18 @@ describe('préférences du navigateur', () => {
     expect(prefs.langueNavigateur(undefined, ['fr', 'en'], 'fr')).toBe('fr');
   });
 
+  it('ignore les langues du registre qui n’ont pas encore de dictionnaire', () => {
+    const { LANGUES_DISPONIBLES } = exiger('../client/frontend/src/i18n/i18n.js');
+    const langue = (langues: string[]) =>
+      prefs.preferencesNavigateur({
+        supportees: LANGUES_DISPONIBLES,
+        parDefaut: 'fr',
+        fenetre: faux(langues, false),
+      }).langue;
+    expect(langue(['es-ES', 'en-US'])).toBe('en');
+    expect(langue(['ja', 'pt-BR'])).toBe('fr');
+  });
+
   it('suit le thème clair ou sombre du système', () => {
     expect(prefs.themeNavigateur(() => true)).toBe('clair');
     expect(prefs.themeNavigateur(() => false)).toBe('sombre');
