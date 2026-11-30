@@ -29,7 +29,7 @@ export const CHEMINS_COPIES = [
 ];
 
 export function estFichierDeTest(nom) {
-  return /\.(test|spec)\.[cm]?[jt]sx?$/.test(nom);
+  return /\.(test|spec|aide-test)\.[cm]?[jt]sx?$/.test(nom);
 }
 
 function retirerTests(dossier) {
