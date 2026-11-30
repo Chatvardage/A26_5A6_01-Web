@@ -4143,6 +4143,18 @@ dialog.dialog-large {
   border-radius: 50%;
 }
 
+#dialog-content
+  input[type='color'].role-color-custom:not(.selected)::-webkit-color-swatch {
+  background-image: conic-gradient(
+    #e74c3c,
+    #f1c40f,
+    #3ddc97,
+    #3498db,
+    #9b59b6,
+    #e74c3c
+  );
+}
+
 .role-color-value {
   grid-column: span 6;
   color: var(--text-muted);
