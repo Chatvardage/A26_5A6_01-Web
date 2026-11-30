@@ -37,16 +37,10 @@ async function fermerSuperposition() {
   elSuperposition.hidden = true;
   elSuperposition.setAttribute('src', 'about:blank');
   document.body.classList.remove('superposition-ouverte');
-  const cible = await window.electronAPI.prendreCibleNavigation([
-    'salon',
-    'ajout-serveur',
-    'invitations',
-  ]);
-  if (cible?.type === 'salon' && cible.id) salonActifId = cible.id;
+  const cible = await prendreCiblePage();
   await NotifPrefs.chargerNonLus(window.electronAPI);
   await actualiser();
-  if (cible?.type === 'ajout-serveur') el.creerRail.click();
-  if (cible?.type === 'invitations') el.invitations.click();
+  await suivreCiblePage(cible);
 }
 
 window.electronAPI?.onNavigationSuperposition?.((page) => {

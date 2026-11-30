@@ -2237,12 +2237,14 @@
       }
       const lancer = () =>
         void (conversation ? chercherConversation() : chargerResume());
+      donnees = null;
       if (immediat) lancer();
       else minuteur = window.setTimeout(lancer, DELAI_RECHERCHE_MS);
       if (!conversation) rendreResume({ enCours: true });
     }
 
     function ouvrirConversation(cible) {
+      window.clearTimeout(minuteur);
       conversation = cible;
       resume.hidden = true;
       retour.hidden = false;
@@ -2252,6 +2254,7 @@
     }
 
     function revenir() {
+      window.clearTimeout(minuteur);
       conversation = null;
       numeroRequete += 1;
       liste.replaceChildren();
@@ -2259,7 +2262,9 @@
       resume.hidden = false;
       retour.hidden = true;
       traduire();
-      rendreResume();
+      if (!donnees && window.LogiqueInterface.peutRechercher(texte))
+        void chargerResume();
+      else rendreResume();
       champ.focus();
     }
 
@@ -2291,6 +2296,10 @@
     );
     retour.addEventListener('click', revenir);
     fermer.addEventListener('click', () => dialogue.close());
+    dialogue.addEventListener('close', () => {
+      window.clearTimeout(minuteur);
+      numeroRequete += 1;
+    });
     return { ouvrir, dialogue };
   }
 

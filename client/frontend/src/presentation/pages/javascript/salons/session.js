@@ -95,6 +95,28 @@ function appliquerPreferences(nouvelles) {
 
 const INTERVALLE_NON_LUS_GROUPES_MS = 10_000;
 
+async function prendreCiblePage() {
+  const cible = await window.electronAPI.prendreCibleNavigation([
+    'salon',
+    'serveur',
+    'ajout-serveur',
+    'invitations',
+  ]);
+  if (cible?.type === 'salon' && cible.id) salonActifId = cible.id;
+  if (cible?.type === 'serveur' && cible.id) {
+    serveurActifId = cible.id;
+    salonActifId = null;
+  }
+  return cible;
+}
+
+async function suivreCiblePage(cible) {
+  if (cible?.type === 'salon' && cible.messageId && salonActifId === cible.id)
+    await allerAuMessageSalon(cible.messageId);
+  if (cible?.type === 'ajout-serveur') el.creerRail.click();
+  if (cible?.type === 'invitations') el.invitations.click();
+}
+
 async function initialiser() {
   await I18n.initialiserDepuisElectronAPI(window.electronAPI);
   appliquerTraductionsStatiques();
@@ -108,26 +130,13 @@ async function initialiser() {
     if (typeof serviceNotifications?.isWindowFocused === 'function') {
       fenetreEstFocusee = Boolean(await serviceNotifications.isWindowFocused());
     }
-    const cible = await window.electronAPI.prendreCibleNavigation([
-      'salon',
-      'serveur',
-      'ajout-serveur',
-      'invitations',
-    ]);
-    if (cible?.type === 'salon' && cible.id) salonActifId = cible.id;
-    if (cible?.type === 'serveur' && cible.id) {
-      serveurActifId = cible.id;
-      salonActifId = null;
-    }
+    const cible = await prendreCiblePage();
     await NotifPrefs.chargerNonLus(window.electronAPI);
     await actualiser();
-    if (cible?.type === 'salon' && cible.messageId && salonActifId === cible.id)
-      await allerAuMessageSalon(cible.messageId);
     window.setInterval(() => {
       if (!superpositionNotifie()) void actualiserNonLusGroupesPrives();
     }, INTERVALLE_NON_LUS_GROUPES_MS);
-    if (cible?.type === 'ajout-serveur') el.creerRail.click();
-    if (cible?.type === 'invitations') el.invitations.click();
+    await suivreCiblePage(cible);
   } catch (erreur) {
     notifier(messageErreur(erreur), true);
   } finally {
