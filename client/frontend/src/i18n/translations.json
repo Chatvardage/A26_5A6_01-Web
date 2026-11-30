@@ -60,6 +60,26 @@
       "logout": "Se déconnecter",
       "privateMessages": "Messages privés"
     },
+    "audio": {
+      "start": "Enregistrer un message vocal",
+      "stop": "Arrêter l’enregistrement",
+      "recording": "Enregistrement en cours…",
+      "play": "Lire le message vocal",
+      "pause": "Mettre en pause",
+      "seek": "Position de lecture du message vocal",
+      "cancel": "Annuler",
+      "waveError": "Impossible d’afficher la forme d’onde.",
+      "waveLoading": "Chargement de l’onde…",
+      "playError": "Impossible de lire l’enregistrement.",
+      "error": "Impossible d’enregistrer : vérifie l’accès au microphone.",
+      "remove": "Retirer l’enregistrement",
+      "tooShort": "L’enregistrement doit durer au moins une seconde.",
+      "tooLong": "L’enregistrement dépasse 30 secondes.",
+      "tooLarge": "L’enregistrement dépasse 10 Mo.",
+      "noConversation": "Choisis une conversation avant d’enregistrer.",
+      "wrongConversation": "Retourne dans la conversation où tu as enregistré ce vocal.",
+      "message": "Message vocal"
+    },
     "channels": {
       "categorySalons": "Salons",
       "noChannelAccessible": "Aucun salon accessible",
@@ -159,6 +179,8 @@
     },
     "errors": {
       "ERR_ENCRYPTION_UNAVAILABLE": "Le destinataire doit ouvrir une version à jour de Chatvardage pour recevoir ce message chiffré.",
+      "ERR_VOCAL_INVALIDE": "Le message vocal est invalide.",
+      "ERR_VOCAL_ILLISIBLE": "Ce message vocal ne peut pas être lu.",
       "ERR_GROUP_ENCRYPTION_UNAVAILABLE": "Chiffrement indisponible. Chaque membre doit avoir une clé publiée et la conversation peut compter au plus 20 appareils.",
       "generic": "Une erreur est survenue.",
       "ERR_UTILISATEUR_INVALIDE": "Utilisateur invalide.",
@@ -856,6 +878,26 @@
       "logout": "Log out",
       "privateMessages": "Private messages"
     },
+    "audio": {
+      "start": "Record a voice message",
+      "stop": "Stop recording",
+      "recording": "Recording…",
+      "play": "Play voice message",
+      "pause": "Pause",
+      "seek": "Voice message playback position",
+      "cancel": "Cancel",
+      "waveError": "Unable to display the waveform.",
+      "waveLoading": "Loading waveform…",
+      "playError": "Unable to play the recording.",
+      "error": "Unable to record: check microphone access.",
+      "remove": "Remove recording",
+      "tooShort": "The recording must be at least one second long.",
+      "tooLong": "The recording exceeds 30 seconds.",
+      "tooLarge": "The recording exceeds 10 MB.",
+      "noConversation": "Choose a conversation before recording.",
+      "wrongConversation": "Return to the conversation where you recorded this voice message.",
+      "message": "Voice message"
+    },
     "channels": {
       "categorySalons": "Channels",
       "noChannelAccessible": "No accessible channel",
@@ -955,6 +997,8 @@
     },
     "errors": {
       "ERR_ENCRYPTION_UNAVAILABLE": "The recipient must open an up-to-date Chatvardage app to receive this encrypted message.",
+      "ERR_VOCAL_INVALIDE": "The voice message is invalid.",
+      "ERR_VOCAL_ILLISIBLE": "This voice message cannot be played.",
       "ERR_GROUP_ENCRYPTION_UNAVAILABLE": "Encryption unavailable. Every member needs a published key and the conversation may have up to 20 devices.",
       "generic": "An error occurred.",
       "ERR_UTILISATEUR_INVALIDE": "Invalid user.",

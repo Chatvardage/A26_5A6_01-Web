@@ -60,6 +60,11 @@
   let marquageEnCours = false;
 
   const reseau = () => etatReseau;
+  const controleurVocal = window.AudioMessages.initialiser({
+    prefixe: 'groupe-',
+    champId: 'private-group-input',
+    cible: () => selection?.id,
+  });
 
   const apiMessagesGroupe = {
     async modifierMessage(donnees) {
@@ -89,6 +94,7 @@
       id: message.id,
       auteurId: message.senderId,
       contenu: message.content,
+      ...(message.vocal ? { vocal: message.vocal } : {}),
       envoi: Date.parse(message.createdAt),
       chiffre: message.chiffre === true,
       illisible: message.illisible === true,
@@ -132,7 +138,7 @@
           ...message,
           reponseA: {
             ...message.reponseA,
-            extrait: LI.creerReponseEnCours(cite).extrait,
+            ...LI.creerReponseEnCours(cite),
           },
         };
       })
@@ -261,7 +267,11 @@
       apercu.className = 'last-message';
       apercu.textContent = groupe.dernierMessage?.illisible
         ? t('messages.unreadable')
-        : (groupe.dernierMessage?.content ?? t('dm.noMessage'));
+        : (LI.texteApercu(
+            groupe.dernierMessage?.content,
+            t,
+            groupe.dernierMessage?.vocalDureeMs != null
+          ) ?? t('dm.noMessage'));
       info.append(nomAffiche, apercu);
       const compteur = document.createElement('span');
       compteur.classList.add('notif-count', 'notif-count--conversation');
@@ -809,10 +819,16 @@
     if (citation) corps.append(citation);
     const texte = document.createElement('p');
     texte.className = 'text';
-    ChatUiShared.remplirTexteMessage(
-      texte,
-      message.illisible ? t('messages.unreadable') : message.contenu
-    );
+    if (message.vocal && !message.illisible) {
+      texte.appendChild(
+        window.AudioMessages.creerLecteur(message, t, notifier, messageErreur)
+      );
+    } else {
+      ChatUiShared.remplirTexteMessage(
+        texte,
+        message.illisible ? t('messages.unreadable') : message.contenu
+      );
+    }
     corps.append(texte);
     const barre = ChatUiShared.creerBarreReactions({
       message,
@@ -1046,20 +1062,40 @@
   envoyer.addEventListener('submit', async (event) => {
     event.preventDefault();
     const contenu = champ.value.trim();
-    if (!selection || envoi || !contenu) return;
+    const vocal = controleurVocal.obtenir();
+    if (!selection || envoi || (!contenu && !vocal)) return;
+    if (vocal && vocal.destination !== selection.id) {
+      statut.textContent = t('audio.wrongConversation');
+      return;
+    }
     const courant = generation;
     const reponse = reponseEnCours;
     envoi = true;
     soumettreMessage.disabled = true;
     mode.disabled = true;
+    controleurVocal.verrouiller(true);
     statut.textContent = '';
     try {
-      await api.envoyerMessageGroupePrive({
-        id: selection.id,
-        contenu,
-        chiffrer: mode.getAttribute('aria-pressed') === 'true',
-        ...(reponse ? { reponseAId: reponse.id } : {}),
-      });
+      if (vocal) {
+        const cibleId = selection.id;
+        const donnees = await vocal.blob.arrayBuffer();
+        await api.envoyerVocal({
+          type: 'groupe',
+          cibleId,
+          donnees,
+          dureeMs: vocal.duree,
+          chiffrer: mode.getAttribute('aria-pressed') === 'true',
+          ...(reponse ? { reponseAId: reponse.id } : {}),
+        });
+        if (controleurVocal.obtenir() === vocal) controleurVocal.effacer();
+      } else {
+        await api.envoyerMessageGroupePrive({
+          id: selection.id,
+          contenu,
+          chiffrer: mode.getAttribute('aria-pressed') === 'true',
+          ...(reponse ? { reponseAId: reponse.id } : {}),
+        });
+      }
       if (courant !== generation) return;
       if (champ.value.trim() === contenu) envoyer.reset();
       mode.setAttribute('aria-pressed', 'false');
@@ -1072,6 +1108,7 @@
     } catch (erreur) {
       if (courant === generation) statut.textContent = messageErreur(erreur);
     } finally {
+      controleurVocal.verrouiller(false);
       if (courant === generation) {
         envoi = false;
         soumettreMessage.disabled = false;

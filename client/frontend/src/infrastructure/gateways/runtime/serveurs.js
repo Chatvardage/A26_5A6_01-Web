@@ -57,6 +57,9 @@ module.exports = {
       id: brut.id,
       auteurId: brut.authorId,
       contenu: brut.content,
+      ...(brut.vocalDureeMs != null
+        ? { vocal: { dureeMs: brut.vocalDureeMs, chiffre: false } }
+        : {}),
       date: cree,
       ...(modifie !== cree ? { modification: modifie } : {}),
       ...mapperReponse(brut),

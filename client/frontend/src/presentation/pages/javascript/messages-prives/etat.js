@@ -11,7 +11,7 @@ const I18n =
         erreur instanceof Error ? erreur.message : String(erreur),
       initialiserDepuisElectronAPI: async () => 'fr',
       obtenirLangue: () => 'fr',
-      definirLangueActuelle: () => {},
+      definirLangueActuelle: async () => false,
     };
   })();
 const t = I18n.t;

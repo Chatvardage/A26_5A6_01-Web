@@ -83,6 +83,7 @@ module.exports = {
     }
     this.chiffrementCourant = null;
     this.textesDm.clear();
+    this.secretsVocaux.clear();
   },
 
   memoriserTexteDm(id, texte) {
@@ -95,7 +96,11 @@ module.exports = {
 
   clairEnvoye(brut, contenu) {
     if (brut?.chiffre !== true) return brut;
-    this.memoriserTexteDm(brut.id, contenu);
+    if (brut.vocalDureeMs != null) {
+      this.memoriserSecretVocal(brut.id, contenu);
+    } else {
+      this.memoriserTexteDm(brut.id, contenu);
+    }
     return { ...brut, content: contenu };
   },
 
@@ -167,6 +172,7 @@ module.exports = {
     if (generation !== this.generationSession)
       throw new Error('RECOVERY_SESSION_REQUIRED');
     this.textesDm.clear();
+    this.secretsVocaux.clear();
     return { persistant: Boolean(coffreJeton()) };
   },
 
@@ -219,12 +225,18 @@ module.exports = {
   async listerGroupesPrives() {
     const groupes = await this.appelHttp('/api/messages/groupes');
     return Promise.all(
-      groupes.map(async (brut) => ({
-        ...(await this.avecPhotoGroupe(brut)),
-        dernierMessage: brut.dernierMessage
+      groupes.map(async (brut) => {
+        const dernier = brut.dernierMessage
           ? await this.dechiffrerBrutDm(brut.dernierMessage)
-          : null,
-      }))
+          : null;
+        return {
+          ...(await this.avecPhotoGroupe(brut)),
+          dernierMessage:
+            dernier?.vocalDureeMs != null
+              ? { ...dernier, content: '[Vocal]' }
+              : dernier,
+        };
+      })
     );
   },
 
@@ -304,7 +316,15 @@ module.exports = {
           return {
             id: clair.id,
             senderId: clair.senderId,
-            content: clair.content,
+            content: clair.vocalDureeMs != null ? '[Vocal]' : clair.content,
+            ...(clair.vocalDureeMs != null
+              ? {
+                  vocal: {
+                    dureeMs: clair.vocalDureeMs,
+                    chiffre: message.chiffre === true,
+                  },
+                }
+              : {}),
             chiffre: message.chiffre === true,
             createdAt: clair.createdAt,
             modifie: Boolean(message.modifieLe),
@@ -379,7 +399,11 @@ module.exports = {
     if (texte === null) {
       return { ...brut, content: '', chiffre: false, illisible: true };
     }
-    this.memoriserTexteDm(brut.id, texte);
+    if (brut.vocalDureeMs != null) {
+      this.memoriserSecretVocal(brut.id, texte);
+    } else {
+      this.memoriserTexteDm(brut.id, texte);
+    }
     return { ...brut, content: texte, chiffre: false, dechiffre: true };
   },
 

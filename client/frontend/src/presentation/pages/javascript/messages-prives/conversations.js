@@ -252,16 +252,20 @@ async function initialiserUtilisateurCourant() {
   state.utilisateurActuel =
     await window.electronAPI.obtenirUtilisateurConnecte();
   state.currentUserId = state.utilisateurActuel?.id ?? '';
-  appliquerPreferences(await window.electronAPI.obtenirPreferences());
+  await appliquerPreferences(await window.electronAPI.obtenirPreferences());
+  appliquerTraductionsStatiques();
   afficherUtilisateurCourant();
 }
 
 function appliquerPreferences(nouvelles) {
-  if (!nouvelles) return;
+  if (!nouvelles) return Promise.resolve();
   state.preferences = nouvelles;
   ThemeManager.appliquerTheme(nouvelles.theme, nouvelles.couleursPerso);
-  if (nouvelles.langue) I18n.definirLangueActuelle(nouvelles.langue);
+  const langue = nouvelles.langue
+    ? I18n.definirLangueActuelle(nouvelles.langue)
+    : undefined;
   NotifPrefs.definirMode(state.currentUserId, nouvelles.modeNotification);
+  return Promise.resolve(langue);
 }
 
 let minuteurRail = null;

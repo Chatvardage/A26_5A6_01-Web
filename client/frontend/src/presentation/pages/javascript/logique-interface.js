@@ -82,6 +82,7 @@
       id: message.id,
       auteurId: message.auteurId,
       extrait: extraitReponse(message.contenu),
+      ...(message.vocal ? { vocal: true } : {}),
     };
   }
 
@@ -412,6 +413,10 @@
     return parDefaut?.cle ?? null;
   }
 
+  function texteApercu(texte, t, vocal) {
+    return vocal ? t('audio.message') : texte;
+  }
+
   function cleContenuMessage(message) {
     return message.id === MESSAGE_BIENVENUE_ID && !message.modification
       ? 'channels.welcomeMessage'
@@ -715,6 +720,7 @@
     MESSAGE_BIENVENUE_ID,
     cleNomSalon,
     cleContenuMessage,
+    texteApercu,
     LONGUEUR_MIN_RECHERCHE,
     LONGUEUR_MAX_RECHERCHE,
     peutRechercher,

@@ -739,6 +739,7 @@
       afficherConfirmationSuppression().focus();
     });
 
+    peutModifier = peutModifier && !message.vocal;
     const copier = creerBoutonCopier({ message, t, notifier });
     const boutons = [
       ...(copier ? [copier] : []),
@@ -803,7 +804,7 @@
   }
 
   function texteACopier(message, t) {
-    if (message.illisible) return '';
+    if (message.illisible || message.vocal) return '';
     const cle = window.LogiqueInterface?.cleContenuMessage(message);
     return cle ? t(cle) : (message.contenu ?? '');
   }
@@ -887,23 +888,24 @@
   }
 
   function localeApp() {
-    return window.I18n?.obtenirLangue?.() === 'en' ? 'en-CA' : 'fr-CA';
+    return window.I18n?.localeIntl?.() ?? 'fr-CA';
   }
 
   function heureMessage(valeur, maintenant = new Date()) {
     const date = new Date(valeur);
+    if (Number.isNaN(date.getTime())) return '';
     const heure = { hour: 'numeric', minute: '2-digit' };
     if (date.toDateString() === maintenant.toDateString()) {
-      return date.toLocaleTimeString(localeApp(), heure);
+      return new Intl.DateTimeFormat(localeApp(), heure).format(date);
     }
-    return date.toLocaleString(localeApp(), {
+    return new Intl.DateTimeFormat(localeApp(), {
       day: 'numeric',
       month: 'short',
       ...(date.getFullYear() === maintenant.getFullYear()
         ? {}
         : { year: 'numeric' }),
       ...heure,
-    });
+    }).format(date);
   }
 
   function creerBoutonSignalement({
@@ -1674,7 +1676,12 @@
     auteur.textContent = nomAuteur(message.reponseA.auteurId);
     const extrait = document.createElement('span');
     extrait.classList.add('message-reponse-extrait');
-    extrait.textContent = message.reponseA.extrait ?? t('messages.unreadable');
+    extrait.textContent =
+      window.LogiqueInterface.texteApercu(
+        message.reponseA.extrait,
+        t,
+        message.reponseA.vocal
+      ) ?? t('messages.unreadable');
     citation.append(auteur, extrait);
     citation.addEventListener('click', () => surAller(message.reponseA.id));
     return citation;
@@ -1700,7 +1707,9 @@
     });
     const extrait = document.createElement('span');
     extrait.classList.add('reply-preview-extrait');
-    extrait.textContent = reponse.extrait ?? '';
+    extrait.textContent =
+      window.LogiqueInterface.texteApercu(reponse.extrait, t, reponse.vocal) ??
+      '';
     const annuler = document.createElement('button');
     annuler.type = 'button';
     annuler.classList.add('reply-preview-annuler');

@@ -80,7 +80,7 @@ img {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: 'Nunito Sans', var(--police-ui, sans-serif);
   background: var(--bg);
   color: var(--text);
   transition:
@@ -207,7 +207,7 @@ body {
 }
 
 .login-brand {
-  font-family: 'Baloo 2', sans-serif;
+  font-family: 'Baloo 2', var(--police-ui, sans-serif);
   font-weight: 800;
   font-size: clamp(30px, 4.6vw, 60px);
 
@@ -287,7 +287,7 @@ body {
 }
 
 .login-card-header span:first-child {
-  font-family: 'Baloo 2', sans-serif;
+  font-family: 'Baloo 2', var(--police-ui, sans-serif);
   font-weight: 700;
 
   font-size: clamp(15px, 1.1vw, 19px);
@@ -314,7 +314,7 @@ body {
 
   color: var(--input-text);
 
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: 'Nunito Sans', var(--police-ui, sans-serif);
 
   font-weight: 600;
 
@@ -383,7 +383,7 @@ body {
 
   font-weight: 700;
 
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: 'Nunito Sans', var(--police-ui, sans-serif);
 
   color: var(--on-accent);
 
@@ -483,108 +483,62 @@ body {
     box-shadow 0.25s ease;
 }
 
-.lang-btn {
-  position: relative;
+.lang-select {
+  appearance: none;
 
-  z-index: 1;
+  min-width: 120px;
 
-  min-width: 58px;
+  max-width: 220px;
 
-  background: transparent;
+  padding: 8px 32px 8px 16px;
+
+  background-color: transparent;
+
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+
+  background-size: 5px 5px;
+
+  background-repeat: no-repeat;
 
   border: none;
 
   border-radius: 999px;
 
-  padding: 9px 17px;
-
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: 'Nunito Sans', var(--police-ui, sans-serif);
 
   font-weight: 800;
 
   font-size: 13px;
 
-  letter-spacing: 0.7px;
-
-  color: var(--lang-inactif);
-
-  cursor: pointer;
-
-  transition:
-    color 0.2s ease,
-    transform 0.15s ease;
-}
-
-.lang-btn.active {
-  background: var(--mint);
-
-  color: var(--on-accent);
-
-  box-shadow:
-    0 3px 10px rgba(61, 220, 151, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-
-  transition:
-    background 0.25s ease,
-    color 0.2s ease,
-    box-shadow 0.25s ease,
-    transform 0.15s ease;
-}
-
-.lang-btn:not(.active):hover {
   color: var(--text);
 
-  background: rgba(255, 255, 255, 0.06);
+  text-overflow: ellipsis;
+
+  cursor: pointer;
 }
 
-.lang-btn:active {
-  transform: scale(0.94);
+.lang-select option {
+  color: initial;
 }
 
-.lang-btn:focus {
+.lang-select:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.lang-select:focus {
   outline: none;
 }
 
-.lang-btn:focus-visible {
+.lang-select:focus-visible {
   box-shadow:
     0 0 0 2px var(--mint),
     0 0 10px rgba(61, 220, 151, 0.35);
-}
-
-.lang-btn.active {
-  animation: selector-pop 0.22s ease-out;
-}
-
-@keyframes selector-pop {
-  0% {
-    transform: scale(0.94);
-  }
-
-  65% {
-    transform: scale(1.03);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-.lang-btn.active::after {
-  content: '';
-
-  position: absolute;
-
-  inset: 1px;
-
-  border-radius: inherit;
-
-  pointer-events: none;
-
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.16),
-    transparent 45%
-  );
 }
 
 @media (max-width: 380px) {
@@ -600,10 +554,8 @@ body {
     right: -12px;
   }
 
-  .lang-btn {
-    min-width: 52px;
-
-    padding: 8px 13px;
+  .lang-select {
+    min-width: 104px;
 
     font-size: 12px;
   }

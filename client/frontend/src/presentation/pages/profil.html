@@ -10,6 +10,7 @@
     <title>Chatvardage — Profil</title>
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/profil.css" />
+    <link rel="stylesheet" href="css/polices.css" />
     <script src="javascript/avatar-image.js"></script>
     <script src="javascript/erreurs-page.js"></script>
     <script src="javascript/theme-browser.js"></script>
@@ -1055,19 +1056,18 @@
                   </p>
                 </fieldset>
 
-                <fieldset class="field">
-                  <legend data-i18n="profile.languageLabel">Langue</legend>
-                  <div class="segmented">
-                    <label>
-                      <input type="radio" name="langue" value="fr" />
-                      <span>Français</span>
-                    </label>
-                    <label>
-                      <input type="radio" name="langue" value="en" />
-                      <span>English</span>
-                    </label>
-                  </div>
-                </fieldset>
+                <div class="field">
+                  <label for="langue" data-i18n="profile.languageLabel"
+                    >Langue</label
+                  >
+                  <select
+                    id="langue"
+                    name="langue"
+                    class="voix-select"
+                    data-i18n-aria-label="profile.languageLabel"
+                    aria-label="Langue"
+                  ></select>
+                </div>
 
                 <fieldset class="field">
                   <legend data-i18n="profile.notificationModeLabel">

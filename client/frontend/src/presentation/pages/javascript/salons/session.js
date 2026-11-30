@@ -1,7 +1,45 @@
+const controleurVocalSalon = window.AudioMessages.initialiser({
+  cible: () => (salonActif()?.peutEcrire ? salonActifId : null),
+});
+let envoiVocalSalon = false;
+
 el.formulaire.addEventListener('submit', async (event) => {
   event.preventDefault();
   const contenu = el.message.value.trim();
-  if (!salonActifId || !contenu) return;
+  const vocal = controleurVocalSalon.obtenir();
+  if (!salonActifId || envoiVocalSalon || (!contenu && !vocal)) return;
+
+  if (vocal) {
+    if (vocal.destination !== salonActifId) {
+      notifier(t('audio.wrongConversation'), true);
+      return;
+    }
+    const salonId = salonActifId;
+    const reponse = reponsesEnCoursSalon.get(salonId) ?? null;
+    envoiVocalSalon = true;
+    controleurVocalSalon.verrouiller(true);
+    try {
+      const envoye = await window.electronAPI.envoyerVocal({
+        type: 'salon',
+        cibleId: salonId,
+        donnees: await vocal.blob.arrayBuffer(),
+        dureeMs: vocal.duree,
+        reponseAId: reponse?.id,
+      });
+      if (controleurVocalSalon.obtenir() === vocal)
+        controleurVocalSalon.effacer();
+      if (reponsesEnCoursSalon.get(salonId) === reponse)
+        reponsesEnCoursSalon.delete(salonId);
+      actualiserApercuReponseSalon();
+      await integrerMessageSalonRecu({ salonId, message: envoye });
+    } catch (erreur) {
+      notifier(messageErreur(erreur), true);
+    } finally {
+      envoiVocalSalon = false;
+      controleurVocalSalon.verrouiller(false);
+    }
+    return;
+  }
 
   const auteurId = utilisateurActuelId;
   const salonId = salonActifId;
@@ -86,11 +124,14 @@ async function initialiserUtilisateurCourant() {
 }
 
 function appliquerPreferences(nouvelles) {
-  if (!nouvelles) return;
+  if (!nouvelles) return Promise.resolve();
   preferences = nouvelles;
   ThemeManager.appliquerTheme(nouvelles.theme, nouvelles.couleursPerso);
-  if (nouvelles.langue) I18n.definirLangueActuelle(nouvelles.langue);
+  const langue = nouvelles.langue
+    ? I18n.definirLangueActuelle(nouvelles.langue)
+    : undefined;
   NotifPrefs.definirMode(utilisateurActuelId, nouvelles.modeNotification);
+  return Promise.resolve(langue);
 }
 
 const INTERVALLE_NON_LUS_GROUPES_MS = 10_000;
@@ -125,7 +166,8 @@ async function initialiser() {
 
   try {
     await initialiserUtilisateurCourant();
-    appliquerPreferences(await window.electronAPI.obtenirPreferences());
+    await appliquerPreferences(await window.electronAPI.obtenirPreferences());
+    appliquerTraductionsStatiques();
     await chargerEtatReseauEtPresences();
     if (typeof serviceNotifications?.isWindowFocused === 'function') {
       fenetreEstFocusee = Boolean(await serviceNotifications.isWindowFocused());

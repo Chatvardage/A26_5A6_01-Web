@@ -1,18 +1,31 @@
 import translations from './translations.json';
+import personnalisation from '../partage/personnalisation.json';
+import {
+  LANGUES,
+  LANGUE_PAR_DEFAUT as LANGUE_DU_REGISTRE,
+  resoudreLangue,
+} from '../partage/langues';
 
-export const LANGUE_PAR_DEFAUT = 'fr' as const;
-export const LANGUES_SUPPORTEES: readonly string[] = ['fr', 'en'];
+export const LANGUE_PAR_DEFAUT: string = LANGUE_DU_REGISTRE;
+export const LANGUES_SUPPORTEES: readonly string[] = LANGUES;
+export const LANGUES_DISPONIBLES: readonly string[] = LANGUES.filter((code) =>
+  Object.hasOwn(translations, code)
+);
+export const LANGUES_PROPOSEES: readonly { code: string; nomNatif: string }[] =
+  personnalisation.langues
+    .filter((langue) => LANGUES_DISPONIBLES.includes(langue.code))
+    .map(({ code, nomNatif }) => ({ code, nomNatif }));
+export function nomNatif(code: string): string {
+  return (
+    personnalisation.langues.find((langue) => langue.code === code)?.nomNatif ??
+    code
+  );
+}
+export { resoudreLangue };
 
-export function t(
-  langue: string,
-  cle: string,
-  params?: Record<string, string | number>
-): string {
-  const table = translations as Record<string, unknown>;
-  const dictionnaire =
-    (table[langue] as Record<string, unknown> | undefined) ??
-    (table[LANGUE_PAR_DEFAUT] as Record<string, unknown>);
+const table = translations as Record<string, unknown>;
 
+function chercher(dictionnaire: unknown, cle: string): string | undefined {
   const brut = cle
     .split('.')
     .reduce<unknown>(
@@ -22,8 +35,18 @@ export function t(
           : undefined,
       dictionnaire
     );
+  return typeof brut === 'string' ? brut : undefined;
+}
 
-  let texte = typeof brut === 'string' ? brut : cle;
+export function t(
+  langue: string,
+  cle: string,
+  params?: Record<string, string | number>
+): string {
+  let texte =
+    chercher(table[langue], cle) ??
+    chercher(table[LANGUE_PAR_DEFAUT], cle) ??
+    cle;
 
   if (params) {
     for (const cleParam of Object.keys(params)) {

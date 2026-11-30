@@ -79,6 +79,7 @@ class RealGatewayRuntime {
     this.oublierClesAppareil = options.oublierClesAppareil ?? null;
     this.chiffrementCourant = null;
     this.textesDm = new Map();
+    this.secretsVocaux = new Map();
   }
 
   on(type, ecouteur) {
@@ -102,7 +103,13 @@ class RealGatewayRuntime {
 
   async appelHttp(
     chemin,
-    { methode = 'GET', corps, rotationExplicite = false } = {},
+    {
+      methode = 'GET',
+      corps,
+      rotationExplicite = false,
+      multipart = false,
+      binaire = false,
+    } = {},
     reessayer = true
   ) {
     const generation = this.generationSession;
@@ -112,10 +119,15 @@ class RealGatewayRuntime {
       reponse = await fetch(`${this.baseUrlHttp}${chemin}`, {
         method: methode,
         headers: {
-          'Content-Type': 'application/json',
+          ...(multipart ? {} : { 'Content-Type': 'application/json' }),
           ...(this.jeton ? { Authorization: `Bearer ${this.jeton}` } : {}),
         },
-        body: corps !== undefined ? JSON.stringify(corps) : undefined,
+        body:
+          corps === undefined
+            ? undefined
+            : multipart
+              ? corps
+              : JSON.stringify(corps),
         signal: AbortSignal.timeout(10_000),
       });
     } catch {
@@ -133,7 +145,11 @@ class RealGatewayRuntime {
     ) {
       if (this.jeton === jeton)
         await this.renouvelerSession({ rotationExplicite });
-      return this.appelHttp(chemin, { methode, corps }, false);
+      return this.appelHttp(
+        chemin,
+        { methode, corps, multipart, binaire },
+        false
+      );
     }
     if (!reponse.ok) {
       if (
@@ -166,7 +182,9 @@ class RealGatewayRuntime {
       throw erreur;
     }
     if (reponse.status === 204) return undefined;
-    const resultat = await reponse.json();
+    const resultat = binaire
+      ? await reponse.arrayBuffer()
+      : await reponse.json();
     if (generation !== this.generationSession)
       throw new Error('ERR_SESSION_FERMEE');
     return resultat;
@@ -206,6 +224,7 @@ Object.assign(
   require('./runtime/temps-reel'),
   require('./runtime/serveurs'),
   require('./runtime/messages'),
+  require('./runtime/vocaux'),
   require('./runtime/chiffrement'),
   require('./runtime/presence'),
   require('./runtime/reseau')

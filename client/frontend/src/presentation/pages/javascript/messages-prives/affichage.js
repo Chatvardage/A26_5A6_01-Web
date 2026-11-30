@@ -30,7 +30,11 @@ function renderConversationList() {
       !window.groupesPrivesDm?.estOuvert();
     const lastMessage = conversation.lastMessage?.illisible
       ? t('messages.unreadable')
-      : (conversation.lastMessage?.contenu ?? t('dm.noMessage'));
+      : (LogiqueInterface.texteApercu(
+          conversation.lastMessage?.contenu,
+          t,
+          conversation.lastMessage?.vocal
+        ) ?? t('dm.noMessage'));
     const statusLabel = otherUser?.present ? t('dm.online') : t('dm.offline');
     const subtitle = conversation.lastMessage ? lastMessage : statusLabel;
 
@@ -485,10 +489,16 @@ async function renderActiveConversation(options = {}) {
 
     const text = document.createElement('p');
     text.classList.add('text');
-    ChatUiShared.remplirTexteMessage(
-      text,
-      message.illisible ? t('messages.unreadable') : message.contenu
-    );
+    if (message.vocal && !message.illisible) {
+      text.appendChild(
+        window.AudioMessages.creerLecteur(message, t, notifier, messageErreur)
+      );
+    } else {
+      ChatUiShared.remplirTexteMessage(
+        text,
+        message.illisible ? t('messages.unreadable') : message.contenu
+      );
+    }
 
     meta.append(authorEl, timeEl);
     if (message.chiffre) meta.appendChild(ChatUiShared.creerMarqueChiffre(t));

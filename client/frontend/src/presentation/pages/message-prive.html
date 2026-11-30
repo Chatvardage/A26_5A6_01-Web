@@ -4,12 +4,13 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; img-src 'self' data:;"
+      content="default-src 'self'; script-src 'self'; img-src 'self' data:; media-src 'self' blob:;"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chatvardage — Messages privés</title>
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/message-prive.css" />
+    <link rel="stylesheet" href="css/polices.css" />
     <script src="javascript/avatar-image.js"></script>
     <script src="javascript/erreurs-page.js"></script>
     <script src="javascript/theme-browser.js"></script>
@@ -422,7 +423,21 @@
           aria-live="polite"
           hidden
         ></div>
+        <p id="etat-vocal" class="etat-vocal" role="status" hidden></p>
         <form id="message-form">
+          <button
+            type="button"
+            id="bouton-vocal"
+            class="bouton-vocal"
+            aria-pressed="false"
+            data-i18n-aria-label="audio.start"
+            data-i18n-title="audio.start"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"></path>
+            </svg>
+          </button>
           <input
             id="message-input"
             type="text"
@@ -431,6 +446,26 @@
             maxlength="2000"
             data-i18n-placeholder="dm.writeMessagePlaceholder"
           />
+          <div id="apercu-vocal" class="apercu-vocal" hidden>
+            <audio id="lecture-vocal" hidden></audio>
+            <button
+              type="button"
+              id="lire-vocal"
+              class="lire-vocal"
+              data-i18n-aria-label="audio.play"
+              data-i18n-title="audio.play"
+            ></button>
+            <div id="onde-vocale" class="onde-vocale" aria-hidden="true"></div>
+            <button
+              type="button"
+              id="retirer-vocal"
+              class="retirer-vocal"
+              data-i18n-aria-label="audio.remove"
+              data-i18n-title="audio.remove"
+            >
+              ×
+            </button>
+          </div>
           <button
             class="composer-lock"
             id="dm-encrypt"
@@ -545,7 +580,21 @@
             aria-live="polite"
             hidden
           ></div>
+          <p id="groupe-etat-vocal" class="etat-vocal" role="status" hidden></p>
           <form id="private-group-send">
+            <button
+              type="button"
+              id="groupe-bouton-vocal"
+              class="bouton-vocal"
+              aria-pressed="false"
+              data-i18n-aria-label="audio.start"
+              data-i18n-title="audio.start"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+                <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"></path>
+              </svg>
+            </button>
             <input
               type="text"
               id="private-group-input"
@@ -555,6 +604,30 @@
               data-i18n-placeholder="dm.writeMessagePlaceholder"
               autocomplete="off"
             />
+            <div id="groupe-apercu-vocal" class="apercu-vocal" hidden>
+              <audio id="groupe-lecture-vocal" hidden></audio>
+              <button
+                type="button"
+                id="groupe-lire-vocal"
+                class="lire-vocal"
+                data-i18n-aria-label="audio.play"
+                data-i18n-title="audio.play"
+              ></button>
+              <div
+                id="groupe-onde-vocale"
+                class="onde-vocale"
+                aria-hidden="true"
+              ></div>
+              <button
+                type="button"
+                id="groupe-retirer-vocal"
+                class="retirer-vocal"
+                data-i18n-aria-label="audio.remove"
+                data-i18n-title="audio.remove"
+              >
+                ×
+              </button>
+            </div>
             <button
               class="composer-lock"
               id="private-group-encrypt"
@@ -767,7 +840,7 @@
     <dialog id="search-dialog" class="search-dialog">
       <div class="search-panel">
         <div class="dialog-header">
-          <h2 class="search-title">Rechercher dans les messages</h2>
+          <h2 class="search-title"></h2>
           <button
             type="button"
             class="close-button search-close"
@@ -809,6 +882,7 @@
     <script src="javascript/i18n-browser.js"></script>
     <script src="javascript/catalogue-emojis.js"></script>
     <script src="javascript/chat-ui-shared.js"></script>
+    <script src="javascript/audio-messages.js"></script>
     <script src="javascript/logique-interface.js"></script>
     <script src="javascript/messages-prives/etat.js"></script>
     <script src="javascript/messages-prives/historique.js"></script>

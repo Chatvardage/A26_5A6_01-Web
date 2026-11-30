@@ -1,6 +1,10 @@
 const { app, Menu } = require('electron');
-const { LANGUE_PAR_DEFAUT, LANGUES_SUPPORTEES } = require('../i18n/i18n.js');
-const translations = require('../i18n/translations.json');
+const {
+  LANGUE_PAR_DEFAUT,
+  LANGUES_SUPPORTEES,
+  dictionnairesPour,
+  descriptionsLangues,
+} = require('../i18n/i18n.js');
 const {
   etat,
   THEME_PAR_DEFAUT,
@@ -180,8 +184,11 @@ exposerCanal('langue:definir', ({ langue }) => {
   }
   return etat.langueActuelle;
 });
-exposerCanal('i18n:dictionnaires', () => translations);
+exposerCanal('i18n:dictionnaires', ({ langue }) =>
+  dictionnairesPour(langue ?? etat.langueActuelle)
+);
 exposerCanal('i18n:langue-par-defaut', () => LANGUE_PAR_DEFAUT);
+exposerCanal('i18n:langues', () => descriptionsLangues());
 
 exposerCanal('theme:obtenir', () => etat.themeActuel);
 exposerCanal('theme:catalogue', () => catalogueThemes());

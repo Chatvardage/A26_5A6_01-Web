@@ -140,7 +140,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
 
   window.electronAPI.onPreferencesChange(async (nouvelles) => {
-    appliquerPreferences(nouvelles);
+    await appliquerPreferences(nouvelles);
     appliquerTraductionsStatiques();
     afficherUtilisateurCourant();
     afficherEtatReseau();
