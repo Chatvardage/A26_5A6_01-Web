@@ -234,6 +234,17 @@
       }
     }
 
+    function focusPerdu() {
+      const actif = document.activeElement;
+      return (
+        !actif ||
+        actif === document.body ||
+        actif === bouton ||
+        enregistrement.contains(actif) ||
+        (actif === champ && champ.hidden)
+      );
+    }
+
     function afficherEtat(cle) {
       etat.dataset.i18n = cle;
       etat.textContent = global.I18n.t(cle);
@@ -261,10 +272,10 @@
 
     bouton.addEventListener('click', async () => {
       if (enregistreur?.state === 'recording') {
-        bouton.disabled = true;
         arreter();
         return;
       }
+      const focusDepart = document.activeElement === bouton;
       bouton.disabled = true;
       etat.hidden = true;
       try {
@@ -286,9 +297,17 @@
         const morceaux = [];
         let erreurEnregistrement = false;
         let arreteA;
+        let focusArret = null;
         const debut = performance.now();
         arreter = () => {
           if (enregistreur.state !== 'recording') return;
+          const actif = document.activeElement;
+          focusArret =
+            actif === bouton || enregistrement.contains(actif)
+              ? 'commande'
+              : actif === champ
+                ? 'champ'
+                : null;
           arreteA = performance.now();
           clearTimeout(minuteur);
           clearInterval(minuteurAffichage);
@@ -305,6 +324,7 @@
           libererFlux();
           actualiserDisponibilite();
           actualiserBouton(false);
+          if (focusArret === 'commande' && focusPerdu()) bouton.focus();
           if (erreurEnregistrement) return;
           etat.hidden = true;
           if (abandonne || annule || !morceaux.length) return;
@@ -329,6 +349,7 @@
           champ.hidden = true;
           bouton.hidden = true;
           apercu.hidden = false;
+          if (focusArret && focusPerdu()) lire.focus();
           progression.actualiser();
           const urlApercu = url;
           void afficherOnde(blob, onde, () => url === urlApercu).catch(() => {
@@ -361,6 +382,7 @@
         afficherEtat('audio.error');
       } finally {
         actualiserDisponibilite();
+        if (focusDepart && !bouton.disabled && focusPerdu()) bouton.focus();
       }
     });
 
@@ -378,7 +400,10 @@
     lecture.addEventListener('play', actualiserLecture);
     lecture.addEventListener('pause', actualiserLecture);
     lecture.addEventListener('ended', actualiserLecture);
-    retirer.addEventListener('click', effacerApercu);
+    retirer.addEventListener('click', () => {
+      effacerApercu();
+      bouton.focus();
+    });
     annuler.addEventListener('click', () => {
       annule = true;
       arreter();
