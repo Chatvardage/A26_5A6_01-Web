@@ -587,6 +587,7 @@ function afficherMessages(options = {}) {
         const actions = ChatUiShared.creerActionsReponse({
           message,
           t,
+          notifier,
           surRepondre,
           getEtatReseau: () => etatReseau,
           surJaime: reactionsSalon().surJaime,

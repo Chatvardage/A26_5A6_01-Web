@@ -864,6 +864,11 @@ body {
   margin-top: 16px;
 }
 
+.filtre-conversations {
+  width: calc(100% - 24px);
+  margin: 10px 12px 0;
+}
+
 #conversation-list:empty::before {
   content: attr(data-vide);
   display: block;

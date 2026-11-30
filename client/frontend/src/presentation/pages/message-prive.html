@@ -45,6 +45,39 @@
       >
         +
       </button>
+      <button
+        id="recherche-globale-btn"
+        class="server-icon server-icon--recherche"
+        type="button"
+        title="Rechercher partout"
+        aria-label="Rechercher partout"
+        data-i18n-title="search.everywhere"
+        data-i18n-aria-label="search.everywhere"
+      >
+        <svg
+          class="icone-loupe"
+          viewBox="0 0 16 16"
+          width="20"
+          height="20"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle
+            cx="7"
+            cy="7"
+            r="4.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          />
+          <path
+            d="m10.5 10.5 3.5 3.5"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
     </nav>
 
     <aside id="dm-sidebar">
@@ -61,6 +94,17 @@
           +
         </button>
       </div>
+      <input
+        id="filtre-conversations"
+        class="search-input filtre-conversations"
+        type="search"
+        maxlength="100"
+        autocomplete="off"
+        placeholder="Rechercher une conversation"
+        aria-label="Rechercher une conversation"
+        data-i18n-placeholder="dm.filterByName"
+        data-i18n-aria-label="dm.filterByName"
+      />
       <div
         class="friends-actions"
         aria-label="Filtres des messages privés"

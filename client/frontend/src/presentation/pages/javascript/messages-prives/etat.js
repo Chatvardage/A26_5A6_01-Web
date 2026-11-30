@@ -173,6 +173,7 @@ const state = {
   conversations: [],
   activeConversationId: null,
   currentFilter: 'all',
+  filtreNom: '',
   preferences: null,
   currentUserId: null,
   utilisateurActuel: null,

@@ -138,7 +138,9 @@
       "conversationsLabel": "Liste des conversations privées",
       "filtersLabel": "Filtres des messages privés",
       "noConversations": "Aucune conversation pour l’instant. Commence-en une avec le bouton +.",
-      "noOneOnline": "Personne n’est en ligne parmi tes conversations."
+      "noOneOnline": "Personne n’est en ligne parmi tes conversations.",
+      "filterByName": "Rechercher une conversation",
+      "noNameMatch": "Aucune conversation ne correspond."
     },
     "typing": {
       "suffix": " est en train d’écrire…",
@@ -241,6 +243,9 @@
       "notDelivered": "Non livré",
       "retry": "Réessayer",
       "reply": "Répondre",
+      "copy": "Copier le texte",
+      "copied": "Texte copié.",
+      "copyFailed": "Impossible de copier le texte.",
       "replyingTo": "Réponse à {name}",
       "cancelReply": "Annuler la réponse",
       "replyUnavailable": "Message d’origine supprimé",
@@ -604,7 +609,19 @@
       "more": "Plus de résultats",
       "messageNotFound": "Ce message n’est plus dans l’historique (supprimé ou trop ancien).",
       "encryptedExcluded": "Les messages chiffrés ne sont pas inclus dans la recherche.",
-      "unreadableExcluded": "Les messages chiffrés illisibles sur cet appareil ne sont pas inclus dans la recherche."
+      "unreadableExcluded": "Les messages chiffrés illisibles sur cet appareil ne sont pas inclus dans la recherche.",
+      "everywhere": "Rechercher partout",
+      "promptEverywhere": "Tape au moins 2 caractères pour chercher dans tous tes salons et messages privés.",
+      "promptServer": "Tape au moins 2 caractères pour chercher dans tous les salons de ce serveur.",
+      "quickServers": "Serveurs",
+      "openServer": "Ouvrir le serveur",
+      "privateMessages": "Messages privés",
+      "server": "Serveur",
+      "channel": "Salon",
+      "resultsOne": "1 résultat",
+      "resultsMany": "{n} résultats",
+      "back": "Retour aux résultats",
+      "wholeServer": "Chercher dans tout le serveur"
     },
     "readReceipts": {
       "newMessages": "Nouveaux messages",
@@ -760,7 +777,15 @@
       "claudeCodeHint": "Copie la commande, puis lance-la dans un terminal.",
       "copyCommand": "Copier la commande",
       "revocationPending": "Session de l’assistant effacée sur ce poste, mais Chatvardage est injoignable : la révocation sera réessayée au prochain lancement de l’assistant.",
-      "revocationLost": "Session de l’assistant effacée sur ce poste, mais elle n’a pas pu être révoquée ni gardée pour plus tard. Utilise « Se déconnecter partout » pour l’invalider."
+      "revocationLost": "Session de l’assistant effacée sur ce poste, mais elle n’a pas pu être révoquée ni gardée pour plus tard. Utilise « Se déconnecter partout » pour l’invalider.",
+      "desktopOnly": "Il se connecte depuis l’application de bureau (Windows, macOS ou Linux) : un navigateur ne peut pas lancer son serveur MCP.",
+      "desktopStep1": "Installe Chatvardage sur ton ordinateur et connecte-toi avec ce compte.",
+      "desktopStep2": "Ouvre ton profil, section « Assistant IA », entre ton mot de passe et choisis « Connecter un assistant ».",
+      "desktopStep3": "Pour Claude Desktop, choisis « Ajouter à Claude Desktop », puis relance Claude Desktop.",
+      "desktopStep4": "Pour un autre assistant, choisis « Copier la configuration » et colle-la dans ses serveurs MCP.",
+      "desktopStep5": "« Déconnecter l’assistant », dans la même section, ferme sa session à tout moment.",
+      "download": "Télécharger l’app de bureau",
+      "guide": "Ouvrir le guide"
     }
   },
   "en": {
@@ -902,7 +927,9 @@
       "conversationsLabel": "Private conversations",
       "filtersLabel": "Private message filters",
       "noConversations": "No conversations yet. Start one with the + button.",
-      "noOneOnline": "Nobody from your conversations is online."
+      "noOneOnline": "Nobody from your conversations is online.",
+      "filterByName": "Search a conversation",
+      "noNameMatch": "No conversation matches."
     },
     "typing": {
       "suffix": " is typing...",
@@ -1005,6 +1032,9 @@
       "notDelivered": "Not delivered",
       "retry": "Retry",
       "reply": "Reply",
+      "copy": "Copy text",
+      "copied": "Text copied.",
+      "copyFailed": "Could not copy the text.",
       "replyingTo": "Replying to {name}",
       "cancelReply": "Cancel reply",
       "replyUnavailable": "Original message deleted",
@@ -1368,7 +1398,19 @@
       "more": "More results",
       "messageNotFound": "This message is no longer in the history (deleted or too old).",
       "encryptedExcluded": "Encrypted messages are not included in search.",
-      "unreadableExcluded": "Encrypted messages that this device cannot read are not included in search."
+      "unreadableExcluded": "Encrypted messages that this device cannot read are not included in search.",
+      "everywhere": "Search everywhere",
+      "promptEverywhere": "Type at least 2 characters to search all your channels and private messages.",
+      "promptServer": "Type at least 2 characters to search every channel of this server.",
+      "quickServers": "Servers",
+      "openServer": "Open the server",
+      "privateMessages": "Private messages",
+      "server": "Server",
+      "channel": "Channel",
+      "resultsOne": "1 result",
+      "resultsMany": "{n} results",
+      "back": "Back to results",
+      "wholeServer": "Search the whole server"
     },
     "readReceipts": {
       "newMessages": "New messages",
@@ -1524,7 +1566,15 @@
       "claudeCodeHint": "Copy the command, then run it in a terminal.",
       "copyCommand": "Copy the command",
       "revocationPending": "The assistant session was erased on this computer, but Chatvardage is unreachable: revocation will be retried the next time the assistant starts.",
-      "revocationLost": "The assistant session was erased on this computer, but it could not be revoked or kept for later. Use “Log out everywhere” to invalidate it."
+      "revocationLost": "The assistant session was erased on this computer, but it could not be revoked or kept for later. Use “Log out everywhere” to invalidate it.",
+      "desktopOnly": "It connects through the desktop app (Windows, macOS or Linux): a browser can’t run its MCP server.",
+      "desktopStep1": "Install Chatvardage on your computer and sign in with this account.",
+      "desktopStep2": "Open your profile, “AI assistant” section, enter your password and choose “Connect an assistant”.",
+      "desktopStep3": "For Claude Desktop, choose “Add to Claude Desktop”, then restart Claude Desktop.",
+      "desktopStep4": "For another assistant, choose “Copy the configuration” and paste it into its MCP servers.",
+      "desktopStep5": "“Disconnect the assistant”, in the same section, closes its session at any time.",
+      "download": "Download the desktop app",
+      "guide": "Open the guide"
     }
   }
 }

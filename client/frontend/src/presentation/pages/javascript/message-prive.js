@@ -53,10 +53,12 @@ window.addEventListener('DOMContentLoaded', async () => {
       await window.electronAPI.definirCibleNavigation({
         type: 'salon',
         id: conversationId,
+        messageId: cible.messageId,
       });
       window.electronAPI.navigate('index.html');
     }
   };
+  window.ouvrirConversationTrouvee = ouvrirConversation;
   if (typeof serviceNotifications?.onNavigateToConversation === 'function') {
     serviceNotifications.onNavigateToConversation(ouvrirConversation);
   }
@@ -78,6 +80,23 @@ window.addEventListener('DOMContentLoaded', async () => {
               t('dm.defaultUser'),
           }
         : null;
+    },
+    surChoix: ouvrirConversation,
+  });
+
+  ChatUiShared.brancherRechercheGlobale({
+    bouton: document.getElementById('recherche-globale-btn'),
+    api: window.electronAPI,
+    t,
+    messageErreur,
+    serveursRapides: () =>
+      serveursRail.map((serveur) => ({ id: serveur.id, nom: serveur.nom })),
+    surOuvrirServeur: async (serveurId) => {
+      await window.electronAPI.definirCibleNavigation({
+        type: 'serveur',
+        id: serveurId,
+      });
+      window.electronAPI.navigate('index.html');
     },
     surChoix: ouvrirConversation,
   });
@@ -241,6 +260,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     await chargerEtatReseauEtPresences();
     await NotifPrefs.chargerNonLus(window.electronAPI);
     await refreshConversations();
+    if (cible?.messageId && state.activeConversationId === cible.id)
+      await allerAuMessageDm(cible.messageId);
   } finally {
     ThemeManager.pagePrete?.();
   }

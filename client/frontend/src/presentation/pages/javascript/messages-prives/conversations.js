@@ -1,13 +1,23 @@
 const messageErreur = I18n.messageErreur;
 
-function getFilteredConversations() {
-  if (state.currentFilter === 'online') {
-    return state.conversations.filter(
-      (conversation) => conversation.otherUser?.present === true
-    );
-  }
+function correspondAuFiltreNom(...noms) {
+  const filtre = ChatUiShared.normaliserNom(state.filtreNom.trim());
+  return (
+    !filtre ||
+    noms.some((nom) => ChatUiShared.normaliserNom(nom).includes(filtre))
+  );
+}
 
-  return state.conversations;
+function getFilteredConversations() {
+  return state.conversations.filter(
+    (conversation) =>
+      (state.currentFilter !== 'online' ||
+        conversation.otherUser?.present === true) &&
+      correspondAuFiltreNom(
+        ChatUiShared.nomAffiche(conversation.otherUser),
+        conversation.otherUser?.pseudo
+      )
+  );
 }
 
 async function actualiserIndicateurSaisie() {

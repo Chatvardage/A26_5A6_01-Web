@@ -9,7 +9,11 @@ function renderConversationList() {
   const filtered = getFilteredConversations();
   listElement.innerHTML = '';
   listElement.dataset.vide = t(
-    state.currentFilter === 'online' ? 'dm.noOneOnline' : 'dm.noConversations'
+    state.filtreNom.trim()
+      ? 'dm.noNameMatch'
+      : state.currentFilter === 'online'
+        ? 'dm.noOneOnline'
+        : 'dm.noConversations'
   );
 
   const afficherRonds = NotifPrefs.afficheRonds(state.currentUserId);
@@ -542,6 +546,7 @@ async function renderActiveConversation(options = {}) {
       const actions = ChatUiShared.creerActionsReponse({
         message,
         t,
+        notifier,
         surRepondre: demarrerReponseDm,
         getEtatReseau: () => etatReseau,
         surJaime: reactionsDm().surJaime,

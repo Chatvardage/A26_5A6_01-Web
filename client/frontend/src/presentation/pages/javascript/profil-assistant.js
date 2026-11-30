@@ -11,6 +11,9 @@
     claude: $('assistant-claude'),
     deconnecter: $('assistant-deconnecter'),
     message: $('assistant-message'),
+    bureau: $('assistant-bureau'),
+    telecharger: $('assistant-telecharger'),
+    guide: $('assistant-guide'),
   };
   const api = window.electronAPI;
   if (!el.statut || typeof api?.etatAssistantMcp !== 'function') return;
@@ -30,6 +33,13 @@
   }
 
   function afficher(etat) {
+    const bureau = etat?.bureau;
+    el.bureau.hidden = !bureau;
+    el.statut.hidden = Boolean(bureau);
+    if (bureau) {
+      el.telecharger.href = bureau.telechargement;
+      el.guide.href = bureau.guide;
+    }
     const disponible = etat?.disponible === true;
     const connecte = disponible && etat.connecte === true;
     ecrireStatut(

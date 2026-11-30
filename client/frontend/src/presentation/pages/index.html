@@ -39,6 +39,39 @@
       >
         +
       </button>
+      <button
+        id="recherche-globale-btn"
+        class="server-icon server-icon--recherche"
+        type="button"
+        title="Rechercher partout"
+        aria-label="Rechercher partout"
+        data-i18n-title="search.everywhere"
+        data-i18n-aria-label="search.everywhere"
+      >
+        <svg
+          class="icone-loupe"
+          viewBox="0 0 16 16"
+          width="20"
+          height="20"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle
+            cx="7"
+            cy="7"
+            r="4.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          />
+          <path
+            d="m10.5 10.5 3.5 3.5"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
     </nav>
 
     <aside id="channel-sidebar">
@@ -653,6 +686,14 @@
           data-i18n="search.more"
         >
           Plus de résultats
+        </button>
+        <button
+          type="button"
+          class="ghost-button full-width recherche-serveur"
+          hidden
+          data-i18n="search.wholeServer"
+        >
+          Chercher dans tout le serveur
         </button>
       </div>
     </dialog>

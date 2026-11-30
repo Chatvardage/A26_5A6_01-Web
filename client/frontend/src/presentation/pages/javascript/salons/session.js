@@ -110,12 +110,19 @@ async function initialiser() {
     }
     const cible = await window.electronAPI.prendreCibleNavigation([
       'salon',
+      'serveur',
       'ajout-serveur',
       'invitations',
     ]);
     if (cible?.type === 'salon' && cible.id) salonActifId = cible.id;
+    if (cible?.type === 'serveur' && cible.id) {
+      serveurActifId = cible.id;
+      salonActifId = null;
+    }
     await NotifPrefs.chargerNonLus(window.electronAPI);
     await actualiser();
+    if (cible?.type === 'salon' && cible.messageId && salonActifId === cible.id)
+      await allerAuMessageSalon(cible.messageId);
     window.setInterval(() => {
       if (!superpositionNotifie()) void actualiserNonLusGroupesPrives();
     }, INTERVALLE_NON_LUS_GROUPES_MS);
