@@ -95,6 +95,7 @@
     const motDePasse = el.motDePasse.value;
     if (!motDePasse) {
       annoncer('assistantMcp.passwordRequired', 'error');
+      el.motDePasse.focus();
       return;
     }
     void avecBouton(el.connecter, async () => {

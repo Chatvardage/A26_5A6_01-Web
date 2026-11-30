@@ -58,6 +58,7 @@ export function InscriptionPage({
     useState<ErreurSoumission | null>(null);
   const [enCours, setEnCours] = useState(false);
   const courrielRef = useRef<HTMLInputElement>(null);
+  const motDePasseRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
@@ -65,12 +66,15 @@ export function InscriptionPage({
 
       const courrielSaisi = courriel.trim();
       if (!validationCourriel(courrielSaisi)) {
-        setErreurSoumission({ cle: 'auth.invalidEmail' });
+        setErreurSoumission({
+          cle: courrielSaisi ? 'auth.invalidEmail' : 'auth.emailRequired',
+        });
         courrielRef.current?.focus();
         return;
       }
       if (!validationMotDePasse(motDePasse)) {
         setErreurSoumission({ cle: 'auth.invalidPassword' });
+        motDePasseRef.current?.focus();
         return;
       }
 
@@ -93,6 +97,10 @@ export function InscriptionPage({
         const cle = err instanceof Error ? err.message : '';
         setErreurSoumission({ cle });
         setEnCours(false);
+        (cle === 'ERR_MOT_DE_PASSE_FAIBLE'
+          ? motDePasseRef
+          : courrielRef
+        ).current?.focus();
       }
     },
     [courriel, motDePasse, gateway, onSessionEtablie]
@@ -196,6 +204,7 @@ export function InscriptionPage({
           placeholder={t(langue, 'auth.passwordPlaceholder')}
           value={motDePasse}
           onChange={(event) => setMotDePasse(event.target.value)}
+          ref={motDePasseRef}
         />
 
         <p className="field-message" data-kind="idle">

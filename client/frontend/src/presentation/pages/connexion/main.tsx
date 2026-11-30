@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import ReactDOM from 'react-dom/client';
 import '@fontsource/nunito-sans/latin-400.css';
 import '@fontsource/nunito-sans/latin-600.css';
@@ -33,6 +39,13 @@ function App() {
   const [verificationSessionEnCours, setVerificationSessionEnCours] =
     useState(true);
   const [messageRetour, setMessageRetour] = useState<string | null>(null);
+  const vueAffichee = useRef(vue);
+
+  useEffect(() => {
+    if (vueAffichee.current === vue) return;
+    vueAffichee.current = vue;
+    document.querySelector<HTMLInputElement>('.login-card input')?.focus();
+  }, [vue]);
 
   useEffect(() => {
     let annule = false;

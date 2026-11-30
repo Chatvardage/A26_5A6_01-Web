@@ -262,6 +262,7 @@ body {
 
 .section-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
@@ -272,6 +273,7 @@ body {
 }
 
 .section-footer .field-message {
+  flex: 1 1 14rem;
   margin-right: auto;
 }
 
@@ -582,7 +584,7 @@ body {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--text-muted);
+  background: var(--offline);
 }
 
 .segmented--presence input[value='en-ligne'] + span .presence-dot {

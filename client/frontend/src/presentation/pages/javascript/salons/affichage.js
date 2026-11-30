@@ -21,14 +21,19 @@ function creerEl(tag, options = {}) {
   return element;
 }
 
-function creerIconeCadenas() {
+function creerIconeCadenas(libelle) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'icone-cadenas');
   svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('width', '12');
   svg.setAttribute('height', '12');
-  svg.setAttribute('aria-hidden', 'true');
+  if (libelle) {
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', libelle);
+  } else {
+    svg.setAttribute('aria-hidden', 'true');
+  }
   svg.setAttribute('focusable', 'false');
   const path = document.createElementNS(NS, 'path');
   path.setAttribute('fill', 'currentColor');
@@ -50,14 +55,14 @@ function contenuMessage(message) {
   return cle ? t(cle) : message.contenu;
 }
 
-function remplirLabelSalon(element, salon) {
+function remplirLabelSalon(element, salon, { annoncerPrive = false } = {}) {
   if (salon.vocal) {
     const icone = iconeVocale('hautParleur');
     icone.classList.add('icone-salon-vocal');
     element.replaceChildren(icone, document.createTextNode(nomSalon(salon)));
   } else if (salon.visibilite === 'prive') {
     element.replaceChildren(
-      creerIconeCadenas(),
+      creerIconeCadenas(annoncerPrive ? t('channels.private') : null),
       document.createTextNode(` ${nomSalon(salon)}`)
     );
   } else {
@@ -196,7 +201,7 @@ function afficherSalons() {
     const item = document.createElement('li');
     const bouton = document.createElement('button');
     bouton.className = salon.id === salonActifId ? 'active' : '';
-    remplirLabelSalon(bouton, salon);
+    remplirLabelSalon(bouton, salon, { annoncerPrive: true });
 
     const compteur = creerEl('span', {
       classe: 'notif-count notif-count--channel',
