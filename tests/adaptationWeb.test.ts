@@ -122,6 +122,17 @@ describe('adaptation web des pages du client', () => {
     expect(ouvert()).toBe(false);
   });
 
+  it('ferme le tiroir au choix d’un message de la recherche globale, pas d’une ligne du résumé', () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"><ul id="channel-list"></ul></aside><main id="main"></main><dialog class="recherche-globale"><button class="search-result recherche-ligne">#général</button><ul class="search-results"><li><button class="search-result">message</button></li></ul></dialog>',
+    );
+    document.querySelector<HTMLButtonElement>('.app-titlebar-menu')?.click();
+    document.querySelector<HTMLButtonElement>('.recherche-ligne')?.click();
+    expect(ouvert()).toBe(true);
+    document.querySelector<HTMLButtonElement>('.search-results .search-result')?.click();
+    expect(ouvert()).toBe(false);
+  });
+
   it('garde le tiroir ouvert quand le salon actif est seulement réaffiché', async () => {
     preparerPage(
       '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><main id="main"><span id="active-channel-name"># général</span><header id="topbar"><div class="user-name">Alice</div></header></main>',
