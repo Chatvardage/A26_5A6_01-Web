@@ -1030,7 +1030,7 @@ body {
 .editeur-avertissements {
   margin: 0;
   padding-left: 18px;
-  color: var(--text-muted);
+  color: var(--danger-text);
   font-size: 0.82rem;
 }
 

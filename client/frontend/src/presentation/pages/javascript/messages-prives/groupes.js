@@ -822,6 +822,7 @@
     const optionsActions = {
       message,
       t,
+      notifier,
       surRepondre: demarrerReponse,
       getEtatReseau: reseau,
       surJaime: reactions().surJaime,
