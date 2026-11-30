@@ -12,8 +12,12 @@ function notificationsPermises() {
   return typeof Notification !== 'undefined' && Notification.permission === 'granted';
 }
 
+let permissionDemandee = false;
+
 function demanderPermissionNotifications() {
+  if (permissionDemandee) return;
   if (typeof Notification === 'undefined' || Notification.permission !== 'default') return;
+  permissionDemandee = true;
   Promise.resolve(Notification.requestPermission()).catch(() => undefined);
 }
 

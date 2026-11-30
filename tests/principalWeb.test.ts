@@ -111,6 +111,18 @@ describe('canaux vocaux et superposition', () => {
   });
 });
 
+describe('notifications du navigateur', () => {
+  it('ne redemande pas la permission pendant la visite après un refus ou une fermeture', async () => {
+    const requestPermission = vi.fn().mockResolvedValue('default');
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission });
+    const { demanderPermissionNotifications } = exiger('../client/web/principal/notifications.js');
+    demanderPermissionNotifications();
+    demanderPermissionNotifications();
+    expect(requestPermission).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('apparence', () => {
   it('peint le fond de la fenêtre avec la couleur de la palette choisie', () => {
     const { etat } = exiger('../client/frontend/src/main/contexte.js');
