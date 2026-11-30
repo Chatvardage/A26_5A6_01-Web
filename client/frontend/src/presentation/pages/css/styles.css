@@ -694,7 +694,7 @@ img {
 
 #user-panel .user-info {
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
