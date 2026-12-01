@@ -64,6 +64,9 @@ describe('préférences du navigateur', () => {
         fenetre: faux(langues, false),
       }).langue;
     expect(langue(['es-ES', 'en-US'])).toBe('es');
+    expect(langue(['pt-BR', 'ja'])).toBe('pt-BR');
+    expect(langue(['pt_PT', 'ja'])).toBe('pt-BR');
+    expect(langue(['zh-Hant-TW'])).toBe('zh');
     expect(langue(['sv-SE', 'ja'])).toBe('ja');
     expect(langue(['sv-SE', 'fi'])).toBe('fr');
   });
