@@ -9,7 +9,7 @@ Rédigé le 26 novembre 2026, à partir de `feature/client-web` au commit `c0e13
 - **Apparence** : 27 palettes, chacune en sombre et en clair, plus des couleurs personnalisées (`theme: "personnalise"` et `couleursPerso`). Émeraude reste l'apparence actuelle : `sombre` et `clair` ne changent pas.
 - **Langues** : 15 langues au lieu de 2 (`fr`, `en`, `es`, `pt-BR`, `de`, `it`, `nl`, `zh`, `ja`, `ko`, `ru`, `hi`, `tr`, `pl`, `vi`).
 - **Temps réel** : un changement de thème, de couleurs, de langue ou de mode de notification sur un appareil s'applique aux autres appareils du compte par l'événement Socket.IO `preferences.changed`, suivi d'une relecture de `GET /api/config-utilisateur`.
-- **Filtres vidéo** : filtres de couleur et accessoires sur le visage, appliqués sur l'appareil à la caméra de l'aperçu du profil et des appels.
+- **Filtres vidéo** : filtres de couleur et accessoires sur le visage, appliqués sur l'appareil à la caméra des appels (le Frontend a retiré l'aperçu du profil, V-09).
 
 Contrats de référence, dans le dépôt Infra (branche `feature/personnalisation-experience` jusqu'à sa fusion dans `develop`) :
 
@@ -49,7 +49,9 @@ function couleurFondFenetre() {
 
 Avec les préréglages, `etat.themeActuel` peut valoir `or-clair`, `graphite-sombre` ou `personnalise`. Prendre la couleur `rail` du thème courant dans `personnalisation.json` (pour `personnalise`, `couleursPerso.jetons.rail`, sinon la valeur d'Émeraude du mode `base`). Le Frontend fera le même changement dans son `src/main/fenetre.js`, qui n'est pas copié : reprendre sa fonction de choix de couleur si elle est exportée par un fichier partagé. La balise `<meta name="theme-color">` de `index.html` suit déjà `setBackgroundColor`.
 
-### 3.2 Langue du navigateur
+### 3.2 Langue du navigateur (fait, décembre 2026)
+
+Corrigé par la PR #43 : `langueNavigateur` compare l'étiquette entière, puis la langue principale de chaque code disponible (`pt_PT` → `pt-BR`, `zh-Hant-TW` → `zh`). Constat d'origine :
 
 `client/web/principal/preferences-navigateur.js` ne garde que la base du code :
 
@@ -71,8 +73,8 @@ Le contrat demande de relire la configuration à chaque `connexion.prete` et à 
 ### 3.5 Fichiers des filtres vidéo (fait, décembre 2026)
 
 - **Images et modèle** : `CHEMINS_COPIES` copie `assets/filtres/` (accessoires SVG) et `assets/modeles/` (`face_landmarker.task`). `config/pluginClientWeb.ts` les sert sous `/app/assets/`, avec les types `image/svg+xml` et `application/wasm`.
-- **MediaPipe** : `@mediapipe/tasks-vision` est une dépendance du Web, à la même version exacte que le Frontend. Le plugin sert `vision_bundle.js` et les fichiers `wasm/` depuis `node_modules`, au chemin `assets/mediapipe/` attendu par la page profil (c'est la copie que fait `scripts/copier-mediapipe.mjs` côté Frontend). La synchronisation échoue si les deux versions diffèrent (`versionsDifferentes`).
-- **Caméra** : les filtres du Frontend ne servent qu'à l'aperçu du profil ; la page ouvre la caméra elle-même (`navigator.mediaDevices`), sans canal du processus principal.
+- **MediaPipe** : `@mediapipe/tasks-vision` est une dépendance du Web, à la même version exacte que le Frontend. Le plugin sert `vision_bundle.js` et les fichiers `wasm/` depuis `node_modules`, au chemin `assets/mediapipe/` attendu par la page des salons (c'est la copie que fait `scripts/copier-mediapipe.mjs` côté Frontend). La synchronisation échoue si les deux versions diffèrent (`versionsDifferentes`).
+- **Caméra** : depuis V-09, les filtres ne s'appliquent que pendant un appel. `salons/filtres-appel.js` pose un processeur sur la piste caméra LiveKit de l'appel (bouton Filtres de la barre de l'appel) ; il n'y a plus d'aperçu dans le profil, ni de canal du processus principal à adapter.
 
 ### 3.6 En-têtes du serveur web (fait, décembre 2026)
 
@@ -92,7 +94,7 @@ Critères de la proposition, appliqués au client web :
 - [ ] Un onglet revenu au premier plan après un changement fait ailleurs affiche le bon thème et la bonne langue.
 - [ ] Un navigateur en `pt-BR` ou `zh-CN` ouvre l'inscription dans la bonne langue.
 - [ ] Les 15 langues s'affichent, dates et heures comprises ; aucune clé brute visible.
-- [ ] Un filtre de caméra se choisit, se voit en direct et se retire, dans l'aperçu du profil et pendant un appel.
+- [ ] Un filtre de caméra se choisit, se voit en direct et se retire pendant un appel, aussi depuis le tiroir sur téléphone.
 - [ ] Caméra refusée, absente ou occupée : message clair, rien ne se fige.
 - [ ] La console ne signale aucune violation de CSP en utilisant les filtres.
 - [ ] Hors ligne, l'apparence et la langue affichées restent celles de l'usager.
