@@ -750,7 +750,7 @@
     },
     "voiceSettings": {
       "title": "Voix et vidéo",
-      "hint": "Ces réglages valent pour cet ordinateur et s’appliquent tout de suite, même pendant un appel.",
+      "hint": "Ces réglages valent pour cet appareil et s’appliquent tout de suite, même pendant un appel.",
       "voice": "Voix",
       "inputDevice": "Micro",
       "outputDevice": "Haut-parleur",
@@ -785,7 +785,7 @@
     },
     "video": {
       "title": "Filtres de la caméra",
-      "hint": "Essaie ta caméra ici. L’image est traitée sur cet ordinateur : rien n’est envoyé au serveur.",
+      "hint": "Essaie ta caméra ici. L’image est traitée sur cet appareil : rien n’est envoyé au serveur.",
       "camera": "Caméra",
       "defaultCamera": "Caméra par défaut",
       "cameraNumber": "Caméra {numero}",
@@ -1603,7 +1603,7 @@
     },
     "voiceSettings": {
       "title": "Voice & Video",
-      "hint": "These settings apply to this computer and take effect immediately, even during a call.",
+      "hint": "These settings apply to this device and take effect immediately, even during a call.",
       "voice": "Voice",
       "inputDevice": "Microphone",
       "outputDevice": "Speaker",
@@ -1638,7 +1638,7 @@
     },
     "video": {
       "title": "Camera filters",
-      "hint": "Try your camera here. The image is processed on this computer: nothing is sent to the server.",
+      "hint": "Try your camera here. The image is processed on this device: nothing is sent to the server.",
       "camera": "Camera",
       "defaultCamera": "Default camera",
       "cameraNumber": "Camera {numero}",
