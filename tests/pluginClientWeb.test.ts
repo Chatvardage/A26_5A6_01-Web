@@ -113,11 +113,13 @@ describe('pages du client', () => {
   });
 });
 
-describe('filtres vidéo du profil', () => {
-  it('sert MediaPipe depuis les dépendances du site, aux chemins attendus par le profil', () => {
+describe('filtres vidéo de l’appel', () => {
+  it('sert MediaPipe depuis les dépendances du site, aux chemins attendus par la page des salons', () => {
     const fichiers = fichiersStatiques(racine);
-    const profil = readFileSync(fichiers.get('src/presentation/pages/profil.html')!, 'utf8');
-    expect(profil).toContain('../../../assets/mediapipe/vision_bundle.js');
+    const salons = readFileSync(fichiers.get('src/presentation/pages/index.html')!, 'utf8');
+    expect(salons).toContain('../../../assets/mediapipe/vision_bundle.js');
+    expect(salons).toContain('javascript/salons/filtres-appel.js');
+    expect(salons).toMatch(/script-src 'self' 'wasm-unsafe-eval';/);
     for (const nom of MEDIAPIPE) {
       const chemin = fichiers.get(`assets/mediapipe/${nom}`);
       expect(chemin).toContain('node_modules/@mediapipe/tasks-vision');

@@ -840,6 +840,7 @@ function afficherControles() {
     });
     if (bouton) bouton.disabled = !vocal.peutParler;
   }
+  window.FiltresAppel?.actualiser(vocal.salle, vocal.peutParler);
   const partage = Boolean(local?.isScreenShareEnabled);
   for (const bouton of [elVocal.ecran, elVocal.barreEcran]) {
     remplirBoutonVocal(bouton, {

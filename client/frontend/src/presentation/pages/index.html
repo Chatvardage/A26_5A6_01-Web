@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' wss: https: ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*; media-src 'self' blob: mediastream:;"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; connect-src 'self' wss: https: ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*; media-src 'self' blob: mediastream:;"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chatvardage</title>
@@ -531,6 +531,15 @@
             type="button"
           ></button>
           <button
+            id="vocal-filters"
+            class="vocal-control"
+            type="button"
+            aria-haspopup="true"
+            aria-controls="vocal-filters-panel"
+            hidden
+          ></button>
+          <div id="vocal-filters-panel" class="vocal-filtres" hidden></div>
+          <button
             id="vocal-screen"
             class="vocal-control"
             type="button"
@@ -765,6 +774,13 @@
     <script src="javascript/salons/superposition.js"></script>
     <script src="../../../node_modules/livekit-client/dist/livekit-client.umd.js"></script>
     <script src="javascript/audio-vocal.js"></script>
+    <script src="javascript/video/pipeline-filtres.js"></script>
+    <script src="javascript/video/filtres-couleur.js"></script>
+    <script src="../../../assets/mediapipe/vision_bundle.js"></script>
+    <script src="javascript/video/detection-visage.js"></script>
+    <script src="javascript/video/accessoires.js"></script>
+    <script src="javascript/selecteur-filtres.js"></script>
+    <script src="javascript/salons/filtres-appel.js"></script>
     <script src="javascript/salons/vocal.js"></script>
     <script src="../../../renderer.js"></script>
   </body>

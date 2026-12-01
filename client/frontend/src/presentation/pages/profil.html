@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; media-src 'self' blob: mediastream:;"
+      content="default-src 'self'; script-src 'self'; img-src 'self' data:;"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chatvardage — Profil</title>
@@ -147,13 +147,6 @@
               data-i18n="voiceSettings.title"
             >
               Voix et vidéo
-            </button>
-            <button
-              type="button"
-              data-target="section-camera"
-              data-i18n="video.title"
-            >
-              Filtres de la caméra
             </button>
             <button
               type="button"
@@ -638,91 +631,6 @@
                     <input id="voix-gain" type="checkbox" role="switch" />
                   </label>
                 </div>
-              </div>
-            </section>
-
-            <section
-              id="section-camera"
-              class="profile-section"
-              aria-labelledby="camera-title"
-            >
-              <header class="section-header">
-                <h2 id="camera-title" data-i18n="video.title">
-                  Filtres de la caméra
-                </h2>
-                <p data-i18n="video.hint">
-                  Essaie ta caméra ici. L’image est traitée sur cet appareil :
-                  rien n’est envoyé au serveur.
-                </p>
-              </header>
-              <div class="section-body camera-reglages">
-                <div class="voix-champ">
-                  <label for="camera-choix" data-i18n="video.camera"
-                    >Caméra</label
-                  >
-                  <select
-                    id="camera-choix"
-                    class="voix-select"
-                    data-camera-choix
-                  ></select>
-                </div>
-                <div class="filtres-bloc">
-                  <h3 class="voix-sous-titre" data-i18n="video.filtres">
-                    Filtre
-                  </h3>
-                  <div data-filtres></div>
-                  <p
-                    class="voix-message"
-                    role="status"
-                    data-filtres-message
-                    hidden
-                  ></p>
-                </div>
-                <video
-                  id="camera-video"
-                  class="camera-video"
-                  data-camera-video
-                  autoplay
-                  muted
-                  playsinline
-                  hidden
-                  aria-label="Aperçu de la caméra"
-                  data-i18n-aria-label="video.previewLabel"
-                ></video>
-                <div class="camera-actions">
-                  <button
-                    type="button"
-                    class="voix-test-bouton"
-                    data-camera-demarrer
-                    data-i18n="video.start"
-                  >
-                    Démarrer l’aperçu
-                  </button>
-                  <button
-                    type="button"
-                    class="voix-test-bouton"
-                    data-camera-arreter
-                    data-i18n="video.stop"
-                    hidden
-                  >
-                    Arrêter
-                  </button>
-                </div>
-                <p
-                  class="voix-message camera-message"
-                  role="alert"
-                  data-camera-message
-                  hidden
-                ></p>
-                <button
-                  type="button"
-                  class="voix-test-bouton"
-                  data-camera-reessayer
-                  data-i18n="video.retry"
-                  hidden
-                >
-                  Réessayer
-                </button>
               </div>
             </section>
 
@@ -1280,13 +1188,5 @@
     <script src="javascript/audio-vocal.js"></script>
     <script src="javascript/profil-voix.js"></script>
     <script src="javascript/profil-assistant.js"></script>
-    <script src="javascript/video/pipeline-filtres.js"></script>
-    <script src="javascript/video/filtres-couleur.js"></script>
-    <script src="../../../assets/mediapipe/vision_bundle.js"></script>
-    <script src="javascript/video/detection-visage.js"></script>
-    <script src="javascript/video/accessoires.js"></script>
-    <script src="javascript/camera-apercu.js"></script>
-    <script src="javascript/selecteur-filtres.js"></script>
-    <script src="javascript/profil-camera.js"></script>
   </body>
 </html>
