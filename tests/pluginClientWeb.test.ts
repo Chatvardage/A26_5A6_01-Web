@@ -86,14 +86,22 @@ describe('filtres vidéo du profil', () => {
   });
 
   it('autorise WebAssembly dans la CSP de chaque site', () => {
-    for (const fichier of ['nginx-security-headers.conf', 'nginx-security-headers-http.conf', 'nginx-dev-headers.conf']) {
+    for (const fichier of [
+      'nginx-security-headers.conf',
+      'nginx-security-headers-http.conf',
+      'nginx-dev-headers.conf',
+    ]) {
       const csp = readFileSync(new URL(`../deploy/${fichier}`, import.meta.url), 'utf8');
       expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval';");
     }
   });
 
   it('autorise la lecture des vocaux, servis en blob:, dans la CSP de chaque site', () => {
-    for (const fichier of ['nginx-security-headers.conf', 'nginx-security-headers-http.conf', 'nginx-dev-headers.conf']) {
+    for (const fichier of [
+      'nginx-security-headers.conf',
+      'nginx-security-headers-http.conf',
+      'nginx-dev-headers.conf',
+    ]) {
       const csp = readFileSync(new URL(`../deploy/${fichier}`, import.meta.url), 'utf8');
       expect(csp).toContain("media-src 'self' blob:;");
     }

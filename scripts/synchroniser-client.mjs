@@ -63,11 +63,15 @@ function principal() {
     encoding: 'utf8',
   }).trim();
   const ecarts = versionsDifferentes(
-    JSON.parse(execFileSync('git', ['-C', depot, 'show', `${commit}:package.json`], { encoding: 'utf8' })),
+    JSON.parse(
+      execFileSync('git', ['-C', depot, 'show', `${commit}:package.json`], { encoding: 'utf8' }),
+    ),
     JSON.parse(readFileSync(resolve('package.json'), 'utf8')),
   );
   if (ecarts.length) {
-    throw new Error(`Versions à aligner dans package.json avant la synchronisation :\n${ecarts.join('\n')}`);
+    throw new Error(
+      `Versions à aligner dans package.json avant la synchronisation :\n${ecarts.join('\n')}`,
+    );
   }
   const temporaire = mkdtempSync(join(tmpdir(), 'chatvardage-client-'));
   try {
