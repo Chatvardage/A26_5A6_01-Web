@@ -106,7 +106,9 @@ jobs:
           bwrap --ro-bind / / --unshare-user --unshare-pid --unshare-net --proc /proc -- cat AGENTS.md > /dev/null
 
       - name: Install Codex CLI
-        run: npm install -g --ignore-scripts @openai/codex@0.159.3
+        run: |
+          npm install --prefix "$RUNNER_TEMP/codex-cli" --ignore-scripts --no-audit --no-fund @openai/codex@0.159.3
+          echo "$RUNNER_TEMP/codex-cli/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Restore Codex Plus authentication
         id: codex-auth
