@@ -63,9 +63,13 @@ export function urlApiParDefaut(commande: 'serve' | 'build'): string {
 export function prechargerScripts(html: string): string {
   const ancre = /<meta\s+charset=[^>]*>/i.exec(html) ?? /<head\b[^>]*>/i.exec(html);
   if (!ancre) return html;
-  const sources = new Set(
-    [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi)].map(([, src]) => src),
-  );
+  const sources = new Set<string>();
+  for (const [, attributs] of html.matchAll(
+    /<!--[\s\S]*?-->|<script\b([^>]*)>[\s\S]*?<\/script>/gi,
+  )) {
+    const src = attributs && /\bsrc=(["'])(.+?)\1/i.exec(attributs)?.[2];
+    if (src) sources.add(src);
+  }
   const liens = [...sources]
     .map((src) => `\n    <link rel="preload" href="${src}" as="script" />`)
     .join('');

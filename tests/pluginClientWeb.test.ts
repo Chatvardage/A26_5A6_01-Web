@@ -54,6 +54,21 @@ describe('pages du client', () => {
     expect(html.match(/rel="preload" href="a\.js"/g)).toHaveLength(1);
   });
 
+  it('ne précharge que les scripts réels : ni commentaires, ni contenu de script en ligne', () => {
+    const html = prechargerScripts(
+      [
+        '<head>',
+        '<!-- <script src="commente.js"></script> -->',
+        '<script>const modele = \'<script src="chaine.js">\';</script>',
+        "<script defer src='apostrophes.js'></script>",
+        '<script type="module"></script>',
+        '</head>',
+      ].join(''),
+    );
+    const precharges = [...html.matchAll(/rel="preload" href="([^"]+)"/g)].map(([, src]) => src);
+    expect(precharges).toEqual(['apostrophes.js']);
+  });
+
   it('précharge les scripts après <head> sans charset, et ignore une page sans <head>', () => {
     expect(prechargerScripts('<head><script src="a.js"></script></head>')).toBe(
       '<head>\n    <link rel="preload" href="a.js" as="script" /><script src="a.js"></script></head>',
