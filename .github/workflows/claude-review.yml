@@ -107,7 +107,7 @@ jobs:
 
       - name: Install Codex CLI
         run: |
-          npm install --prefix "$RUNNER_TEMP/codex-cli" --ignore-scripts --no-audit --no-fund @openai/codex@0.159.3
+          npm install --prefix "$RUNNER_TEMP/codex-cli" --ignore-scripts --no-fund @openai/codex@0.159.3
           echo "$RUNNER_TEMP/codex-cli/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Restore Codex Plus authentication
