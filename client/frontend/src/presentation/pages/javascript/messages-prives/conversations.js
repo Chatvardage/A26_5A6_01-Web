@@ -50,11 +50,12 @@ async function actualiserIndicateurSaisie() {
   }
 }
 
-async function refreshConversations(options = {}) {
+async function refreshConversations({ avantAffichage, ...options } = {}) {
   try {
-    state.conversations = await window.electronAPI.obtenirConversationsPrivees(
-      state.currentUserId
-    );
+    [state.conversations] = await Promise.all([
+      window.electronAPI.obtenirConversationsPrivees(state.currentUserId),
+      Promise.resolve(avantAffichage).catch(() => undefined),
+    ]);
   } catch (erreur) {
     notifier(messageErreur(erreur), true);
     planifierNouvelEssaiConversations();

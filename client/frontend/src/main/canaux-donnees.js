@@ -196,6 +196,9 @@ exposerCanal('messages:envoyer-vocal', (donnees) =>
 exposerCanal('messages:lire-vocal', (donnees) =>
   chatGateway.lireVocal(donnees)
 );
+exposerCanal('messages:transcrire-vocal', (donnees) =>
+  chatGateway.transcrireVocal(donnees)
+);
 exposerCanal('demarrer-conversation-privee', (donnees) =>
   chatGateway.demarrerConversationPrivee(donnees)
 );

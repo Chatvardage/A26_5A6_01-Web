@@ -437,41 +437,87 @@
     );
   }
 
-  function extraitAutour(texte, terme, rayon = 60) {
+  function minuscules(groupe, langue) {
+    try {
+      return groupe.toLocaleLowerCase(langue || undefined);
+    } catch {
+      return groupe.toLocaleLowerCase();
+    }
+  }
+
+  function groupesDeCaracteres(texte) {
+    return (
+      String(texte ?? '').match(
+        /[^\u0300-\u036f][\u0300-\u036f]*|[\u0300-\u036f]+/gu
+      ) ?? []
+    );
+  }
+
+  function plierGroupe(groupe, langue) {
+    return minuscules(groupe, langue)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/ς/g, 'σ');
+  }
+
+  function plierRecherche(texte, langue) {
+    return groupesDeCaracteres(texte)
+      .map((groupe) => plierGroupe(groupe, langue))
+      .join('');
+  }
+
+  function occurrences(source, terme, langue) {
+    const cherche = plierRecherche(terme, langue);
+    if (!cherche) return [];
+    let plie = '';
+    const positions = [];
+    let index = 0;
+    const groupes = groupesDeCaracteres(source);
+    for (const groupe of groupes) {
+      const morceau = plierGroupe(groupe, langue);
+      for (let i = 0; i < morceau.length; i += 1) positions.push(index);
+      plie += morceau;
+      index += groupe.length;
+    }
+    positions.push(index);
+    const trouvees = [];
+    let position = plie.indexOf(cherche);
+    while (position >= 0) {
+      trouvees.push({
+        debut: positions[position],
+        fin: positions[position + cherche.length],
+      });
+      position = plie.indexOf(cherche, position + cherche.length);
+    }
+    return trouvees;
+  }
+
+  function extraitAutour(texte, terme, rayon = 60, langue) {
     const source = String(texte ?? '');
     if (source.length <= rayon * 2) return source;
-    const position = source
-      .toLocaleLowerCase()
-      .indexOf(String(terme ?? '').toLocaleLowerCase());
-    const debut = Math.max(0, (position < 0 ? 0 : position) - rayon);
-    const fin = Math.min(
-      source.length,
-      debut + rayon * 2 + String(terme ?? '').length
-    );
+    const [premiere] = occurrences(source, terme, langue);
+    const debut = Math.max(0, (premiere ? premiere.debut : 0) - rayon);
+    const longueur = premiere
+      ? premiere.fin - premiere.debut
+      : String(terme ?? '').length;
+    const fin = Math.min(source.length, debut + rayon * 2 + longueur);
     return `${debut > 0 ? '…' : ''}${source.slice(debut, fin)}${fin < source.length ? '…' : ''}`;
   }
 
-  function decouperSurligne(texte, terme) {
+  function decouperSurligne(texte, terme, langue) {
     const source = String(texte ?? '');
-    const cherche = String(terme ?? '').toLocaleLowerCase();
-    if (!cherche) return source ? [{ texte: source, surligne: false }] : [];
-    const minuscule = source.toLocaleLowerCase();
+    const trouvees = occurrences(source, terme, langue);
+    if (!trouvees.length) {
+      return source ? [{ texte: source, surligne: false }] : [];
+    }
     const segments = [];
     let depuis = 0;
-    let position = minuscule.indexOf(cherche);
-    while (position >= 0) {
-      if (position > depuis) {
-        segments.push({
-          texte: source.slice(depuis, position),
-          surligne: false,
-        });
+    for (const { debut, fin } of trouvees) {
+      if (debut > depuis) {
+        segments.push({ texte: source.slice(depuis, debut), surligne: false });
       }
-      segments.push({
-        texte: source.slice(position, position + cherche.length),
-        surligne: true,
-      });
-      depuis = position + cherche.length;
-      position = minuscule.indexOf(cherche, depuis);
+      segments.push({ texte: source.slice(debut, fin), surligne: true });
+      depuis = fin;
     }
     if (depuis < source.length) {
       segments.push({ texte: source.slice(depuis), surligne: false });
@@ -727,6 +773,7 @@
     pseudoValide,
     extraitAutour,
     decouperSurligne,
+    plierRecherche,
     indexPremierNonLu,
     indexSeparateur,
     fusionnerLecture,

@@ -5,6 +5,8 @@ const { decodeBase64, encodeBase64 } = require('tweetnacl-util');
 
 const CONTENU_VOCAL = '[Vocal]';
 const LIMITE_VOCAL = 10_000_000;
+const DELAI_TRANSCRIPTION_MS = 35_000;
+const CHEMIN_TRANSCRIPTION = '/api/messages/transcriptions';
 
 function descriptionChiffree() {
   const cle = nacl.randomBytes(nacl.secretbox.keyLength);
@@ -169,5 +171,34 @@ module.exports = {
       description = clair.content;
     }
     return dechiffrerVocal(donnees, description).slice().buffer;
+  },
+
+  async transcrireVocal({ messageId, chiffre }) {
+    this.verifierReseauConnecte();
+    const info = this.indexMessages.get(messageId);
+    if (!info) throw new Error('ERR_MESSAGE_INTROUVABLE');
+    const metadata = { type: info.type, messageId };
+    if (info.type === 'salon') metadata.conversationId = info.roomId;
+    if (info.type === 'groupe') metadata.conversationId = info.groupeId;
+    const formulaire = new FormData();
+    formulaire.append('metadata', JSON.stringify(metadata));
+    if (chiffre) {
+      const clair = await this.lireVocal({ messageId, chiffre: true });
+      formulaire.append(
+        'audio',
+        new Blob([clair], { type: 'audio/webm' }),
+        'vocal.webm'
+      );
+    }
+    const reponse = await this.appelHttp(CHEMIN_TRANSCRIPTION, {
+      methode: 'POST',
+      corps: formulaire,
+      multipart: true,
+      delaiMs: DELAI_TRANSCRIPTION_MS,
+    });
+    if (typeof reponse?.text !== 'string') {
+      throw new Error('ERR_TRANSCRIPTION_INDISPONIBLE');
+    }
+    return { text: reponse.text };
   },
 };

@@ -119,12 +119,15 @@ async function changerServeur(serveurId) {
   await actualiser();
 }
 
-async function actualiser(options = {}) {
+async function actualiser({ avantAffichage, ...options } = {}) {
   try {
-    etat = await window.electronAPI.obtenirEtatSalons({
-      serveurId: serveurActifId,
-      salonId: salonActifId,
-    });
+    [etat] = await Promise.all([
+      window.electronAPI.obtenirEtatSalons({
+        serveurId: serveurActifId,
+        salonId: salonActifId,
+      }),
+      Promise.resolve(avantAffichage).catch(() => undefined),
+    ]);
     etatCharge = true;
     serveurActifId = etat.serveurActif?.id ?? null;
     ecrireStockage(localStorage, CLEF_SERVEUR_ACTIF, serveurActifId);

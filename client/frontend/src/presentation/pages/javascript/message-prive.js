@@ -259,8 +259,9 @@ window.addEventListener('DOMContentLoaded', async () => {
     await initialiserUtilisateurCourant();
     window.groupesPrivesDm?.demarrer();
     await chargerEtatReseauEtPresences();
-    await NotifPrefs.chargerNonLus(window.electronAPI);
-    await refreshConversations();
+    await refreshConversations({
+      avantAffichage: NotifPrefs.chargerNonLus(window.electronAPI),
+    });
     if (cible?.messageId && state.activeConversationId === cible.id)
       await allerAuMessageDm(cible.messageId);
   } finally {

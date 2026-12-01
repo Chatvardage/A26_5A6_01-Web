@@ -3574,10 +3574,51 @@ input[type='search']::-webkit-search-cancel-button:hover {
 
 .lecteur-vocal {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   width: 100%;
   color: var(--text-primary);
+}
+
+.vocal-transcrire,
+.vocal-transcription-reessayer {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.vocal-transcrire:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vocal-transcription {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.vocal-transcription p {
+  margin: 0;
+}
+
+.vocal-transcription-texte {
+  font-style: italic;
+  white-space: pre-wrap;
+}
+
+.vocal-transcription-erreur {
+  color: var(--danger, #ff6b6b);
 }
 
 .vocal-contenu {

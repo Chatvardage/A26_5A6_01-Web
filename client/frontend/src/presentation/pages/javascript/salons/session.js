@@ -173,8 +173,9 @@ async function initialiser() {
       fenetreEstFocusee = Boolean(await serviceNotifications.isWindowFocused());
     }
     const cible = await prendreCiblePage();
-    await NotifPrefs.chargerNonLus(window.electronAPI);
-    await actualiser();
+    await actualiser({
+      avantAffichage: NotifPrefs.chargerNonLus(window.electronAPI),
+    });
     window.setInterval(() => {
       if (!superpositionNotifie()) void actualiserNonLusGroupesPrives();
     }, INTERVALLE_NON_LUS_GROUPES_MS);
