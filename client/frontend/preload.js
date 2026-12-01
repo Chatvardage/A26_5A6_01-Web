@@ -399,6 +399,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   envoyerVocal: (donnees) =>
     ipcRenderer.invoke('messages:envoyer-vocal', donnees),
   lireVocal: (donnees) => ipcRenderer.invoke('messages:lire-vocal', donnees),
+  transcrireVocal: (donnees) =>
+    ipcRenderer.invoke('messages:transcrire-vocal', donnees),
   obtenirNonLus: () => ipcRenderer.invoke('messages:non-lus'),
   marquerConversationLue: (donnees) =>
     ipcRenderer.invoke('messages:marquer-lu', donnees),

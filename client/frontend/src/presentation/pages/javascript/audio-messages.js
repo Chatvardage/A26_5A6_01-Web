@@ -4,6 +4,7 @@
   const ondesEnMemoire = new Map();
   const chargementsOndes = new Map();
   const fileOndes = [];
+  const transcriptionsEnMemoire = new Map();
   let ondesActives = 0;
 
   function formaterDuree(secondes) {
@@ -428,6 +429,152 @@
     };
   }
 
+  function memoriserTranscription(id, texte) {
+    transcriptionsEnMemoire.delete(id);
+    transcriptionsEnMemoire.set(id, texte);
+    if (transcriptionsEnMemoire.size > 100) {
+      transcriptionsEnMemoire.delete(
+        transcriptionsEnMemoire.keys().next().value
+      );
+    }
+  }
+
+  function confirmerTranscription(t) {
+    return new Promise((resoudre) => {
+      const dialogue = document.createElement('dialog');
+      dialogue.setAttribute('aria-labelledby', 'transcription-titre');
+      dialogue.setAttribute('aria-describedby', 'transcription-question');
+      const formulaire = document.createElement('form');
+      formulaire.method = 'dialog';
+      formulaire.className = 'report-dialog-form';
+      const entete = document.createElement('div');
+      entete.className = 'dialog-header';
+      const titre = document.createElement('h2');
+      titre.id = 'transcription-titre';
+      titre.textContent = t('audio.transcribeTitle');
+      entete.appendChild(titre);
+      const question = document.createElement('div');
+      question.id = 'transcription-question';
+      const paragraphe = document.createElement('p');
+      paragraphe.textContent = t('audio.transcribeConfirmEncrypted');
+      question.appendChild(paragraphe);
+      const actions = document.createElement('div');
+      actions.className = 'report-dialog-actions';
+      const annuler = document.createElement('button');
+      annuler.type = 'submit';
+      annuler.value = 'cancel';
+      annuler.className = 'secondary-button';
+      annuler.textContent = t('audio.cancel');
+      annuler.autofocus = true;
+      const confirmer = document.createElement('button');
+      confirmer.type = 'submit';
+      confirmer.value = 'confirm';
+      confirmer.className = 'primary-button';
+      confirmer.textContent = t('audio.transcribeConfirmAction');
+      actions.append(annuler, confirmer);
+      formulaire.append(entete, question, actions);
+      dialogue.appendChild(formulaire);
+      dialogue.addEventListener('close', () => {
+        const confirme = dialogue.returnValue === 'confirm';
+        dialogue.remove();
+        resoudre(confirme);
+      });
+      document.body.appendChild(dialogue);
+      dialogue.showModal();
+    });
+  }
+
+  function creerTranscription(message, t, messageErreur) {
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'vocal-transcrire';
+    bouton.textContent = t('audio.transcribe');
+    bouton.dataset.i18n = 'audio.transcribe';
+    const zone = document.createElement('div');
+    zone.className = 'vocal-transcription';
+    zone.hidden = true;
+    zone.setAttribute('role', 'status');
+    zone.setAttribute('aria-live', 'polite');
+    const dureeMs = message.vocal.dureeMs;
+    let invalide = !(
+      Number.isFinite(dureeMs) &&
+      dureeMs > 0 &&
+      dureeMs <= 30_000
+    );
+    let enCours = false;
+
+    const actualiserBouton = () => {
+      bouton.disabled = invalide || enCours;
+    };
+    const afficherTexte = (texte) => {
+      const paragraphe = document.createElement('p');
+      paragraphe.className = 'vocal-transcription-texte';
+      paragraphe.textContent = texte || t('audio.transcriptionEmpty');
+      paragraphe.setAttribute('aria-label', t('audio.transcription'));
+      zone.replaceChildren(paragraphe);
+      zone.hidden = false;
+      bouton.hidden = true;
+    };
+    const afficherChargement = () => {
+      const statut = document.createElement('p');
+      statut.className = 'vocal-transcription-statut';
+      statut.textContent = t('audio.transcribing');
+      zone.replaceChildren(statut);
+      zone.hidden = false;
+    };
+    const afficherErreur = (erreur, reessayer) => {
+      const texte = document.createElement('p');
+      texte.className = 'vocal-transcription-erreur';
+      texte.textContent = messageErreur(erreur);
+      const relancer = document.createElement('button');
+      relancer.type = 'button';
+      relancer.className = 'vocal-transcription-reessayer';
+      relancer.textContent = t('audio.retry');
+      relancer.addEventListener('click', reessayer);
+      zone.replaceChildren(texte, relancer);
+      zone.hidden = false;
+    };
+    const transcrire = async () => {
+      if (enCours) return;
+      enCours = true;
+      actualiserBouton();
+      afficherChargement();
+      try {
+        const { text } = await global.electronAPI.transcrireVocal({
+          messageId: message.id,
+          chiffre: message.vocal.chiffre,
+        });
+        memoriserTranscription(message.id, text);
+        afficherTexte(text);
+      } catch (erreur) {
+        afficherErreur(erreur, transcrire);
+      } finally {
+        enCours = false;
+        actualiserBouton();
+      }
+    };
+    bouton.addEventListener('click', async () => {
+      if (
+        enCours ||
+        (message.vocal.chiffre && !(await confirmerTranscription(t)))
+      ) {
+        return;
+      }
+      await transcrire();
+    });
+    const existante = transcriptionsEnMemoire.get(message.id);
+    if (existante !== undefined) afficherTexte(existante);
+    actualiserBouton();
+    return {
+      bouton,
+      zone,
+      marquerCorrompu: () => {
+        invalide = true;
+        actualiserBouton();
+      },
+    };
+  }
+
   function creerLecteur(message, t, notifier, messageErreur) {
     const lecteur = document.createElement('span');
     lecteur.className = 'lecteur-vocal';
@@ -442,6 +589,12 @@
     onde.className = 'onde-vocale';
     onde.setAttribute('aria-hidden', 'true');
     contenu.appendChild(onde);
+    const transcription = creerTranscription(message, t, messageErreur);
+    const signalerSiIllisible = (erreur) => {
+      if (String(erreur?.message).includes('ERR_VOCAL_ILLISIBLE')) {
+        transcription.marquerCorrompu();
+      }
+    };
     const cleOnde = `${message.id}:${message.vocal.chiffre}`;
     const afficherStatutOnde = (cle) => {
       const statut = document.createElement('span');
@@ -461,7 +614,8 @@
           if (resultat?.amplitudes) creerBarres(onde, resultat.amplitudes);
           else afficherStatutOnde('audio.waveError');
         })
-        .catch(() => {
+        .catch((erreur) => {
+          signalerSiIllisible(erreur);
           if (lecteur.isConnected) afficherStatutOnde('audio.waveError');
         });
     }
@@ -532,6 +686,7 @@
         }
         await audio.play();
       } catch (erreur) {
+        signalerSiIllisible(erreur);
         notifier(messageErreur(erreur), true);
       } finally {
         chargement = false;
@@ -548,7 +703,13 @@
       }
     });
     observateur.observe(document.body, { childList: true, subtree: true });
-    lecteur.append(bouton, contenu, audio);
+    lecteur.append(
+      bouton,
+      contenu,
+      transcription.bouton,
+      audio,
+      transcription.zone
+    );
     return lecteur;
   }
 

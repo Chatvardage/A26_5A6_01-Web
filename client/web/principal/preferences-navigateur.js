@@ -3,9 +3,13 @@
 const CLE_INSCRIPTION = 'chatvardage.inscription';
 
 function langueNavigateur(langues, supportees, parDefaut) {
+  const principale = (code) => code.split('-')[0];
   for (const langue of langues ?? []) {
-    const base = String(langue).toLowerCase().split('-')[0];
-    if (supportees.includes(base)) return base;
+    const etiquette = String(langue).trim().replace(/_/g, '-').toLowerCase();
+    const trouvee =
+      supportees.find((code) => code.toLowerCase() === etiquette) ??
+      supportees.find((code) => principale(code.toLowerCase()) === principale(etiquette));
+    if (trouvee) return trouvee;
   }
   return parDefaut;
 }

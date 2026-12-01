@@ -968,10 +968,7 @@
   }
 
   const texteRecherche = (texte) =>
-    String(texte ?? '')
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase();
+    LI.plierRecherche(texte, window.I18n?.obtenirLangue?.());
 
   async function chercher() {
     const terme = champRecherche.value.trim();

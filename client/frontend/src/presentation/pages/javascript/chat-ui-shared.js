@@ -1823,9 +1823,11 @@
     const contenu = cleContenu ? t(cleContenu) : message.contenu;
     const extrait = document.createElement('span');
     extrait.classList.add('search-result-excerpt');
+    const langue = window.I18n?.obtenirLangue?.();
     for (const segment of LogiqueInterface.decouperSurligne(
-      LogiqueInterface.extraitAutour(contenu, terme),
-      terme
+      LogiqueInterface.extraitAutour(contenu, terme, undefined, langue),
+      terme,
+      langue
     )) {
       if (segment.surligne) {
         const marque = document.createElement('mark');
@@ -1970,10 +1972,10 @@
   }
 
   const normaliserNom = (valeur) =>
-    String(valeur ?? '')
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase();
+    window.LogiqueInterface.plierRecherche(
+      valeur,
+      window.I18n?.obtenirLangue?.()
+    );
 
   function creerDialogueRechercheGlobale() {
     const dialogue = document.createElement('dialog');

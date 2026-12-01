@@ -109,6 +109,7 @@ class RealGatewayRuntime {
       rotationExplicite = false,
       multipart = false,
       binaire = false,
+      delaiMs = 10_000,
     } = {},
     reessayer = true
   ) {
@@ -128,7 +129,7 @@ class RealGatewayRuntime {
             : multipart
               ? corps
               : JSON.stringify(corps),
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(delaiMs),
       });
     } catch {
       throw new Error('ERR_RESEAU_INDISPONIBLE');
@@ -147,7 +148,7 @@ class RealGatewayRuntime {
         await this.renouvelerSession({ rotationExplicite });
       return this.appelHttp(
         chemin,
-        { methode, corps, multipart, binaire },
+        { methode, corps, multipart, binaire, delaiMs },
         false
       );
     }
