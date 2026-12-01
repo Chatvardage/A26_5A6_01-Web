@@ -147,6 +147,12 @@
   :root.web {
     --sidebar-width: 240px;
   }
+
+  :root.web .vocal-filtres {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -228,6 +234,26 @@
   :root.web #main,
   :root.web #profile-main {
     width: 100%;
+  }
+
+  :root.web .vocal-controls {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  :root.web .vocal-control {
+    width: 44px;
+    height: 44px;
+  }
+
+  :root.web .vocal-control--quitter {
+    width: 52px;
+  }
+
+  :root.web .vocal-filtres {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   :root.web .vocal-menu-sous {
