@@ -76,7 +76,7 @@ Le contrat demande de relire la configuration à chaque `connexion.prete` et à 
 
 ### 3.6 En-têtes du serveur web (fait, décembre 2026)
 
-Les trois fichiers d'en-têtes ajoutent `'wasm-unsafe-eval'` à `script-src`, pour la compilation de MediaPipe. Vérifié avec nginx et ces en-têtes : la détection se charge sans violation, et l'ancienne CSP donne une `CompileError` WebAssembly. La détection s'exécute dans la page, sans worker : `worker-src` n'est pas nécessaire. Un flux de caméra passé par `srcObject` n'est pas soumis à `media-src`. Réinstaller les en-têtes sur les serveurs au déploiement.
+Les trois fichiers d'en-têtes ajoutent `'wasm-unsafe-eval'` à `script-src` (compilation de MediaPipe) et `media-src 'self' blob:`. Sans `media-src`, `default-src 'none'` bloquait aussi la lecture des messages vocaux, servis en `blob:`. Vérifié avec nginx et ces en-têtes : la détection se charge sans violation, et l'ancienne CSP donne une `CompileError` WebAssembly et une violation `media-src`. La détection s'exécute dans la page, sans worker : `worker-src` n'est pas nécessaire. Un flux de caméra passé par `srcObject` n'est pas soumis à `media-src`. Réinstaller les en-têtes sur les serveurs au déploiement.
 
 ### 3.7 Langue de la page hôte
 
