@@ -60,11 +60,28 @@ export function urlApiParDefaut(commande: 'serve' | 'build'): string {
   return commande === 'serve' ? URL_API_DEVELOPPEMENT : URL_API_PRODUCTION;
 }
 
+export function prechargerScripts(html: string): string {
+  const ancre = /<meta\s+charset=[^>]*>/i.exec(html) ?? /<head\b[^>]*>/i.exec(html);
+  if (!ancre) return html;
+  const sources = new Set<string>();
+  for (const [, attributs] of html.matchAll(
+    /<!--[\s\S]*?-->|<script\b([^>]*)>[\s\S]*?<\/script>/gi,
+  )) {
+    const src = attributs && /\bsrc=(["'])(.+?)\1/i.exec(attributs)?.[2];
+    if (src) sources.add(src);
+  }
+  const liens = [...sources]
+    .map((src) => `\n    <link rel="preload" href="${src}" as="script" />`)
+    .join('');
+  const fin = ancre.index + ancre[0].length;
+  return `${html.slice(0, fin)}${liens}${html.slice(fin)}`;
+}
+
 export function injecterPont(html: string): string {
   const position = html.search(/<script\b/i);
   const cible = position >= 0 ? position : html.search(/<\/head>/i);
   if (cible < 0) throw new Error('Page du client sans <head>');
-  return `${html.slice(0, cible)}${BALISES_PONT}\n    ${html.slice(cible)}`;
+  return prechargerScripts(`${html.slice(0, cible)}${BALISES_PONT}\n    ${html.slice(cible)}`);
 }
 
 export function estFichierStatiqueFrontend(chemin: string): boolean {
