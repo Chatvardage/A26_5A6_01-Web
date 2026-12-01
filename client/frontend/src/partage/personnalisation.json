@@ -259,8 +259,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#c3e6d1",
-        "rail": "#e5f6ec",
+        "titlebar": "#a6d3b9",
+        "rail": "#c3e6d1",
         "surface": "#f6fcf8",
         "main": "#d2eddc",
         "self": "#8fd7ab",
@@ -297,8 +297,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#c9e4cb",
-        "rail": "#e8f5e8",
+        "titlebar": "#b0d1b1",
+        "rail": "#c9e4cb",
         "surface": "#f7fcf7",
         "main": "#d7ecd6",
         "self": "#9ed59d",
@@ -335,8 +335,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#d1e3c3",
-        "rail": "#ecf4e5",
+        "titlebar": "#bbd0a7",
+        "rail": "#d1e3c3",
         "surface": "#f8fbf5",
         "main": "#ddebd1",
         "self": "#b1d18d",
@@ -373,8 +373,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#dcdec4",
-        "rail": "#f1f2e5",
+        "titlebar": "#c9caa8",
+        "rail": "#dcdec4",
         "surface": "#fafbf5",
         "main": "#e6e8d1",
         "self": "#c8c98f",
@@ -411,8 +411,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#e5dcbb",
-        "rail": "#f5f1e1",
+        "titlebar": "#d4c79a",
+        "rail": "#e5dcbb",
         "surface": "#fcfaf4",
         "main": "#eee5ca",
         "self": "#dcc27a",
@@ -449,8 +449,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#efd8bc",
-        "rail": "#faefe1",
+        "titlebar": "#dfc29d",
+        "rail": "#efd8bc",
         "surface": "#fef9f4",
         "main": "#f5e2cb",
         "self": "#edba7e",
@@ -487,8 +487,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#f4d5c0",
-        "rail": "#fdeee3",
+        "titlebar": "#e5bea4",
+        "rail": "#f4d5c0",
         "surface": "#fff9f5",
         "main": "#fadfce",
         "self": "#f6b488",
@@ -525,8 +525,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#fed0c0",
-        "rail": "#feede7",
+        "titlebar": "#f0b7a4",
+        "rail": "#fed0c0",
         "surface": "#fff9f7",
         "main": "#ffddd2",
         "self": "#ffad95",
@@ -563,8 +563,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#ffcfc6",
-        "rail": "#ffece9",
+        "titlebar": "#f1b5ad",
+        "rail": "#ffcfc6",
         "surface": "#fff8f7",
         "main": "#fedcd8",
         "self": "#ffaba2",
@@ -601,8 +601,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#fecece",
-        "rail": "#ffecec",
+        "titlebar": "#f0b4b8",
+        "rail": "#fecece",
         "surface": "#fff8f8",
         "main": "#fedbdd",
         "self": "#fea9b1",
@@ -639,8 +639,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#fecdd7",
-        "rail": "#feecef",
+        "titlebar": "#f0b3c3",
+        "rail": "#fecdd7",
         "surface": "#fff8f9",
         "main": "#fedbe2",
         "self": "#fea7bf",
@@ -677,8 +677,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#fdccde",
-        "rail": "#feebf2",
+        "titlebar": "#eeb3cb",
+        "rail": "#fdccde",
         "surface": "#fef8fa",
         "main": "#ffdae8",
         "self": "#ffa4ce",
@@ -715,8 +715,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#f7cde8",
-        "rail": "#feeaf6",
+        "titlebar": "#e7b4d7",
+        "rail": "#f7cde8",
         "surface": "#fef8fc",
         "main": "#fcd9f1",
         "self": "#f8a4e2",
@@ -753,8 +753,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#ecd2eb",
-        "rail": "#f9ecf9",
+        "titlebar": "#dabbdb",
+        "rail": "#ecd2eb",
         "surface": "#fdf8fd",
         "main": "#f2ddf4",
         "self": "#e3afe9",
@@ -791,8 +791,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#e6d4f2",
-        "rail": "#f6edfc",
+        "titlebar": "#d3bde3",
+        "rail": "#e6d4f2",
         "surface": "#fcf9fe",
         "main": "#eddff8",
         "self": "#d7b3f5",
@@ -829,8 +829,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#dfd6f6",
-        "rail": "#f2eefe",
+        "titlebar": "#cbc0e8",
+        "rail": "#dfd6f6",
         "surface": "#faf9fe",
         "main": "#e7e1fd",
         "self": "#c9b8fc",
@@ -867,8 +867,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#d6d9fa",
-        "rail": "#eef0ff",
+        "titlebar": "#c0c4ec",
+        "rail": "#d6d9fa",
         "surface": "#f9fafe",
         "main": "#e0e3ff",
         "self": "#b7bfff",
@@ -905,8 +905,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#cfdbfb",
-        "rail": "#ebf1ff",
+        "titlebar": "#b7c6ed",
+        "rail": "#cfdbfb",
         "surface": "#f8faff",
         "main": "#dae5fe",
         "self": "#a8c4ff",
@@ -943,8 +943,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#c6dffa",
-        "rail": "#e8f2fe",
+        "titlebar": "#aacbec",
+        "rail": "#c6dffa",
         "surface": "#f7fafe",
         "main": "#d3e8fe",
         "self": "#96cafe",
@@ -981,8 +981,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#bfe2f5",
-        "rail": "#e3f4fe",
+        "titlebar": "#9ccfe6",
+        "rail": "#bfe2f5",
         "surface": "#f5fbff",
         "main": "#ceeafa",
         "self": "#80d0f7",
@@ -1019,8 +1019,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#bae5ec",
-        "rail": "#e1f5fa",
+        "titlebar": "#96d2da",
+        "rail": "#bae5ec",
         "surface": "#f4fcfd",
         "main": "#caedf3",
         "self": "#78d5e4",
@@ -1057,8 +1057,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#bae6e4",
-        "rail": "#e1f6f5",
+        "titlebar": "#96d3d1",
+        "rail": "#bae6e4",
         "surface": "#f4fcfc",
         "main": "#cbeeeb",
         "self": "#78d8d2",
@@ -1095,8 +1095,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#d5dde5",
-        "rail": "#eef1f5",
+        "titlebar": "#bcc9d6",
+        "rail": "#d5dde5",
         "surface": "#f9fafc",
         "main": "#e0e6ed",
         "self": "#b6c6d7",
@@ -1133,8 +1133,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#e4dad1",
-        "rail": "#f5f0eb",
+        "titlebar": "#d3c4b8",
+        "rail": "#e4dad1",
         "surface": "#fcfaf8",
         "main": "#ece3dd",
         "self": "#d6c0b0",
@@ -1171,8 +1171,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#e1d8e2",
-        "rail": "#f4eff4",
+        "titlebar": "#cfc2d1",
+        "rail": "#e1d8e2",
         "surface": "#fbf9fb",
         "main": "#eae2eb",
         "self": "#d0bdd6",
@@ -1209,8 +1209,8 @@
         "danger": "#e25555"
       },
       "clair": {
-        "titlebar": "#dcdcdc",
-        "rail": "#f1f1f1",
+        "titlebar": "#c8c8c8",
+        "rail": "#dcdcdc",
         "surface": "#fafafa",
         "main": "#e5e5e5",
         "self": "#c4c4c4",
