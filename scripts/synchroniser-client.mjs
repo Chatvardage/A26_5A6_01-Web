@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
   cpSync,
@@ -15,6 +16,8 @@ export const CHEMINS_COPIES = [
   'preload.js',
   'renderer.js',
   'assets/icon.png',
+  'assets/filtres',
+  'assets/modeles',
   'src/main/contexte.js',
   'src/main/preferences.js',
   'src/main/apparence.js',
@@ -27,6 +30,17 @@ export const CHEMINS_COPIES = [
   'src/infrastructure',
   'src/presentation/pages',
 ];
+
+export const DEPENDANCES_PARTAGEES = ['@mediapipe/tasks-vision'];
+
+export function versionsDifferentes(frontend, web) {
+  const versions = (paquet) => ({ ...paquet.devDependencies, ...paquet.dependencies });
+  const attendues = versions(frontend);
+  const actuelles = versions(web);
+  return DEPENDANCES_PARTAGEES.filter((nom) => attendues[nom] !== actuelles[nom]).map(
+    (nom) => `${nom} : Frontend ${attendues[nom] ?? 'absent'}, Web ${actuelles[nom] ?? 'absent'}`,
+  );
+}
 
 export function estFichierDeTest(nom) {
   return /\.(test|spec|aide-test)\.[cm]?[jt]sx?$/.test(nom);
@@ -48,6 +62,17 @@ function principal() {
   const commit = execFileSync('git', ['-C', depot, 'rev-parse', reference], {
     encoding: 'utf8',
   }).trim();
+  const ecarts = versionsDifferentes(
+    JSON.parse(
+      execFileSync('git', ['-C', depot, 'show', `${commit}:package.json`], { encoding: 'utf8' }),
+    ),
+    JSON.parse(readFileSync(resolve('package.json'), 'utf8')),
+  );
+  if (ecarts.length) {
+    throw new Error(
+      `Versions à aligner dans package.json avant la synchronisation :\n${ecarts.join('\n')}`,
+    );
+  }
   const temporaire = mkdtempSync(join(tmpdir(), 'chatvardage-client-'));
   try {
     const archive = join(temporaire, 'source.tar');

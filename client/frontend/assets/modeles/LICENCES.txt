@@ -1,0 +1,19 @@
+Modèle de détection du visage (filtres vidéo, Contrôle 6, tâche V-06)
+
+face_landmarker.task
+  Origine : MediaPipe Face Landmarker, float16, version 1
+    https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+  Fiche du modèle : https://huggingface.co/litert-community/MediaPipe-FaceLandmarker
+    (BlazeFace courte portée, Face Mesh V2, Blendshape V2)
+  Licence : Apache License 2.0
+  SHA-256 : 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
+  Usage : repères du visage traités sur l'appareil seulement. La fiche exclut
+    la surveillance et l'identification des personnes ; Chatvardage ne s'en
+    sert que pour placer des accessoires sur l'aperçu de la caméra.
+
+assets/mediapipe/ (copié au build depuis node_modules par
+scripts/copier-mediapipe.mjs, non versionné)
+  Origine : paquet npm @mediapipe/tasks-vision (version exacte dans
+    package-lock.json) : vision_bundle.js, wasm/vision_wasm_internal.js,
+    wasm/vision_wasm_internal.wasm
+  Licence : Apache License 2.0

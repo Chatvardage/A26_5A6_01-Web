@@ -239,7 +239,12 @@
       "ERR_COULEURS_PERSO_FORMAT": "Les couleurs personnalisées sont mal formées.",
       "ERR_COULEURS_PERSO_JETON_INCONNU": "Une des couleurs personnalisées n’existe pas.",
       "ERR_COULEURS_PERSO_COULEUR_INVALIDE": "Une couleur doit être au format #rrggbb.",
-      "ERR_COULEURS_PERSO_TROP_GRAND": "Les couleurs personnalisées sont trop volumineuses."
+      "ERR_COULEURS_PERSO_TROP_GRAND": "Les couleurs personnalisées sont trop volumineuses.",
+      "ERR_CAMERA_REFUSEE": "L’accès à la caméra a été refusé. Autorise Chatvardage à utiliser la caméra dans les réglages de ton système, puis réessaie.",
+      "ERR_CAMERA_ABSENTE": "Aucune caméra n’a été trouvée. Branche une caméra, puis réessaie.",
+      "ERR_CAMERA_OCCUPEE": "La caméra est utilisée par une autre application ou ne répond pas. Ferme cette application, puis réessaie.",
+      "ERR_CAMERA_CONTRAINTES": "La caméra choisie n’est plus disponible. Choisis une autre caméra, puis réessaie.",
+      "ERR_FILTRE_INDISPONIBLE": "Ce filtre n’est pas disponible sur cet appareil : l’image est affichée sans filtre."
     },
     "network": {
       "connected": "Connecté",
@@ -778,6 +783,36 @@
       "systemDefault": "Par défaut du système",
       "systemCommunications": "Communications"
     },
+    "video": {
+      "title": "Filtres de la caméra",
+      "hint": "Essaie ta caméra ici. L’image est traitée sur cet ordinateur : rien n’est envoyé au serveur.",
+      "camera": "Caméra",
+      "defaultCamera": "Caméra par défaut",
+      "cameraNumber": "Caméra {numero}",
+      "start": "Démarrer l’aperçu",
+      "stop": "Arrêter",
+      "retry": "Réessayer",
+      "previewLabel": "Aperçu de la caméra",
+      "filtres": "Filtre",
+      "filtre": {
+        "aucun": "Aucun filtre",
+        "noir-et-blanc": "Noir et blanc",
+        "sepia": "Sépia",
+        "contraste-eleve": "Contraste élevé",
+        "chaud": "Chaud",
+        "froid": "Froid",
+        "negatif": "Négatif",
+        "oreilles-chien": "Oreilles de chien",
+        "oreilles-chat": "Oreilles de chat",
+        "haut-de-forme": "Haut-de-forme",
+        "chapeau-fete": "Chapeau de fête",
+        "couronne": "Couronne",
+        "lunettes-soleil": "Lunettes de soleil",
+        "lunettes-rondes": "Lunettes rondes",
+        "moustache": "Moustache",
+        "nez-clown": "Nez de clown"
+      }
+    },
     "assistantMcp": {
       "title": "Assistant IA",
       "hint": "Connecte un assistant IA (Claude, Cursor, VS Code…) pour qu’il gère les rôles de tes serveurs en ton nom. Il ne peut jamais faire plus que toi.",
@@ -1057,7 +1092,12 @@
       "ERR_COULEURS_PERSO_FORMAT": "The custom colors are malformed.",
       "ERR_COULEURS_PERSO_JETON_INCONNU": "One of the custom colors does not exist.",
       "ERR_COULEURS_PERSO_COULEUR_INVALIDE": "A color must use the #rrggbb format.",
-      "ERR_COULEURS_PERSO_TROP_GRAND": "The custom colors are too large."
+      "ERR_COULEURS_PERSO_TROP_GRAND": "The custom colors are too large.",
+      "ERR_CAMERA_REFUSEE": "Camera access was denied. Allow Chatvardage to use the camera in your system settings, then try again.",
+      "ERR_CAMERA_ABSENTE": "No camera was found. Connect a camera, then try again.",
+      "ERR_CAMERA_OCCUPEE": "The camera is being used by another application or is not responding. Close that application, then try again.",
+      "ERR_CAMERA_CONTRAINTES": "The selected camera is no longer available. Choose another camera, then try again.",
+      "ERR_FILTRE_INDISPONIBLE": "This filter is not available on this device: the image is shown without a filter."
     },
     "network": {
       "connected": "Connected",
@@ -1595,6 +1635,36 @@
       "openSettings": "Voice settings",
       "systemDefault": "System default",
       "systemCommunications": "Communications"
+    },
+    "video": {
+      "title": "Camera filters",
+      "hint": "Try your camera here. The image is processed on this computer: nothing is sent to the server.",
+      "camera": "Camera",
+      "defaultCamera": "Default camera",
+      "cameraNumber": "Camera {numero}",
+      "start": "Start preview",
+      "stop": "Stop",
+      "retry": "Try again",
+      "previewLabel": "Camera preview",
+      "filtres": "Filter",
+      "filtre": {
+        "aucun": "No filter",
+        "noir-et-blanc": "Black and white",
+        "sepia": "Sepia",
+        "contraste-eleve": "High contrast",
+        "chaud": "Warm",
+        "froid": "Cool",
+        "negatif": "Negative",
+        "oreilles-chien": "Dog ears",
+        "oreilles-chat": "Cat ears",
+        "haut-de-forme": "Top hat",
+        "chapeau-fete": "Party hat",
+        "couronne": "Crown",
+        "lunettes-soleil": "Sunglasses",
+        "lunettes-rondes": "Round glasses",
+        "moustache": "Moustache",
+        "nez-clown": "Clown nose"
+      }
     },
     "assistantMcp": {
       "title": "AI assistant",

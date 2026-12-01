@@ -11,6 +11,8 @@ import {
   estFichierStatiqueFrontend,
   fichiersStatiques,
   injecterPont,
+  MEDIAPIPE,
+  TYPES_MIME,
   urlApiParDefaut,
 } from '../config/pluginClientWeb';
 
@@ -40,6 +42,9 @@ describe('pages du client', () => {
     expect(estFichierStatiqueFrontend('src/presentation/pages/connexion/main.tsx')).toBe(false);
     expect(estFichierStatiqueFrontend('src/presentation/pages/../../main/session.js')).toBe(false);
     expect(estFichierStatiqueFrontend('src/main/session.js')).toBe(false);
+    expect(estFichierStatiqueFrontend('assets/filtres/couronne.svg')).toBe(true);
+    expect(estFichierStatiqueFrontend('assets/modeles/face_landmarker.task')).toBe(true);
+    expect(estFichierStatiqueFrontend('assets/filtres/../../src/main/session.js')).toBe(false);
   });
 
   it('liste les pages, le préchargement et les scripts du cadre', () => {
@@ -58,6 +63,48 @@ describe('pages du client', () => {
       expect(fichiers.has(attendu)).toBe(true);
     }
     expect([...fichiers.keys()].some((chemin) => chemin.includes('/connexion/'))).toBe(false);
+  });
+});
+
+describe('filtres vidéo du profil', () => {
+  it('sert MediaPipe depuis les dépendances du site, aux chemins attendus par le profil', () => {
+    const fichiers = fichiersStatiques(racine);
+    const profil = readFileSync(fichiers.get('src/presentation/pages/profil.html')!, 'utf8');
+    expect(profil).toContain('../../../assets/mediapipe/vision_bundle.js');
+    for (const nom of MEDIAPIPE) {
+      const chemin = fichiers.get(`assets/mediapipe/${nom}`);
+      expect(chemin).toContain('node_modules/@mediapipe/tasks-vision');
+      expect(readFileSync(chemin!).length).toBeGreaterThan(0);
+    }
+    expect(fichiers.has('assets/modeles/face_landmarker.task')).toBe(true);
+    expect(fichiers.has('assets/filtres/couronne.svg')).toBe(true);
+  });
+
+  it('déclare des types MIME exploitables par le navigateur', () => {
+    expect(TYPES_MIME['.wasm']).toBe('application/wasm');
+    expect(TYPES_MIME['.svg']).toBe('image/svg+xml');
+  });
+
+  it('autorise WebAssembly dans la CSP de chaque site', () => {
+    for (const fichier of [
+      'nginx-security-headers.conf',
+      'nginx-security-headers-http.conf',
+      'nginx-dev-headers.conf',
+    ]) {
+      const csp = readFileSync(new URL(`../deploy/${fichier}`, import.meta.url), 'utf8');
+      expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval';");
+    }
+  });
+
+  it('autorise la lecture des vocaux, servis en blob:, dans la CSP de chaque site', () => {
+    for (const fichier of [
+      'nginx-security-headers.conf',
+      'nginx-security-headers-http.conf',
+      'nginx-dev-headers.conf',
+    ]) {
+      const csp = readFileSync(new URL(`../deploy/${fichier}`, import.meta.url), 'utf8');
+      expect(csp).toContain("media-src 'self' blob:;");
+    }
   });
 });
 
