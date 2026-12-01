@@ -68,21 +68,15 @@ Le contrat demande de relire la configuration à chaque `connexion.prete` et à 
 
 `CHEMINS_COPIES` ne copie que quatre modules de `src/main/`. Si la fonctionnalité ajoute un module dans le `src/main/` du Frontend (par exemple pour la personnalisation), l'ajouter à `CHEMINS_COPIES` et le charger dans `client/web/principal/principal.js`, comme `preferences.js`.
 
-### 3.5 Fichiers des filtres vidéo
+### 3.5 Fichiers des filtres vidéo (fait, décembre 2026)
 
-- **Images et modèle** : les accessoires (`assets/filtres/`) et le modèle de détection du visage avec ses fichiers WASM seront dans `assets/` du Frontend. `CHEMINS_COPIES` ne prend que `assets/icon.png` : ajouter ces dossiers, puis vérifier que le plugin `config/pluginClientWeb.ts` les sert sous `/app/`.
-- **Dépendance** : si le Frontend ajoute `@mediapipe/tasks-vision`, l'ajouter aussi au `package.json` du Web, à la même version, comme `livekit-client`.
-- **Caméra** : `client/web/principal/vocal.js` ne gère que les canaux du jeton, de la présence, des clés et des sources d'écran ; la caméra reste ouverte par LiveKit dans `salons/vocal.js`. Aucun changement n'y est attendu pour les filtres.
+- **Images et modèle** : `CHEMINS_COPIES` copie `assets/filtres/` (accessoires SVG) et `assets/modeles/` (`face_landmarker.task`). `config/pluginClientWeb.ts` les sert sous `/app/assets/`, avec les types `image/svg+xml` et `application/wasm`.
+- **MediaPipe** : `@mediapipe/tasks-vision` est une dépendance du Web, à la même version exacte que le Frontend. Le plugin sert `vision_bundle.js` et les fichiers `wasm/` depuis `node_modules`, au chemin `assets/mediapipe/` attendu par la page profil (c'est la copie que fait `scripts/copier-mediapipe.mjs` côté Frontend). La synchronisation échoue si les deux versions diffèrent (`versionsDifferentes`).
+- **Caméra** : les filtres du Frontend ne servent qu'à l'aperçu du profil ; la page ouvre la caméra elle-même (`navigator.mediaDevices`), sans canal du processus principal.
 
-### 3.6 En-têtes du serveur web
+### 3.6 En-têtes du serveur web (fait, décembre 2026)
 
-Les fichiers `deploy/nginx-security-headers.conf`, `deploy/nginx-security-headers-http.conf` et `deploy/nginx-dev-headers.conf` posent une CSP sans `worker-src`, sans `media-src` et sans `'wasm-unsafe-eval'`. La détection du visage s'exécute en WebAssembly dans un worker et l'aperçu lit un flux de caméra : ajouter, dans les trois fichiers,
-
-```nginx
-script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; media-src 'self' blob: mediastream:;
-```
-
-en remplaçant le `script-src 'self'` existant, puis réinstaller les en-têtes sur les serveurs. `Permissions-Policy` autorise déjà `camera=(self)`.
+Les trois fichiers d'en-têtes ajoutent `'wasm-unsafe-eval'` à `script-src`, pour la compilation de MediaPipe. Vérifié avec nginx et ces en-têtes : la détection se charge sans violation, et l'ancienne CSP donne une `CompileError` WebAssembly. La détection s'exécute dans la page, sans worker : `worker-src` n'est pas nécessaire. Un flux de caméra passé par `srcObject` n'est pas soumis à `media-src`. Réinstaller les en-têtes sur les serveurs au déploiement.
 
 ### 3.7 Langue de la page hôte
 

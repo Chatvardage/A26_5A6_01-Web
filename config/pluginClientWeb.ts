@@ -20,6 +20,12 @@ const MODULES_REMPLACES = [
   'assistant-mcp-canaux',
 ];
 const LIVEKIT = ['livekit-client.umd.js', 'livekit-client.e2ee.worker.js'];
+export const MEDIAPIPE = [
+  'vision_bundle.js',
+  'wasm/vision_wasm_internal.js',
+  'wasm/vision_wasm_internal.wasm',
+];
+const RESSOURCES_FRONTEND = ['assets/filtres/', 'assets/modeles/'];
 export const ADAPTATIONS: Record<string, Array<[string, string]>> = {
   'preload.js': [
     [
@@ -33,11 +39,14 @@ const BALISES_PONT = [
   '<script src="/app/preload.js"></script>',
   '<script src="/app/adaptation-web.js"></script>',
 ].join('\n    ');
-const TYPES_MIME: Record<string, string> = {
+export const TYPES_MIME: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.task': 'application/octet-stream',
+  '.wasm': 'application/wasm',
   '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
 };
@@ -61,6 +70,7 @@ export function injecterPont(html: string): string {
 export function estFichierStatiqueFrontend(chemin: string): boolean {
   if (chemin.includes('..') || chemin.includes('\0')) return false;
   if (['preload.js', 'renderer.js', 'assets/icon.png'].includes(chemin)) return true;
+  if (RESSOURCES_FRONTEND.some((dossier) => chemin.startsWith(dossier))) return true;
   return chemin.startsWith(PAGES) && !chemin.startsWith(`${PAGES}connexion/`);
 }
 
@@ -87,6 +97,12 @@ export function fichiersStatiques(racine: string): Map<string, string> {
     fichiers.set(
       `node_modules/livekit-client/dist/${nom}`,
       resolve(racine, 'node_modules/livekit-client/dist', nom),
+    );
+  }
+  for (const nom of MEDIAPIPE) {
+    fichiers.set(
+      `assets/mediapipe/${nom}`,
+      resolve(racine, 'node_modules/@mediapipe/tasks-vision', nom),
     );
   }
   return fichiers;
