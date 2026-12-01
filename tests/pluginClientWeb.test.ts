@@ -11,6 +11,7 @@ import {
   estFichierStatiqueFrontend,
   fichiersStatiques,
   injecterPont,
+  prechargerScripts,
   MEDIAPIPE,
   TYPES_MIME,
   urlApiParDefaut,
@@ -23,10 +24,41 @@ describe('pages du client', () => {
     const html = injecterPont(
       '<html><head><link rel="stylesheet" href="a.css" /><script src="b.js"></script></head></html>',
     );
-    const pont = html.indexOf('/app/pont.js');
-    expect(pont).toBeGreaterThan(html.indexOf('a.css'));
-    expect(pont).toBeLessThan(html.indexOf('/app/preload.js'));
-    expect(html.indexOf('/app/adaptation-web.js')).toBeLessThan(html.indexOf('b.js'));
+    const balise = (src: string) => html.indexOf(`<script src="${src}">`);
+    expect(balise('/app/pont.js')).toBeGreaterThan(html.indexOf('a.css'));
+    expect(balise('/app/pont.js')).toBeLessThan(balise('/app/preload.js'));
+    expect(balise('/app/adaptation-web.js')).toBeLessThan(balise('b.js'));
+  });
+
+  it('précharge chaque script avant la CSP de la page', () => {
+    const html = injecterPont(
+      [
+        '<html><head><meta charset="UTF-8" />',
+        '<meta http-equiv="Content-Security-Policy" content="script-src \'self\'" />',
+        '<script src="a.js"></script></head>',
+        '<body><script src="b.js"></script><script src="a.js"></script></body></html>',
+      ].join(''),
+    );
+    const csp = html.indexOf('Content-Security-Policy');
+    for (const src of [
+      '/app/pont.js',
+      '/app/preload.js',
+      '/app/adaptation-web.js',
+      'a.js',
+      'b.js',
+    ]) {
+      const lien = html.indexOf(`<link rel="preload" href="${src}" as="script" />`);
+      expect(lien).toBeGreaterThan(html.indexOf('charset'));
+      expect(lien).toBeLessThan(csp);
+    }
+    expect(html.match(/rel="preload" href="a\.js"/g)).toHaveLength(1);
+  });
+
+  it('précharge les scripts après <head> sans charset, et ignore une page sans <head>', () => {
+    expect(prechargerScripts('<head><script src="a.js"></script></head>')).toBe(
+      '<head>\n    <link rel="preload" href="a.js" as="script" /><script src="a.js"></script></head>',
+    );
+    expect(prechargerScripts('<script src="a.js"></script>')).toBe('<script src="a.js"></script>');
   });
 
   it('ajoute le pont en fin de <head> quand la page n’a pas de script', () => {
