@@ -524,7 +524,13 @@ body {
 }
 
 .lang-select option {
-  color: initial;
+  color: var(--text);
+  background-color: var(--card);
+}
+
+.lang-select option:checked {
+  color: var(--on-accent);
+  background-color: var(--mint);
 }
 
 .lang-select:hover {
