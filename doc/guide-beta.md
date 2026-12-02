@@ -121,7 +121,7 @@ Votre session se renouvelle automatiquement. Si l'application affiche « Votre s
 
 Même sans notification, une **pastille** de messages non lus reste visible dans l'application.
 
-Chatvardage ne demande **aucun accès** à votre appareil photo, à votre micro ni à votre position. La galerie de photos n'est utilisée que si vous choisissez vous-même une photo de profil.
+Chatvardage demande l'accès au **micro** pour les messages vocaux et les appels, et à l'**appareil photo** pour la vidéo, seulement quand vous les utilisez. Il ne demande jamais votre position. La galerie de photos n'est utilisée que si vous choisissez vous-même une photo (profil, groupe ou fond de conversation).
 
 ### Rôles dans un serveur
 
@@ -227,7 +227,7 @@ Pour qu'on puisse corriger rapidement, indiquez dans votre message :
 
 - **BETA** : des bogues, des lenteurs et des changements sont normaux. Ne confiez pas à Chatvardage d'informations sensibles ou confidentielles. Les comptes et messages de la BETA seront conservés à la fin de la période de test.
 - **Installation hors des boutiques** : l'APK Android n'est pas publié sur le Play Store et les applications Windows et macOS ne sont pas signées. Les avertissements Play Protect, SmartScreen et macOS décrits plus haut sont donc attendus ; n'installez que le fichier téléchargé depuis https://chatvardage.xyz.
-- **Pas de notification quand l'application est fermée** (Android) : les alertes ne fonctionnent que lorsque l'application est ouverte ou active en arrière-plan. Les pastilles de non-lus restent visibles dans l'application.
+- **Notifications Android** : autorisez les notifications système pour être averti même lorsque l'application est fermée. Les pastilles de non-lus restent visibles dans l'application.
 - **Connexion Internet requise** : il n'y a pas de mode hors ligne ; sans réseau, l'application affiche « Impossible de joindre le serveur ».
 - **Mises à jour manuelles** : il faut retélécharger la nouvelle version depuis le site.
 - **Plateformes** : iOS n'est pas encore disponible (« Bientôt disponible »).
@@ -247,7 +247,7 @@ Pour qu'on puisse corriger rapidement, indiquez dans votre message :
 
 **« Windows ne me laisse pas lancer l'installateur »** : cliquez sur **Informations complémentaires** puis **Exécuter quand même** (étape 4 de l'installation Windows).
 
-**« Je n'ai pas reçu de notification »** : vérifiez l'autorisation dans les paramètres de l'application et du téléphone ; sur Android, l'application doit être ouverte (voir les limites).
+**« Je n'ai pas reçu de notification »** : vérifiez l'autorisation dans les paramètres de l'application et du téléphone ; sur Android, les notifications système doivent être autorisées (voir les limites).
 
 **« J'ai oublié mon mot de passe »** : touchez **Mot de passe oublié** à l'écran de connexion et suivez le lien reçu par courriel. S'il ne vous parvient pas après quelques minutes, écrivez à [chatvardage@outlook.com](mailto:chatvardage@outlook.com), sans jamais transmettre votre mot de passe.
 
