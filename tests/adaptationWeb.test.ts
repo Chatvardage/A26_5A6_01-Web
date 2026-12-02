@@ -127,6 +127,26 @@ describe('adaptation web des pages du client', () => {
     expect(ouvert()).toBe(true);
   });
 
+  it('remet le menu du cadre parent à jour quand la superposition change de page', () => {
+    const parent = document.implementation.createHTMLDocument('');
+    parent.body.innerHTML = '<button class="app-titlebar-menu" aria-expanded="true"></button>';
+    const original = Object.getOwnPropertyDescriptor(window, 'parent');
+    Object.defineProperty(window, 'parent', { configurable: true, value: { document: parent } });
+    try {
+      preparerPage('<nav id="server-rail"></nav>');
+      const etats = [parent.querySelector('.app-titlebar-menu')?.getAttribute('aria-expanded')];
+      parent.querySelector('.app-titlebar-menu')?.setAttribute('aria-expanded', 'true');
+      document.querySelector('.app-titlebar')?.remove();
+      const processus = globalThis.process;
+      executerScript();
+      globalThis.process = processus;
+      etats.push(parent.querySelector('.app-titlebar-menu')?.getAttribute('aria-expanded'));
+      expect(etats).toEqual(['false', 'false']);
+    } finally {
+      if (original) Object.defineProperty(window, 'parent', original);
+    }
+  });
+
   it('ferme le tiroir quand la conversation choisie est réaffichée pendant le clic', () => {
     preparerPage(
       '<nav id="server-rail"></nav><aside id="dm-sidebar"><ul id="conversation-list"><li><button>Groupe</button></li></ul></aside><main id="main"></main>',

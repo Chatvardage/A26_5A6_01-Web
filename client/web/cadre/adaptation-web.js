@@ -322,6 +322,7 @@
       garderLeBas(liste);
     }
     const menu = installerTiroir();
+    if (window.parent !== window.top) basculerTiroir(tiroirOuvert());
     const barre = document.querySelector('.app-titlebar');
     const controles = barre?.querySelector('.app-titlebar-controls');
     if (!barre || !controles) return;
