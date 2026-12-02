@@ -55,6 +55,19 @@
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
+  function dialogueModalOuvert(doc = document) {
+    if ([...doc.querySelectorAll('dialog[open]')].some((dialogue) => dialogue.matches(':modal'))) {
+      return true;
+    }
+    return [...doc.querySelectorAll('iframe')].some((cadre) => {
+      try {
+        return cadre.contentDocument ? dialogueModalOuvert(cadre.contentDocument) : false;
+      } catch {
+        return false;
+      }
+    });
+  }
+
   function tiroirOuvert() {
     return racine.classList.contains(CLASSE_TIROIR);
   }
@@ -81,6 +94,7 @@
       bouton.appendChild(document.createElement('span'));
     }
     bouton.addEventListener('click', () => {
+      if (dialogueModalOuvert()) return;
       const superposee = superpositionVisible();
       if (superposee) {
         superposee.dispatchEvent(new Event(EVENEMENT_TIROIR));
@@ -251,7 +265,9 @@
     const point = document.createElement('span');
     point.setAttribute('aria-hidden', 'true');
     pastille.append(point, document.createTextNode(''));
-    pastille.addEventListener('click', () => basculerTiroir(true));
+    pastille.addEventListener('click', () => {
+      if (!dialogueModalOuvert()) basculerTiroir(true);
+    });
     const suivre = () => racine.classList.toggle('web-en-appel', !barreVocale.hidden);
     new MutationObserver(suivre).observe(barreVocale, {
       attributes: true,

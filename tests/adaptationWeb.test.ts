@@ -108,6 +108,25 @@ describe('adaptation web des pages du client', () => {
     expect(ouvert()).toBe(false);
   });
 
+  it('laisse le tiroir et la pastille inactifs tant qu’une fenêtre modale est ouverte dans un cadre', () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><div id="vocal-bar"></div><iframe id="superposition" hidden></iframe>',
+    );
+    const cadre = document.getElementById('superposition') as HTMLIFrameElement;
+    const dialogue = cadre.contentDocument!.createElement('dialog');
+    dialogue.setAttribute('open', '');
+    dialogue.matches = (selecteur: string) => selecteur === ':modal';
+    cadre.contentDocument!.body.append(dialogue);
+    const menu = document.querySelector<HTMLButtonElement>('.app-titlebar-menu');
+    menu?.click();
+    expect(ouvert()).toBe(false);
+    document.querySelector<HTMLButtonElement>('.app-titlebar-appel')?.click();
+    expect(ouvert()).toBe(false);
+    dialogue.matches = () => false;
+    menu?.click();
+    expect(ouvert()).toBe(true);
+  });
+
   it('ferme le tiroir quand la conversation choisie est réaffichée pendant le clic', () => {
     preparerPage(
       '<nav id="server-rail"></nav><aside id="dm-sidebar"><ul id="conversation-list"><li><button>Groupe</button></li></ul></aside><main id="main"></main>',
