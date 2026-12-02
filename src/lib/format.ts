@@ -1,3 +1,5 @@
+import { remplir } from '../i18n';
+import type { Textes } from '../i18n/types';
 import type { AvailableRelease, Platform, Release } from '../types/release';
 
 export const PLATFORM_LABELS: Record<Platform, string> = {
@@ -8,44 +10,29 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
   ios: 'iOS',
 };
 
-export function formatDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat('fr-CA', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(date);
-}
-
-export function formatSize(bytes: number): string {
-  const units = ['o', 'Ko', 'Mo', 'Go'];
-  let value = bytes;
-  let index = 0;
-  while (value >= 1000 && index < units.length - 1) {
-    value /= 1000;
-    index += 1;
-  }
-  const rounded = index === 0 ? String(value) : value.toFixed(value >= 100 ? 0 : 1);
-  return `${rounded.replace('.', ',')} ${units[index]}`;
-}
-
-export function downloadLabel(release: AvailableRelease): string {
-  const target = PLATFORM_LABELS[release.platform];
+function plateforme(release: Release): string {
   const arch = release.architecture ? ` (${release.architecture})` : '';
-  return `Télécharger Chatvardage ${release.version} pour ${target}${arch}`;
+  return `${PLATFORM_LABELS[release.platform]}${arch}`;
 }
 
-export function versionDownloadLabel(release: AvailableRelease): string {
-  return `Télécharger la version ${release.version}`;
+export function downloadLabel(release: AvailableRelease, textes: Textes): string {
+  return remplir(textes.boutons.telecharger, {
+    version: release.version,
+    plateforme: plateforme(release),
+  });
 }
 
-export function versionDownloadName(release: AvailableRelease): string {
-  const arch = release.architecture ? ` (${release.architecture})` : '';
-  return `${versionDownloadLabel(release)} pour ${PLATFORM_LABELS[release.platform]}${arch}`;
+export function versionDownloadLabel(release: AvailableRelease, textes: Textes): string {
+  return remplir(textes.boutons.telechargerVersion, { version: release.version });
 }
 
-export function comingSoonLabel(release: Release): string {
-  return `Bientôt disponible sur ${PLATFORM_LABELS[release.platform]}`;
+export function versionDownloadName(release: AvailableRelease, textes: Textes): string {
+  return remplir(textes.boutons.pourPlateforme, {
+    action: versionDownloadLabel(release, textes),
+    plateforme: plateforme(release),
+  });
+}
+
+export function comingSoonLabel(release: Release, textes: Textes): string {
+  return remplir(textes.boutons.bientotSur, { plateforme: PLATFORM_LABELS[release.platform] });
 }

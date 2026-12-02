@@ -19,6 +19,7 @@ et affiche, pour chaque plateforme, la version, la date de publication et les in
 - Instructions d'installation et restrictions propres à chaque plateforme (Android, iOS, Windows, macOS, Linux)
 - Bouton désactivé « Bientôt disponible » pour les builds pas encore publiés
 - Interface responsive (mobile-first) et accessible (WCAG 2.1 AA)
+- Page de téléchargement et guide d'utilisation en 15 langues (`src/i18n/textes/`, français en source) : langue du navigateur au premier passage, puis sélecteur de l'en-tête mémorisé (`chatvardage.langue-site`). Dates et tailles au format de la langue. Les étapes d'installation de `releases.json` sont traduites phrase par phrase (`installation` de chaque dictionnaire) ; une phrase ajoutée au manifeste sans traduction reste en français, marquée `lang="fr"`. `tests/i18n.test.tsx` vérifie que chaque langue a la même structure, les mêmes marques et toutes les phrases du manifeste.
 
 ## Client web
 

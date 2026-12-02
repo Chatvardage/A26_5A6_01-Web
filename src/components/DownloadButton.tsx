@@ -1,3 +1,4 @@
+import { useLangue } from '../i18n/contexte';
 import {
   comingSoonLabel,
   downloadLabel,
@@ -13,10 +14,11 @@ export function DownloadButton({
   release: Release;
   compact?: boolean;
 }) {
+  const { textes } = useLangue();
   if (release.status === 'coming_soon') {
     return (
       <button type="button" className="button" disabled>
-        {comingSoonLabel(release)}
+        {comingSoonLabel(release, textes)}
       </button>
     );
   }
@@ -25,10 +27,10 @@ export function DownloadButton({
       className="button"
       href={release.url}
       rel="noopener noreferrer"
-      aria-label={compact ? versionDownloadName(release) : undefined}
+      aria-label={compact ? versionDownloadName(release, textes) : undefined}
       {...(release.fileName ? { download: release.fileName } : {})}
     >
-      {compact ? versionDownloadLabel(release) : downloadLabel(release)}
+      {compact ? versionDownloadLabel(release, textes) : downloadLabel(release, textes)}
     </a>
   );
 }

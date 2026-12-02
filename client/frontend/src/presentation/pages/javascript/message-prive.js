@@ -206,6 +206,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     void appliquerLecture(lecture);
   });
 
+  window.themeConversationPage?.demarrer();
+
   window.electronAPI.onSynchronisationRequise?.(async () => {
     try {
       await NotifPrefs.chargerNonLus(window.electronAPI);

@@ -227,6 +227,7 @@ Object.assign(
   require('./runtime/messages'),
   require('./runtime/vocaux'),
   require('./runtime/chiffrement'),
+  require('./runtime/theme-conversation'),
   require('./runtime/presence'),
   require('./runtime/reseau')
 );

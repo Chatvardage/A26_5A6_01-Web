@@ -32,8 +32,8 @@
   min-height: 24px;
   padding: 0 12px;
   border-radius: 999px;
-  background: var(--primary, #168f70);
-  color: #ffffff;
+  background: var(--primary, #158669);
+  color: var(--on-primary, #ffffff);
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.02em;

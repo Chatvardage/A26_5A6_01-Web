@@ -100,6 +100,10 @@ chatGateway.on('presence-vocale', (evenement) => {
   envoyerVersRenderer('vocal:presence-change', evenement);
 });
 
+chatGateway.on('theme-conversation-modifie', (evenement) => {
+  envoyerVersRenderer('conversation:theme-change', evenement);
+});
+
 chatGateway.on('presence', (presence) => {
   envoyerVersRenderer('presence:change', presence);
 });

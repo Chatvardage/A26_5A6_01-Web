@@ -1,8 +1,7 @@
+import { fr } from '../src/i18n';
 import {
   comingSoonLabel,
   downloadLabel,
-  formatDate,
-  formatSize,
   versionDownloadLabel,
   versionDownloadName,
 } from '../src/lib/format';
@@ -20,30 +19,19 @@ const release: AvailableRelease = {
 };
 
 describe('format', () => {
-  it('formate la taille en unités lisibles', () => {
-    expect(formatSize(512)).toBe('512 o');
-    expect(formatSize(48_234_567)).toBe('48,2 Mo');
-    expect(formatSize(1_500_000_000)).toBe('1,5 Go');
-    expect(formatSize(150_000_000)).toBe('150 Mo');
-  });
-
-  it('formate la date en fr-CA sans décalage de fuseau', () => {
-    expect(formatDate('2026-10-20')).toContain('2026');
-    expect(formatDate('2026-10-20')).toContain('20');
-    expect(formatDate('pas une date')).toBe('pas une date');
-  });
-
   it('construit le libellé explicite du bouton', () => {
-    expect(downloadLabel(release)).toBe('Télécharger Chatvardage 1.4.2 pour Windows (x64)');
-    expect(downloadLabel({ ...release, architecture: undefined })).toBe(
+    expect(downloadLabel(release, fr)).toBe('Télécharger Chatvardage 1.4.2 pour Windows (x64)');
+    expect(downloadLabel({ ...release, architecture: undefined }, fr)).toBe(
       'Télécharger Chatvardage 1.4.2 pour Windows',
     );
-    expect(versionDownloadLabel(release)).toBe('Télécharger la version 1.4.2');
-    expect(versionDownloadName(release)).toBe('Télécharger la version 1.4.2 pour Windows (x64)');
-    expect(versionDownloadName({ ...release, architecture: undefined })).toBe(
+    expect(versionDownloadLabel(release, fr)).toBe('Télécharger la version 1.4.2');
+    expect(versionDownloadName(release, fr)).toBe(
+      'Télécharger la version 1.4.2 pour Windows (x64)',
+    );
+    expect(versionDownloadName({ ...release, architecture: undefined }, fr)).toBe(
       'Télécharger la version 1.4.2 pour Windows',
     );
-    expect(comingSoonLabel({ ...release, status: 'coming_soon' } as never)).toBe(
+    expect(comingSoonLabel({ ...release, status: 'coming_soon' } as never, fr)).toBe(
       'Bientôt disponible sur Windows',
     );
   });

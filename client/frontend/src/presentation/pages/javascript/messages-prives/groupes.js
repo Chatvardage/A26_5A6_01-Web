@@ -597,6 +597,7 @@
     discussion.hidden = true;
     if (statutConnexion) actionsDm?.append(statutConnexion);
     select('main').classList.remove('group-conversation-open');
+    void window.themeConversationPage?.actualiser();
   }
 
   function afficherPhoto() {
@@ -713,6 +714,7 @@
     statut.textContent = '';
     select('main').classList.add('group-conversation-open');
     discussion.hidden = false;
+    void window.themeConversationPage?.actualiser();
     if (statutConnexion) actionsGroupe?.append(statutConnexion);
     definirConversationActivePourNotifs(null);
     afficherIdentite(groupe);
@@ -1129,6 +1131,7 @@
     fermerDiscussion,
     creer: () => afficherCreation(),
     estOuvert: () => Boolean(selection),
+    idOuvert: () => selection?.id ?? null,
     totalNonLus: () =>
       groupes.reduce((total, groupe) => total + (groupe.nonLus ?? 0), 0),
     marquerLu: () => void marquerLu(),

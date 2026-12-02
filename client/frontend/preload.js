@@ -243,6 +243,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('serveurs:change', ecouteur);
     return () => ipcRenderer.removeListener('serveurs:change', ecouteur);
   },
+  onThemeConversationChange: (rappel) => {
+    const ecouteur = (_event, evenement) => rappel(evenement);
+    ipcRenderer.on('conversation:theme-change', ecouteur);
+    return () =>
+      ipcRenderer.removeListener('conversation:theme-change', ecouteur);
+  },
   onPresenceChange: (rappel) => {
     const ecouteur = (_event, presence) => rappel(presence);
     ipcRenderer.on('presence:change', ecouteur);
@@ -299,6 +305,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   obtenirTheme: () => ipcRenderer.invoke('theme:obtenir'),
   obtenirThemeComplet: () => ipcRenderer.invoke('theme:obtenir-complet'),
   obtenirCatalogueThemes: () => ipcRenderer.invoke('theme:catalogue'),
+  resoudreTheme: (theme, couleursPerso) =>
+    ipcRenderer.invoke('theme:resoudre', { theme, couleursPerso }),
   apercuTheme: (couleursPerso) =>
     ipcRenderer.invoke('theme:apercu', { couleursPerso }),
   definirTheme: (theme, couleursPerso) =>
@@ -422,6 +430,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('groupes:quitter', donnees),
   supprimerGroupePrive: (donnees) =>
     ipcRenderer.invoke('groupes:supprimer', donnees),
+  obtenirThemeConversation: (donnees) =>
+    ipcRenderer.invoke('conversation:theme-obtenir', donnees),
+  modifierThemeConversation: (donnees) =>
+    ipcRenderer.invoke('conversation:theme-modifier', donnees),
+  effacerThemeConversation: (donnees) =>
+    ipcRenderer.invoke('conversation:theme-effacer', donnees),
   sauvegarderHistoriqueDm: () => ipcRenderer.invoke('chiffrement:sauvegarder'),
   restaurerHistoriqueDm: (code) =>
     ipcRenderer.invoke('chiffrement:restaurer', { code }),

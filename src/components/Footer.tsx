@@ -1,19 +1,25 @@
-import { formatDate } from '../lib/format';
+import { formaterDate, remplir } from '../i18n';
+import { useLangue } from '../i18n/contexte';
+import { TexteRiche } from './TexteRiche';
 
 export function Footer({ updatedAt }: { updatedAt?: string }) {
+  const { langue, textes } = useLangue();
+  const [avant, apres] = textes.pied.miseAJour.split('{date}');
   return (
     <footer className="site-footer">
       <p>
-        Un problème avec Chatvardage ? Écrivez-nous à{' '}
-        <a href="mailto:chatvardage@outlook.com">chatvardage@outlook.com</a>.
+        <TexteRiche
+          texte={remplir(textes.pied.probleme, { courriel: 'chatvardage@outlook.com' })}
+        />
       </p>
       <p>
-        <a href="/guide-beta.html">Consulter le guide d’utilisation</a>
+        <a href="/guide-beta.html">{textes.pied.consulterGuide}</a>
       </p>
       {updatedAt && (
         <p>
-          Liste des versions mise à jour le{' '}
-          <time dateTime={updatedAt}>{formatDate(updatedAt)}</time>.
+          {avant}
+          <time dateTime={updatedAt}>{formaterDate(updatedAt, langue)}</time>
+          {apres}
         </p>
       )}
     </footer>

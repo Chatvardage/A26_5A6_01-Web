@@ -112,9 +112,9 @@ Hors de `src/` :
 - TypeScript strict, pas de `any` sans justification.
 - Composants fonctionnels et hooks uniquement.
 - Noms de fichiers : composants en `PascalCase.tsx`, utilitaires en `camelCase.ts`.
-- Textes de l'interface en **français** ; identifiants en anglais.
+- Textes de l'interface rédigés en **français** dans `src/i18n/textes/fr.ts`, puis traduits dans les 14 autres langues de l'application dans la même demande de fusion (même structure, mêmes marques `{…}` et `**…**`, vocabulaire de `client/frontend/src/i18n/translations.json`) ; une nouvelle phrase de `releases.json` s'ajoute à `installation` de chaque langue. Identifiants en anglais.
 - Pas de commentaires dans le code (comme dans le Mobile) : ce qui mérite une explication va dans le README, `RELEASING.md` ou ce fichier.
-- Dates affichées au format local (`Intl.DateTimeFormat('fr-CA')`), tailles en Mo/Go lisibles.
+- Dates et tailles au format de la langue affichée (`formaterDate`, `formaterTaille` de `src/i18n`, `Intl`).
 - Pas de dépendance ajoutée sans nécessité ; justifie-la dans le résumé ou la PR.
 
 ## Détection de plateforme

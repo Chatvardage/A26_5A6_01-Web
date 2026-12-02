@@ -39,12 +39,43 @@ export function texteSurAccent(jetons: Record<string, string>): string {
     : plusContraste(jetons.accent, ['#ffffff', '#000000']);
 }
 
+function melangerHex(couleur: string, fond: string, part: number): string {
+  const canal = (valeur: string, debut: number) =>
+    parseInt(valeur.slice(debut, debut + 2), 16);
+  return `#${[1, 3, 5]
+    .map((debut) =>
+      Math.round(
+        (canal(couleur, debut) * part + canal(fond, debut) * (100 - part)) / 100
+      )
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`;
+}
+
+export function opaciteIndication(
+  texte: string,
+  fond: string,
+  depart: number
+): number {
+  for (let part = depart; part < 100; part += 1) {
+    if (
+      contraste(melangerHex(texte, fond, part), fond) >=
+      CONTRASTE_TEXTE_SUR_ACCENT
+    ) {
+      return part;
+    }
+  }
+  return 100;
+}
+
 export function apparenceConnexion(complet: ThemeComplet): ApparenceConnexion {
   const { base } = complet;
   if (THEMES_DU_CSS.includes(complet.theme)) return { base, variables: {} };
   const j = complet.jetons as Record<string, string>;
   const clair = base === 'clair';
   const bouton = clair ? j.accentStrong : j.neutral;
+  const champ = clair ? j.surface : j.neutral;
   return {
     base,
     variables: {
@@ -52,14 +83,18 @@ export function apparenceConnexion(complet: ThemeComplet): ApparenceConnexion {
       '--card': clair ? j.rail : j.surface,
       '--slate': bouton,
       '--slate-hover': melanger(bouton, j.texte, 85),
-      '--input-bg': clair ? j.surface : j.neutral,
+      '--input-bg': champ,
       '--mint': j.accent,
       '--on-accent': texteSurAccent(j),
-      '--coral': j.danger,
+      '--coral': complet.variables['--danger-text'] ?? j.danger,
       '--muted': j.muted,
       '--text': j.texte,
       '--input-text': j.texte,
-      '--placeholder': melanger(j.texte, 'transparent', clair ? 55 : 85),
+      '--placeholder': melanger(
+        j.texte,
+        'transparent',
+        opaciteIndication(j.texte, champ, clair ? 55 : 85)
+      ),
       '--titlebar-bg': j.titlebar,
       '--titlebar-text': complet.variables['--titlebar-text'],
       '--titlebar-text-strong': j.texte,

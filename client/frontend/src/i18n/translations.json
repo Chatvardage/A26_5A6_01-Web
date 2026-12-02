@@ -251,7 +251,11 @@
       "ERR_COULEURS_PERSO_JETON_INCONNU": "Une des couleurs personnalisées n’existe pas.",
       "ERR_COULEURS_PERSO_COULEUR_INVALIDE": "Une couleur doit être au format #rrggbb.",
       "ERR_COULEURS_PERSO_TROP_GRAND": "Les couleurs personnalisées sont trop volumineuses.",
-      "ERR_FILTRE_INDISPONIBLE": "Ce filtre n’est pas disponible sur cet appareil : l’image est affichée sans filtre."
+      "ERR_FILTRE_INDISPONIBLE": "Ce filtre n’est pas disponible sur cet appareil : l’image est affichée sans filtre.",
+      "ERR_CONVERSATION_INTROUVABLE": "Cette conversation est introuvable, ou tu n’en fais plus partie.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Ce thème n’est pas valide.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Cette photo n’est pas acceptée : choisis une image JPEG, PNG ou WebP.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Cette photo est trop lourde : 1 Mo au plus."
     },
     "network": {
       "connected": "Connecté",
@@ -849,6 +853,19 @@
       "desktopStep5": "« Déconnecter l’assistant », dans la même section, ferme sa session à tout moment.",
       "download": "Télécharger l’app de bureau",
       "guide": "Ouvrir le guide"
+    },
+    "conversationTheme": {
+      "title": "Thème de la conversation",
+      "intro": "Tous les membres de cette conversation voient ce thème.",
+      "personal": "Mon thème personnel",
+      "saved": "Thème enregistré pour tous les membres.",
+      "loadError": "Impossible de charger le thème de cette conversation.",
+      "saveError": "Impossible d’enregistrer le thème. Réessaie.",
+      "sampleOther": "Salut, ça va ?",
+      "sampleSelf": "Très bien, merci !",
+      "photo": "Photo de fond",
+      "photoTooLarge": "Cette photo est trop lourde, même après compression. Choisis-en une autre.",
+      "photoInvalid": "Ce fichier n’est pas une image lisible (JPEG, PNG ou WebP)."
     }
   },
   "en": {
@@ -1103,7 +1120,11 @@
       "ERR_COULEURS_PERSO_JETON_INCONNU": "One of the custom colors does not exist.",
       "ERR_COULEURS_PERSO_COULEUR_INVALIDE": "A color must use the #rrggbb format.",
       "ERR_COULEURS_PERSO_TROP_GRAND": "The custom colors are too large.",
-      "ERR_FILTRE_INDISPONIBLE": "This filter is not available on this device: the image is shown without a filter."
+      "ERR_FILTRE_INDISPONIBLE": "This filter is not available on this device: the image is shown without a filter.",
+      "ERR_CONVERSATION_INTROUVABLE": "This conversation can't be found, or you're no longer a member.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "This theme isn't valid.",
+      "ERR_CONVERSATION_FOND_FORMAT": "This photo isn't accepted: pick a JPEG, PNG or WebP image.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "This photo is too large: 1 MB at most."
     },
     "network": {
       "connected": "Connected",
@@ -1701,6 +1722,19 @@
       "desktopStep5": "“Disconnect the assistant”, in the same section, closes its session at any time.",
       "download": "Download the desktop app",
       "guide": "Open the guide"
+    },
+    "conversationTheme": {
+      "title": "Conversation theme",
+      "intro": "Everyone in this conversation sees this theme.",
+      "personal": "My personal theme",
+      "saved": "Theme saved for all members.",
+      "loadError": "Couldn't load this conversation's theme.",
+      "saveError": "Couldn't save the theme. Please try again.",
+      "sampleOther": "Hi, how are you?",
+      "sampleSelf": "Great, thanks!",
+      "photo": "Background photo",
+      "photoTooLarge": "This photo is too large, even after compression. Please pick another one.",
+      "photoInvalid": "This file isn't a readable image (JPEG, PNG or WebP)."
     }
   },
   "es": {
@@ -1955,7 +1989,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Este filtro no está disponible en este dispositivo: la imagen se muestra sin filtro.",
       "ERR_TRANSCRIPTION_LIMITE": "Demasiadas transcripciones en poco tiempo. Espera un minuto e inténtalo de nuevo.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Este mensaje de voz no se puede transcribir (formato, duración o tamaño no admitidos).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "La transcripción no está disponible por ahora. El mensaje de voz se puede seguir escuchando; inténtalo más tarde."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "La transcripción no está disponible por ahora. El mensaje de voz se puede seguir escuchando; inténtalo más tarde.",
+      "ERR_CONVERSATION_INTROUVABLE": "No se encuentra esta conversación o ya no formas parte de ella.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Este tema no es válido.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Esta foto no se acepta: elige una imagen JPEG, PNG o WebP.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Esta foto pesa demasiado: 1 MB como máximo."
     },
     "network": {
       "connected": "Conectado",
@@ -2553,6 +2591,19 @@
       "desktopStep5": "«Desconectar el asistente», en la misma sección, cierra su sesión en cualquier momento.",
       "download": "Descargar la app de escritorio",
       "guide": "Abrir la guía"
+    },
+    "conversationTheme": {
+      "title": "Tema de la conversación",
+      "intro": "Todos los miembros de esta conversación ven este tema.",
+      "personal": "Mi tema personal",
+      "saved": "Tema guardado para todos los miembros.",
+      "loadError": "No se pudo cargar el tema de esta conversación.",
+      "saveError": "No se pudo guardar el tema. Inténtalo de nuevo.",
+      "sampleOther": "Hola, ¿qué tal?",
+      "sampleSelf": "¡Muy bien, gracias!",
+      "photo": "Foto de fondo",
+      "photoTooLarge": "Esta foto pesa demasiado, incluso comprimida. Elige otra.",
+      "photoInvalid": "Este archivo no es una imagen legible (JPEG, PNG o WebP)."
     }
   },
   "zh": {
@@ -2807,7 +2858,11 @@
       "ERR_FILTRE_INDISPONIBLE": "此设备不支持该滤镜：画面将不加滤镜显示。",
       "ERR_TRANSCRIPTION_LIMITE": "短时间内转写次数过多。请等待一分钟后重试。",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "无法转写这条语音消息（格式、时长或大小不受支持）。",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "转写功能暂时不可用。语音消息仍可播放，请稍后重试。"
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "转写功能暂时不可用。语音消息仍可播放，请稍后重试。",
+      "ERR_CONVERSATION_INTROUVABLE": "找不到此对话，或你已不在其中。",
+      "ERR_CONVERSATION_THEME_INVALIDE": "此主题无效。",
+      "ERR_CONVERSATION_FOND_FORMAT": "不接受这张照片：请选择 JPEG、PNG 或 WebP 图片。",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "这张照片太大：最大 1 MB。"
     },
     "network": {
       "connected": "已连接",
@@ -3405,6 +3460,19 @@
       "desktopStep5": "在同一部分中点击“断开助手”，可随时关闭它的会话。",
       "download": "下载桌面应用",
       "guide": "打开指南"
+    },
+    "conversationTheme": {
+      "title": "对话主题",
+      "intro": "这个对话的所有成员都会看到此主题。",
+      "personal": "我的个人主题",
+      "saved": "已为所有成员保存主题。",
+      "loadError": "无法加载此对话的主题。",
+      "saveError": "无法保存主题。请重试。",
+      "sampleOther": "嗨，你好吗？",
+      "sampleSelf": "很好，谢谢！",
+      "photo": "背景照片",
+      "photoTooLarge": "这张照片即使压缩后也太大了。请换一张。",
+      "photoInvalid": "此文件不是可读取的图片（JPEG、PNG 或 WebP）。"
     }
   },
   "ja": {
@@ -3659,7 +3727,11 @@
       "ERR_FILTRE_INDISPONIBLE": "この端末ではこのフィルターを使用できません。映像はフィルターなしで表示されます。",
       "ERR_TRANSCRIPTION_LIMITE": "短時間に文字起こしが多すぎます。1分ほど待ってからもう一度お試しください。",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "このボイスメッセージは文字起こしできません（形式、長さ、またはサイズが未対応です）。",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "現在、文字起こしは利用できません。ボイスメッセージは引き続き再生できます。しばらくしてからお試しください。"
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "現在、文字起こしは利用できません。ボイスメッセージは引き続き再生できます。しばらくしてからお試しください。",
+      "ERR_CONVERSATION_INTROUVABLE": "この会話が見つからないか、すでにメンバーではありません。",
+      "ERR_CONVERSATION_THEME_INVALIDE": "このテーマは無効です。",
+      "ERR_CONVERSATION_FOND_FORMAT": "この写真は使えません。JPEG、PNG、WebP の画像を選んでください。",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "この写真は大きすぎます。1 MB までです。"
     },
     "network": {
       "connected": "接続済み",
@@ -4257,6 +4329,19 @@
       "desktopStep5": "同じセクションの「アシスタントを切断」で、いつでもセッションを閉じられます。",
       "download": "デスクトップアプリをダウンロード",
       "guide": "ガイドを開く"
+    },
+    "conversationTheme": {
+      "title": "会話のテーマ",
+      "intro": "この会話のメンバー全員にこのテーマが表示されます。",
+      "personal": "自分のテーマ",
+      "saved": "全メンバー向けにテーマを保存しました。",
+      "loadError": "この会話のテーマを読み込めませんでした。",
+      "saveError": "テーマを保存できませんでした。もう一度お試しください。",
+      "sampleOther": "こんにちは、元気？",
+      "sampleSelf": "元気だよ、ありがとう！",
+      "photo": "背景写真",
+      "photoTooLarge": "この写真は圧縮しても大きすぎます。別の写真を選んでください。",
+      "photoInvalid": "このファイルは読み込める画像（JPEG、PNG、WebP）ではありません。"
     }
   },
   "pt-BR": {
@@ -4511,7 +4596,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Este filtro não está disponível neste dispositivo: a imagem aparece sem filtro.",
       "ERR_TRANSCRIPTION_LIMITE": "Transcrições demais em pouco tempo. Aguarde um minuto e tente novamente.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Esta mensagem de voz não pode ser transcrita (formato, duração ou tamanho não suportados).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "A transcrição não está disponível no momento. A mensagem de voz continua tocando; tente novamente mais tarde."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "A transcrição não está disponível no momento. A mensagem de voz continua tocando; tente novamente mais tarde.",
+      "ERR_CONVERSATION_INTROUVABLE": "Esta conversa não foi encontrada ou você não faz mais parte dela.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Este tema não é válido.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Esta foto não é aceita: escolha uma imagem JPEG, PNG ou WebP.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Esta foto é grande demais: 1 MB no máximo."
     },
     "network": {
       "connected": "Conectado",
@@ -5109,6 +5198,19 @@
       "desktopStep5": "“Desconectar o assistente”, na mesma seção, encerra a sessão dele a qualquer momento.",
       "download": "Baixar o app de desktop",
       "guide": "Abrir o guia"
+    },
+    "conversationTheme": {
+      "title": "Tema da conversa",
+      "intro": "Todos os membros desta conversa veem este tema.",
+      "personal": "Meu tema pessoal",
+      "saved": "Tema salvo para todos os membros.",
+      "loadError": "Não foi possível carregar o tema desta conversa.",
+      "saveError": "Não foi possível salvar o tema. Tente de novo.",
+      "sampleOther": "Oi, tudo bem?",
+      "sampleSelf": "Tudo ótimo, obrigado!",
+      "photo": "Foto de fundo",
+      "photoTooLarge": "Esta foto é grande demais, mesmo comprimida. Escolha outra.",
+      "photoInvalid": "Este arquivo não é uma imagem legível (JPEG, PNG ou WebP)."
     }
   },
   "de": {
@@ -5363,7 +5465,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Dieser Filter ist auf diesem Gerät nicht verfügbar: Das Bild wird ohne Filter angezeigt.",
       "ERR_TRANSCRIPTION_LIMITE": "Zu viele Transkriptionen in kurzer Zeit. Warte eine Minute und versuche es erneut.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Diese Sprachnachricht kann nicht transkribiert werden (Format, Dauer oder Größe nicht unterstützt).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "Die Transkription ist derzeit nicht verfügbar. Die Sprachnachricht lässt sich weiterhin abspielen; versuche es später erneut."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "Die Transkription ist derzeit nicht verfügbar. Die Sprachnachricht lässt sich weiterhin abspielen; versuche es später erneut.",
+      "ERR_CONVERSATION_INTROUVABLE": "Diese Unterhaltung wurde nicht gefunden, oder du gehörst nicht mehr dazu.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Dieses Design ist ungültig.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Dieses Foto wird nicht akzeptiert: Wähle ein JPEG-, PNG- oder WebP-Bild.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Dieses Foto ist zu groß: höchstens 1 MB."
     },
     "network": {
       "connected": "Verbunden",
@@ -5961,6 +6067,19 @@
       "desktopStep5": "„Assistenten trennen“ im selben Bereich schließt seine Sitzung jederzeit.",
       "download": "Desktop-App herunterladen",
       "guide": "Anleitung öffnen"
+    },
+    "conversationTheme": {
+      "title": "Design der Unterhaltung",
+      "intro": "Alle Mitglieder dieser Unterhaltung sehen dieses Design.",
+      "personal": "Mein persönliches Design",
+      "saved": "Design für alle Mitglieder gespeichert.",
+      "loadError": "Das Design dieser Unterhaltung konnte nicht geladen werden.",
+      "saveError": "Das Design konnte nicht gespeichert werden. Versuch es erneut.",
+      "sampleOther": "Hallo, wie geht’s?",
+      "sampleSelf": "Gut, danke!",
+      "photo": "Hintergrundfoto",
+      "photoTooLarge": "Dieses Foto ist selbst komprimiert zu groß. Wähle ein anderes.",
+      "photoInvalid": "Diese Datei ist kein lesbares Bild (JPEG, PNG oder WebP)."
     }
   },
   "it": {
@@ -6215,7 +6334,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Questo filtro non è disponibile su questo dispositivo: l'immagine viene mostrata senza filtro.",
       "ERR_TRANSCRIPTION_LIMITE": "Troppe trascrizioni in poco tempo. Attendi un minuto e riprova.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Questo messaggio vocale non può essere trascritto (formato, durata o dimensione non supportati).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "La trascrizione non è disponibile al momento. Il messaggio vocale resta riproducibile; riprova più tardi."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "La trascrizione non è disponibile al momento. Il messaggio vocale resta riproducibile; riprova più tardi.",
+      "ERR_CONVERSATION_INTROUVABLE": "Questa conversazione non è stata trovata, oppure non ne fai più parte.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Questo tema non è valido.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Questa foto non è accettata: scegli un'immagine JPEG, PNG o WebP.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Questa foto è troppo pesante: massimo 1 MB."
     },
     "network": {
       "connected": "Connesso",
@@ -6813,6 +6936,19 @@
       "desktopStep5": "«Scollega l'assistente», nella stessa sezione, chiude la sua sessione in qualsiasi momento.",
       "download": "Scarica l'app desktop",
       "guide": "Apri la guida"
+    },
+    "conversationTheme": {
+      "title": "Tema della conversazione",
+      "intro": "Tutti i membri di questa conversazione vedono questo tema.",
+      "personal": "Il mio tema personale",
+      "saved": "Tema salvato per tutti i membri.",
+      "loadError": "Impossibile caricare il tema di questa conversazione.",
+      "saveError": "Impossibile salvare il tema. Riprova.",
+      "sampleOther": "Ciao, come va?",
+      "sampleSelf": "Benissimo, grazie!",
+      "photo": "Foto di sfondo",
+      "photoTooLarge": "Questa foto è troppo pesante, anche dopo la compressione. Scegline un'altra.",
+      "photoInvalid": "Questo file non è un'immagine leggibile (JPEG, PNG o WebP)."
     }
   },
   "nl": {
@@ -7067,7 +7203,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Dit filter is niet beschikbaar op dit apparaat: het beeld wordt zonder filter getoond.",
       "ERR_TRANSCRIPTION_LIMITE": "Te veel transcripties in korte tijd. Wacht een minuut en probeer het opnieuw.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Dit spraakbericht kan niet worden getranscribeerd (formaat, duur of grootte wordt niet ondersteund).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "Transcriptie is momenteel niet beschikbaar. Het spraakbericht blijft afspeelbaar; probeer het later opnieuw."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "Transcriptie is momenteel niet beschikbaar. Het spraakbericht blijft afspeelbaar; probeer het later opnieuw.",
+      "ERR_CONVERSATION_INTROUVABLE": "Dit gesprek is niet gevonden, of je maakt er geen deel meer van uit.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Dit thema is niet geldig.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Deze foto wordt niet geaccepteerd: kies een JPEG-, PNG- of WebP-afbeelding.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Deze foto is te groot: maximaal 1 MB."
     },
     "network": {
       "connected": "Verbonden",
@@ -7665,6 +7805,19 @@
       "desktopStep5": "‘Assistent ontkoppelen’, in hetzelfde onderdeel, sluit zijn sessie op elk moment.",
       "download": "Desktop-app downloaden",
       "guide": "Handleiding openen"
+    },
+    "conversationTheme": {
+      "title": "Thema van het gesprek",
+      "intro": "Alle leden van dit gesprek zien dit thema.",
+      "personal": "Mijn persoonlijke thema",
+      "saved": "Thema opgeslagen voor alle leden.",
+      "loadError": "Kan het thema van dit gesprek niet laden.",
+      "saveError": "Kan het thema niet opslaan. Probeer het opnieuw.",
+      "sampleOther": "Hoi, hoe gaat het?",
+      "sampleSelf": "Goed, dank je!",
+      "photo": "Achtergrondfoto",
+      "photoTooLarge": "Deze foto is te groot, zelfs na compressie. Kies een andere.",
+      "photoInvalid": "Dit bestand is geen leesbare afbeelding (JPEG, PNG of WebP)."
     }
   },
   "ko": {
@@ -7919,7 +8072,11 @@
       "ERR_FILTRE_INDISPONIBLE": "이 기기에서는 이 필터를 사용할 수 없어요. 화면이 필터 없이 표시돼요.",
       "ERR_TRANSCRIPTION_LIMITE": "짧은 시간에 변환 요청이 너무 많습니다. 1분 후 다시 시도하세요.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "이 음성 메시지는 텍스트로 변환할 수 없습니다(지원하지 않는 형식, 길이 또는 크기).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "지금은 텍스트 변환을 사용할 수 없습니다. 음성 메시지는 계속 재생할 수 있으니 나중에 다시 시도하세요."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "지금은 텍스트 변환을 사용할 수 없습니다. 음성 메시지는 계속 재생할 수 있으니 나중에 다시 시도하세요.",
+      "ERR_CONVERSATION_INTROUVABLE": "이 대화를 찾을 수 없거나 더 이상 멤버가 아니에요.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "이 테마는 올바르지 않아요.",
+      "ERR_CONVERSATION_FOND_FORMAT": "이 사진은 사용할 수 없어요. JPEG, PNG 또는 WebP 이미지를 고르세요.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "이 사진은 너무 커요. 최대 1 MB예요."
     },
     "network": {
       "connected": "연결됨",
@@ -8517,6 +8674,19 @@
       "desktopStep5": "같은 섹션의 \"어시스턴트 연결 해제\"로 언제든지 세션을 닫을 수 있어요.",
       "download": "데스크톱 앱 다운로드",
       "guide": "가이드 열기"
+    },
+    "conversationTheme": {
+      "title": "대화 테마",
+      "intro": "이 대화의 모든 멤버에게 이 테마가 보여요.",
+      "personal": "내 개인 테마",
+      "saved": "모든 멤버를 위해 테마를 저장했어요.",
+      "loadError": "이 대화의 테마를 불러올 수 없어요.",
+      "saveError": "테마를 저장할 수 없어요. 다시 시도하세요.",
+      "sampleOther": "안녕, 잘 지내?",
+      "sampleSelf": "잘 지내, 고마워!",
+      "photo": "배경 사진",
+      "photoTooLarge": "이 사진은 압축해도 너무 커요. 다른 사진을 골라 주세요.",
+      "photoInvalid": "이 파일은 읽을 수 있는 이미지(JPEG, PNG, WebP)가 아니에요."
     }
   },
   "ru": {
@@ -8771,7 +8941,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Этот фильтр недоступен на этом устройстве: изображение показывается без фильтра.",
       "ERR_TRANSCRIPTION_LIMITE": "Слишком много расшифровок за короткое время. Подождите минуту и повторите попытку.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Это голосовое сообщение нельзя расшифровать (неподдерживаемый формат, длительность или размер).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "Расшифровка сейчас недоступна. Голосовое сообщение по-прежнему можно прослушать; повторите попытку позже."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "Расшифровка сейчас недоступна. Голосовое сообщение по-прежнему можно прослушать; повторите попытку позже.",
+      "ERR_CONVERSATION_INTROUVABLE": "Эта беседа не найдена, или ты больше не её участник.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Эта тема недействительна.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Это фото не принимается: выбери изображение JPEG, PNG или WebP.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Это фото слишком большое: не более 1 МБ."
     },
     "network": {
       "connected": "Подключено",
@@ -9369,6 +9543,19 @@
       "desktopStep5": "«Отключить ассистента» в том же разделе в любой момент закрывает его сеанс.",
       "download": "Скачать настольное приложение",
       "guide": "Открыть руководство"
+    },
+    "conversationTheme": {
+      "title": "Тема беседы",
+      "intro": "Все участники этой беседы видят эту тему.",
+      "personal": "Моя личная тема",
+      "saved": "Тема сохранена для всех участников.",
+      "loadError": "Не удалось загрузить тему этой беседы.",
+      "saveError": "Не удалось сохранить тему. Попробуй ещё раз.",
+      "sampleOther": "Привет, как дела?",
+      "sampleSelf": "Отлично, спасибо!",
+      "photo": "Фоновое фото",
+      "photoTooLarge": "Это фото слишком большое даже после сжатия. Выбери другое.",
+      "photoInvalid": "Этот файл не является читаемым изображением (JPEG, PNG или WebP)."
     }
   },
   "hi": {
@@ -9623,7 +9810,11 @@
       "ERR_FILTRE_INDISPONIBLE": "यह फ़िल्टर इस डिवाइस पर उपलब्ध नहीं है: तस्वीर बिना फ़िल्टर के दिखाई जा रही है।",
       "ERR_TRANSCRIPTION_LIMITE": "कम समय में बहुत ज़्यादा लिप्यंतरण हो गए। एक मिनट रुककर फिर से कोशिश करें।",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "इस वॉइस संदेश का लिप्यंतरण नहीं किया जा सकता (फ़ॉर्मैट, अवधि या आकार समर्थित नहीं है)।",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "लिप्यंतरण अभी उपलब्ध नहीं है। वॉइस संदेश अब भी चलाया जा सकता है; कृपया बाद में फिर कोशिश करें।"
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "लिप्यंतरण अभी उपलब्ध नहीं है। वॉइस संदेश अब भी चलाया जा सकता है; कृपया बाद में फिर कोशिश करें।",
+      "ERR_CONVERSATION_INTROUVABLE": "यह बातचीत नहीं मिली, या अब तुम इसके सदस्य नहीं हो।",
+      "ERR_CONVERSATION_THEME_INVALIDE": "यह थीम मान्य नहीं है।",
+      "ERR_CONVERSATION_FOND_FORMAT": "यह फ़ोटो स्वीकार नहीं है: JPEG, PNG या WebP छवि चुनो।",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "यह फ़ोटो बहुत बड़ी है: अधिकतम 1 MB।"
     },
     "network": {
       "connected": "जुड़ा हुआ",
@@ -10221,6 +10412,19 @@
       "desktopStep5": "उसी हिस्से में “सहायक हटाएँ” से उसका सेशन कभी भी बंद किया जा सकता है।",
       "download": "डेस्कटॉप ऐप डाउनलोड करें",
       "guide": "गाइड खोलें"
+    },
+    "conversationTheme": {
+      "title": "बातचीत की थीम",
+      "intro": "इस बातचीत के सभी सदस्य यह थीम देखते हैं।",
+      "personal": "मेरी निजी थीम",
+      "saved": "सभी सदस्यों के लिए थीम सहेजी गई।",
+      "loadError": "इस बातचीत की थीम लोड नहीं हो सकी।",
+      "saveError": "थीम सहेजी नहीं जा सकी। फिर से कोशिश करो।",
+      "sampleOther": "नमस्ते, कैसे हो?",
+      "sampleSelf": "बहुत बढ़िया, धन्यवाद!",
+      "photo": "पृष्ठभूमि फ़ोटो",
+      "photoTooLarge": "यह फ़ोटो संपीड़न के बाद भी बहुत बड़ी है। कोई दूसरी चुनो।",
+      "photoInvalid": "यह फ़ाइल पढ़ने योग्य छवि (JPEG, PNG या WebP) नहीं है।"
     }
   },
   "tr": {
@@ -10475,7 +10679,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Bu filtre bu cihazda kullanılamıyor: görüntü filtresiz gösteriliyor.",
       "ERR_TRANSCRIPTION_LIMITE": "Kısa sürede çok fazla yazıya dökme isteği yapıldı. Bir dakika bekleyip tekrar dene.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Bu sesli mesaj yazıya dökülemiyor (desteklenmeyen biçim, süre veya boyut).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "Yazıya dökme şu anda kullanılamıyor. Sesli mesaj yine de oynatılabilir; daha sonra tekrar dene."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "Yazıya dökme şu anda kullanılamıyor. Sesli mesaj yine de oynatılabilir; daha sonra tekrar dene.",
+      "ERR_CONVERSATION_INTROUVABLE": "Bu sohbet bulunamadı veya artık üyesi değilsin.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Bu tema geçerli değil.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Bu fotoğraf kabul edilmiyor: JPEG, PNG veya WebP görseli seç.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Bu fotoğraf çok büyük: en fazla 1 MB."
     },
     "network": {
       "connected": "Bağlı",
@@ -11073,6 +11281,19 @@
       "desktopStep5": "Aynı bölümdeki “Asistanın bağlantısını kes”, oturumunu istediğin an kapatır.",
       "download": "Masaüstü uygulamasını indir",
       "guide": "Kılavuzu aç"
+    },
+    "conversationTheme": {
+      "title": "Sohbet teması",
+      "intro": "Bu sohbetteki tüm üyeler bu temayı görür.",
+      "personal": "Kişisel temam",
+      "saved": "Tema tüm üyeler için kaydedildi.",
+      "loadError": "Bu sohbetin teması yüklenemedi.",
+      "saveError": "Tema kaydedilemedi. Tekrar dene.",
+      "sampleOther": "Selam, nasılsın?",
+      "sampleSelf": "Çok iyi, teşekkürler!",
+      "photo": "Arka plan fotoğrafı",
+      "photoTooLarge": "Bu fotoğraf sıkıştırıldıktan sonra bile çok büyük. Başka bir tane seç.",
+      "photoInvalid": "Bu dosya okunabilir bir görsel (JPEG, PNG veya WebP) değil."
     }
   },
   "pl": {
@@ -11327,7 +11548,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Ten filtr nie jest dostępny na tym urządzeniu: obraz jest wyświetlany bez filtra.",
       "ERR_TRANSCRIPTION_LIMITE": "Zbyt wiele transkrypcji w krótkim czasie. Poczekaj minutę i spróbuj ponownie.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Tej wiadomości głosowej nie można transkrybować (nieobsługiwany format, czas trwania lub rozmiar).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "Transkrypcja jest obecnie niedostępna. Wiadomość głosową nadal można odtworzyć; spróbuj ponownie później."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "Transkrypcja jest obecnie niedostępna. Wiadomość głosową nadal można odtworzyć; spróbuj ponownie później.",
+      "ERR_CONVERSATION_INTROUVABLE": "Nie znaleziono tej rozmowy albo już w niej nie jesteś.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Ten motyw jest nieprawidłowy.",
+      "ERR_CONVERSATION_FOND_FORMAT": "To zdjęcie nie jest akceptowane: wybierz obraz JPEG, PNG lub WebP.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "To zdjęcie jest za duże: maksymalnie 1 MB."
     },
     "network": {
       "connected": "Połączono",
@@ -11925,6 +12150,19 @@
       "desktopStep5": "„Odłącz asystenta” w tej samej sekcji zamyka jego sesję w dowolnej chwili.",
       "download": "Pobierz aplikację na komputer",
       "guide": "Otwórz przewodnik"
+    },
+    "conversationTheme": {
+      "title": "Motyw rozmowy",
+      "intro": "Wszyscy uczestnicy tej rozmowy widzą ten motyw.",
+      "personal": "Mój motyw osobisty",
+      "saved": "Motyw zapisany dla wszystkich uczestników.",
+      "loadError": "Nie udało się wczytać motywu tej rozmowy.",
+      "saveError": "Nie udało się zapisać motywu. Spróbuj ponownie.",
+      "sampleOther": "Cześć, co słychać?",
+      "sampleSelf": "Świetnie, dzięki!",
+      "photo": "Zdjęcie w tle",
+      "photoTooLarge": "To zdjęcie jest za duże nawet po kompresji. Wybierz inne.",
+      "photoInvalid": "Ten plik nie jest czytelnym obrazem (JPEG, PNG lub WebP)."
     }
   },
   "vi": {
@@ -12179,7 +12417,11 @@
       "ERR_FILTRE_INDISPONIBLE": "Bộ lọc này không khả dụng trên thiết bị này: hình ảnh được hiển thị không có bộ lọc.",
       "ERR_TRANSCRIPTION_LIMITE": "Quá nhiều yêu cầu chuyển văn bản trong thời gian ngắn. Hãy đợi một phút rồi thử lại.",
       "ERR_TRANSCRIPTION_AUDIO_INVALIDE": "Không thể chuyển tin nhắn thoại này thành văn bản (định dạng, thời lượng hoặc dung lượng không được hỗ trợ).",
-      "ERR_TRANSCRIPTION_INDISPONIBLE": "Hiện chưa thể chuyển thành văn bản. Bạn vẫn có thể nghe tin nhắn thoại; hãy thử lại sau."
+      "ERR_TRANSCRIPTION_INDISPONIBLE": "Hiện chưa thể chuyển thành văn bản. Bạn vẫn có thể nghe tin nhắn thoại; hãy thử lại sau.",
+      "ERR_CONVERSATION_INTROUVABLE": "Không tìm thấy cuộc trò chuyện này, hoặc bạn không còn trong đó.",
+      "ERR_CONVERSATION_THEME_INVALIDE": "Giao diện này không hợp lệ.",
+      "ERR_CONVERSATION_FOND_FORMAT": "Ảnh này không được chấp nhận: hãy chọn ảnh JPEG, PNG hoặc WebP.",
+      "ERR_CONVERSATION_FOND_TROP_GRAND": "Ảnh này quá nặng: tối đa 1 MB."
     },
     "network": {
       "connected": "Đã kết nối",
@@ -12777,6 +13019,19 @@
       "desktopStep5": "“Ngắt kết nối trợ lý”, trong cùng mục, đóng phiên của nó bất cứ lúc nào.",
       "download": "Tải ứng dụng máy tính",
       "guide": "Mở hướng dẫn"
+    },
+    "conversationTheme": {
+      "title": "Giao diện cuộc trò chuyện",
+      "intro": "Mọi thành viên trong cuộc trò chuyện này đều thấy giao diện này.",
+      "personal": "Giao diện cá nhân của tôi",
+      "saved": "Đã lưu giao diện cho tất cả thành viên.",
+      "loadError": "Không thể tải giao diện của cuộc trò chuyện này.",
+      "saveError": "Không thể lưu giao diện. Hãy thử lại.",
+      "sampleOther": "Chào bạn, bạn khỏe không?",
+      "sampleSelf": "Tuyệt lắm, cảm ơn!",
+      "photo": "Ảnh nền",
+      "photoTooLarge": "Ảnh này quá nặng, kể cả sau khi nén. Hãy chọn ảnh khác.",
+      "photoInvalid": "Tệp này không phải là ảnh đọc được (JPEG, PNG hoặc WebP)."
     }
   }
 }
