@@ -186,7 +186,7 @@ Au premier lancement, un message de bienvenue vous présente l'application. Voic
 - Dans un message privé ou un groupe, le bouton **Thème de la conversation** de l'en-tête choisit une palette, des couleurs personnalisées ou une photo de fond.
 - Tous les membres voient ce thème, qui change en direct chez eux.
 - Sous la photo, **Cadrage de la photo** règle sa position et son agrandissement : curseurs sur ordinateur, glisser et pincer sur téléphone. **Recentrer** la remet au centre.
-- **Par défaut (thème de l'app)** retire le thème de la conversation.
+- **Par défaut (thème de l'app)** retire les couleurs de la conversation ; **Retirer la photo** retire sa photo.
 
 ### Retrouver un message
 

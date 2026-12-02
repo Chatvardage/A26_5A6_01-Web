@@ -201,7 +201,7 @@ const nl: Textes = {
           {
             type: 'p',
             texte:
-              'In een privébericht of groep kies je met de knop “Thema van het gesprek” bovenaan een palet, eigen kleuren of een achtergrondfoto. Op de computer stel je met de schuifregelaars van “Uitsnede van de foto” de positie en vergroting in; op de telefoon sleep en knijp je in de foto. Alle leden zien dit thema en het verandert bij hen meteen mee; “Standaard (thema van de app)” haalt het weg.',
+              'In een privébericht of groep kies je met de knop “Thema van het gesprek” bovenaan een palet, eigen kleuren of een achtergrondfoto. Op de computer stel je met de schuifregelaars van “Uitsnede van de foto” de positie en vergroting in; op de telefoon sleep en knijp je in de foto. Alle leden zien dit thema en het verandert bij hen meteen mee; “Standaard (thema van de app)” haalt de kleuren weg en “Foto verwijderen” de foto.',
           },
           { type: 'h3', texte: 'Een bericht beantwoorden' },
           {

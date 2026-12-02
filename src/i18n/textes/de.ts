@@ -203,7 +203,7 @@ const de: Textes = {
           {
             type: 'p',
             texte:
-              'In einer Direktnachricht oder Gruppe wählst du mit der Schaltfläche „Design der Unterhaltung“ in der Kopfzeile eine Palette, eigene Farben oder ein Hintergrundfoto. Am Computer stellen die Regler unter „Bildausschnitt“ Position und Vergrößerung ein; am Handy ziehst du das Foto und zoomst mit zwei Fingern. Alle Mitglieder sehen dieses Design, und es ändert sich bei ihnen sofort; „Standard (Design der App)“ entfernt es.',
+              'In einer Direktnachricht oder Gruppe wählst du mit der Schaltfläche „Design der Unterhaltung“ in der Kopfzeile eine Palette, eigene Farben oder ein Hintergrundfoto. Am Computer stellen die Regler unter „Bildausschnitt“ Position und Vergrößerung ein; am Handy ziehst du das Foto und zoomst mit zwei Fingern. Alle Mitglieder sehen dieses Design, und es ändert sich bei ihnen sofort; „Standard (Design der App)“ entfernt die Farben und „Foto entfernen“ das Foto.',
           },
           { type: 'h3', texte: 'Auf eine Nachricht antworten' },
           {
