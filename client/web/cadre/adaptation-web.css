@@ -9,8 +9,21 @@
 }
 
 :root.web .app-titlebar-controls {
+  flex-shrink: 0;
   align-items: center;
   margin-right: 0;
+}
+
+:root.web .app-titlebar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root.web .app-titlebar-menu,
+:root.web .app-titlebar-appel {
+  flex-shrink: 0;
 }
 
 .app-titlebar-telecharger {
