@@ -110,4 +110,4 @@ Critères de la proposition, appliqués au client web :
 
 ## 5. Questions
 
-Les questions sur la fonctionnalité se posent sur les issues du Contrôle 6 dans Room-Service ([1/9](https://github.com/Chatvardage/A26_5A6_01-Room-Service/issues/40) à [10/10](https://github.com/Chatvardage/A26_5A6_01-Room-Service/issues/67)).
+Les questions sur la fonctionnalité se posent sur les issues du Contrôle 6 dans Room-Service (du cadrage, [#40](https://github.com/Chatvardage/A26_5A6_01-Room-Service/issues/40), à la remise, [#67](https://github.com/Chatvardage/A26_5A6_01-Room-Service/issues/67)).
