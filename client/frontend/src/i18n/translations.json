@@ -870,7 +870,9 @@
       "framingX": "Position horizontale",
       "framingY": "Position verticale",
       "framingZoom": "Agrandissement",
-      "framingReset": "Recentrer"
+      "framingReset": "Recentrer",
+      "framingHint": "Glisse la photo avec la souris pour la déplacer et utilise la molette pour zoomer.",
+      "transparent": "Transparent"
     }
   },
   "en": {
@@ -1744,7 +1746,9 @@
       "framingX": "Horizontal position",
       "framingY": "Vertical position",
       "framingZoom": "Zoom",
-      "framingReset": "Re-center"
+      "framingReset": "Re-center",
+      "framingHint": "Drag the photo with the mouse to move it and use the wheel to zoom.",
+      "transparent": "Transparent"
     }
   },
   "es": {
@@ -2618,7 +2622,9 @@
       "framingX": "Posición horizontal",
       "framingY": "Posición vertical",
       "framingZoom": "Ampliación",
-      "framingReset": "Centrar"
+      "framingReset": "Centrar",
+      "framingHint": "Arrastra la foto con el ratón para moverla y usa la rueda para ampliar.",
+      "transparent": "Transparente"
     }
   },
   "zh": {
@@ -3492,7 +3498,9 @@
       "framingX": "水平位置",
       "framingY": "垂直位置",
       "framingZoom": "放大",
-      "framingReset": "居中"
+      "framingReset": "居中",
+      "framingHint": "用鼠标拖动照片可移动位置，滚动滚轮可缩放。",
+      "transparent": "透明"
     }
   },
   "ja": {
@@ -4366,7 +4374,9 @@
       "framingX": "水平位置",
       "framingY": "垂直位置",
       "framingZoom": "拡大",
-      "framingReset": "中央に戻す"
+      "framingReset": "中央に戻す",
+      "framingHint": "マウスで写真をドラッグして動かし、ホイールで拡大します。",
+      "transparent": "透明"
     }
   },
   "pt-BR": {
@@ -5240,7 +5250,9 @@
       "framingX": "Posição horizontal",
       "framingY": "Posição vertical",
       "framingZoom": "Ampliação",
-      "framingReset": "Centralizar"
+      "framingReset": "Centralizar",
+      "framingHint": "Arraste a foto com o mouse para movê-la e use a roda para ampliar.",
+      "transparent": "Transparente"
     }
   },
   "de": {
@@ -6114,7 +6126,9 @@
       "framingX": "Horizontale Position",
       "framingY": "Vertikale Position",
       "framingZoom": "Vergrößerung",
-      "framingReset": "Zentrieren"
+      "framingReset": "Zentrieren",
+      "framingHint": "Zieh das Foto mit der Maus, um es zu verschieben, und zoome mit dem Mausrad.",
+      "transparent": "Transparent"
     }
   },
   "it": {
@@ -6988,7 +7002,9 @@
       "framingX": "Posizione orizzontale",
       "framingY": "Posizione verticale",
       "framingZoom": "Ingrandimento",
-      "framingReset": "Centra"
+      "framingReset": "Centra",
+      "framingHint": "Trascina la foto con il mouse per spostarla e usa la rotellina per ingrandire.",
+      "transparent": "Trasparente"
     }
   },
   "nl": {
@@ -7862,7 +7878,9 @@
       "framingX": "Horizontale positie",
       "framingY": "Verticale positie",
       "framingZoom": "Vergroting",
-      "framingReset": "Centreren"
+      "framingReset": "Centreren",
+      "framingHint": "Sleep de foto met de muis om hem te verplaatsen en zoom met het scrollwiel.",
+      "transparent": "Transparant"
     }
   },
   "ko": {
@@ -8736,7 +8754,9 @@
       "framingX": "가로 위치",
       "framingY": "세로 위치",
       "framingZoom": "확대",
-      "framingReset": "가운데로"
+      "framingReset": "가운데로",
+      "framingHint": "마우스로 사진을 끌어 위치를 옮기고 휠로 확대하세요.",
+      "transparent": "투명"
     }
   },
   "ru": {
@@ -9610,7 +9630,9 @@
       "framingX": "Положение по горизонтали",
       "framingY": "Положение по вертикали",
       "framingZoom": "Увеличение",
-      "framingReset": "По центру"
+      "framingReset": "По центру",
+      "framingHint": "Перетаскивай фото мышью, чтобы сдвинуть его, и крути колёсико, чтобы увеличить.",
+      "transparent": "Прозрачный"
     }
   },
   "hi": {
@@ -10484,7 +10506,9 @@
       "framingX": "क्षैतिज स्थिति",
       "framingY": "ऊर्ध्वाधर स्थिति",
       "framingZoom": "ज़ूम",
-      "framingReset": "बीच में लाओ"
+      "framingReset": "बीच में लाओ",
+      "framingHint": "फ़ोटो को माउस से खींचकर हिलाओ और ज़ूम करने के लिए व्हील घुमाओ।",
+      "transparent": "पारदर्शी"
     }
   },
   "tr": {
@@ -11358,7 +11382,9 @@
       "framingX": "Yatay konum",
       "framingY": "Dikey konum",
       "framingZoom": "Yakınlaştırma",
-      "framingReset": "Ortala"
+      "framingReset": "Ortala",
+      "framingHint": "Fotoğrafı fareyle sürükleyerek taşı, tekerlekle yakınlaştır.",
+      "transparent": "Şeffaf"
     }
   },
   "pl": {
@@ -12232,7 +12258,9 @@
       "framingX": "Położenie poziome",
       "framingY": "Położenie pionowe",
       "framingZoom": "Powiększenie",
-      "framingReset": "Wyśrodkuj"
+      "framingReset": "Wyśrodkuj",
+      "framingHint": "Przeciągnij zdjęcie myszą, aby je przesunąć, i użyj kółka, aby powiększyć.",
+      "transparent": "Przezroczysty"
     }
   },
   "vi": {
@@ -13106,7 +13134,9 @@
       "framingX": "Vị trí ngang",
       "framingY": "Vị trí dọc",
       "framingZoom": "Phóng to",
-      "framingReset": "Căn giữa"
+      "framingReset": "Căn giữa",
+      "framingHint": "Dùng chuột kéo ảnh để di chuyển và lăn chuột để phóng to.",
+      "transparent": "Trong suốt"
     }
   }
 }

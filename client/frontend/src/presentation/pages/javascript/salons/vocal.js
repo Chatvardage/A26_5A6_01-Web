@@ -355,7 +355,10 @@ function servirNouveauxParticipants() {
       await synchroniserCleVocale().catch(() => planifierRelanceCles());
       return;
     }
-    if (!vocal.chiffrement?.cle) return;
+    if (!vocal.chiffrement?.cle) {
+      await renouvelerCleVocale();
+      return;
+    }
     const attente = participantsAvecCle().filter(
       (participant) =>
         !estLocal(participant) &&
@@ -371,12 +374,16 @@ function faireTournerCleVocale() {
       await synchroniserCleVocale().catch(() => planifierRelanceCles());
       return;
     }
-    const cleSalon = nouvelleCleVocale(vocal.chiffrement.cle?.index);
-    vocal.chiffrement.cle = cleSalon;
-    vocal.chiffrement.servis.clear();
-    await appliquerCleVocale(cleSalon, vocal.salle.localParticipant.identity);
-    await envoyerCleVocaleOuRelancer(participantsAvecCle());
+    await renouvelerCleVocale();
   });
+}
+
+async function renouvelerCleVocale() {
+  const cleSalon = nouvelleCleVocale(vocal.chiffrement.cle?.index);
+  vocal.chiffrement.cle = cleSalon;
+  vocal.chiffrement.servis.clear();
+  await appliquerCleVocale(cleSalon, vocal.salle.localParticipant.identity);
+  await envoyerCleVocaleOuRelancer(participantsAvecCle());
 }
 
 async function ouvrirEnveloppeVocale(message, participant) {

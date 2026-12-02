@@ -49,6 +49,7 @@ module.exports = {
     couleursPerso,
     fond,
     fondCadrage,
+    fondTransparent,
   }) {
     const cible = { type, id };
     const corps = {};
@@ -56,6 +57,9 @@ module.exports = {
     if (couleursPerso !== undefined) corps.couleursPerso = couleursPerso;
     if (fond !== undefined) corps.fond = fond;
     if (fondCadrage !== undefined) corps.fondCadrage = fondCadrage;
+    if (fondTransparent !== undefined) {
+      corps.fondTransparent = fondTransparent;
+    }
     const resultat = await this.appelHttp(cheminTheme(cible), {
       methode: 'PATCH',
       corps,

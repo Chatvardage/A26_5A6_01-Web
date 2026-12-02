@@ -24,6 +24,7 @@
       couleurs,
       fond: typeof serveur?.fond === 'string' ? serveur.fond : null,
       cadrage: cadrageValide(serveur?.fondCadrage),
+      transparent: serveur?.fondTransparent === true,
       mode: SelecteurThemes().modeDuTheme(theme ?? 'sombre', couleurs),
     };
   }
@@ -62,7 +63,23 @@
   }
 
   function choisirFond(etat, fond) {
-    return { ...etat, fond, cadrage: null };
+    return {
+      ...etat,
+      fond,
+      cadrage: null,
+      transparent: Boolean(fond) && Boolean(etat.transparent),
+    };
+  }
+
+  function parDefaut(etat) {
+    return {
+      ...etat,
+      theme: null,
+      couleurs: null,
+      fond: null,
+      cadrage: null,
+      transparent: false,
+    };
   }
 
   function choisirCadrage(etat, changement) {
@@ -121,11 +138,45 @@
     ) {
       envoi.couleursPerso = Editeur().couleursPerso(etat.couleurs);
     }
+    if (!etat.couleurs && depart.couleurs) envoi.couleursPerso = null;
     if (etat.fond !== depart.fond) envoi.fond = etat.fond;
+    if (Boolean(etat.transparent) !== Boolean(depart.transparent)) {
+      envoi.fondTransparent = Boolean(etat.transparent);
+    }
     if (!sontCadragesEgaux(etat.cadrage, depart.cadrage)) {
       envoi.fondCadrage = etat.cadrage;
     }
     return envoi;
+  }
+
+  function deplacerCadrage(depart, dx, dy, cadre, image) {
+    const courant = depart ?? CADRAGE_CENTRE;
+    if (!image?.largeur || !image?.hauteur) return courant;
+    const echelle = Math.max(
+      cadre.largeur / image.largeur,
+      cadre.hauteur / image.hauteur
+    );
+    const resteX = courant.zoom * image.largeur * echelle - cadre.largeur;
+    const resteY = courant.zoom * image.hauteur * echelle - cadre.hauteur;
+    const borne = (valeur) => Math.min(100, Math.max(0, valeur));
+    return {
+      x: resteX > 0.5 ? borne(courant.x - (dx / resteX) * 100) : courant.x,
+      y: resteY > 0.5 ? borne(courant.y - (dy / resteY) * 100) : courant.y,
+      zoom: courant.zoom,
+    };
+  }
+
+  function mesurerImage(document, url) {
+    return new Promise((resolu) => {
+      const image = new document.defaultView.Image();
+      image.onload = () =>
+        resolu({
+          largeur: image.naturalWidth,
+          hauteur: image.naturalHeight,
+        });
+      image.onerror = () => resolu(null);
+      image.src = url;
+    });
   }
 
   function appliquer(element, complet) {
@@ -141,7 +192,7 @@
     variablesPosees.set(element, posees);
   }
 
-  function appliquerFond(element, fond, cadrage = null) {
+  function appliquerFond(element, fond, cadrage = null, transparent = false) {
     const sure = urlFond(fond);
     if (!sure) {
       retirerFond(element);
@@ -153,6 +204,8 @@
     element.style.setProperty('--fond-y', `${y}%`);
     element.style.setProperty('--fond-zoom', String(zoom));
     element.dataset.fond = 'oui';
+    if (transparent === true) element.dataset.fondTransparent = 'oui';
+    else delete element.dataset.fondTransparent;
     return true;
   }
 
@@ -166,6 +219,7 @@
       element.style.removeProperty(variable);
     }
     delete element.dataset.fond;
+    delete element.dataset.fondTransparent;
   }
 
   function retirer(element) {
@@ -194,6 +248,7 @@
       messageErreur,
       surEnregistre,
       surFermer,
+      formeZone,
     } = options;
     const document = conteneur.ownerDocument;
     let catalogue = [];
@@ -202,6 +257,8 @@
     let numero = 0;
     let occupe = false;
     let photoEnCours = false;
+    let mesure = { url: null, taille: null };
+    let glisse = null;
     let pret = false;
 
     const racine = creer(document, 'div', 'theme-conv');
@@ -228,6 +285,26 @@
     });
     groupeMode.prepend(legendeMode);
     const grille = creer(document, 'div', 'theme-grid theme-conv-grille');
+    const carteTransparent = creer(
+      document,
+      'label',
+      'choice-card theme-card theme-conv-transparent'
+    );
+    const choixTransparent = creer(document, 'input');
+    choixTransparent.type = 'checkbox';
+    choixTransparent.name = 'theme-conv-transparent';
+    const apercuTransparent = creer(
+      document,
+      'span',
+      'theme-preview theme-preview--transparent'
+    );
+    apercuTransparent.setAttribute('aria-hidden', 'true');
+    const titreTransparent = creer(document, 'span', 'choice-title');
+    carteTransparent.append(
+      choixTransparent,
+      apercuTransparent,
+      titreTransparent
+    );
     const zoneCouleurs = creer(document, 'div', 'theme-conv-couleurs');
     const titreCouleurs = creer(document, 'h3');
     const champsCouleurs = Editeur().JETONS_SIMPLES.map((id) => {
@@ -243,8 +320,10 @@
     zoneCouleurs.prepend(titreCouleurs);
     const zonePhoto = creer(document, 'div', 'theme-conv-photo');
     const titrePhoto = creer(document, 'h3');
-    const vignette = creer(document, 'div', 'theme-conv-vignette');
-    vignette.setAttribute('aria-hidden', 'true');
+    const cadre = creer(document, 'div', 'theme-conv-cadre');
+    cadre.tabIndex = 0;
+    cadre.setAttribute('role', 'group');
+    const aide = creer(document, 'p', 'theme-conv-aide');
     const choisirPhoto = creer(document, 'button', 'secondary-button');
     choisirPhoto.type = 'button';
     const retirerPhoto = creer(document, 'button', 'secondary-button');
@@ -274,11 +353,10 @@
     });
     const recentrer = creer(document, 'button', 'secondary-button');
     recentrer.type = 'button';
-    zoneCadrage.prepend(titreCadrage);
+    zoneCadrage.prepend(titreCadrage, cadre, aide);
     zoneCadrage.append(recentrer);
     zonePhoto.append(
       titrePhoto,
-      vignette,
       choisirPhoto,
       retirerPhoto,
       fichier,
@@ -326,6 +404,8 @@
       choisirPhoto.textContent = t('privateGroups.choosePhoto');
       retirerPhoto.textContent = t('privateGroups.removePhoto');
       titreCadrage.textContent = t('conversationTheme.framing');
+      cadre.setAttribute('aria-label', t('conversationTheme.framing'));
+      aide.textContent = t('conversationTheme.framingHint');
       recentrer.textContent = t('conversationTheme.framingReset');
       for (const { texte, cleTexte } of reglages) {
         texte.textContent = t(`conversationTheme.${cleTexte}`);
@@ -340,7 +420,7 @@
 
     function rendre() {
       textes();
-      choixPerso.checked = etat.theme === null;
+      choixPerso.checked = etat.theme === null && !etat.fond;
       for (const { entree, mode } of choixMode) {
         entree.checked = etat.mode === mode;
         entree.disabled = !pret || occupe;
@@ -352,6 +432,15 @@
         themeActuel: etat.theme ?? '',
         t,
       });
+      if (grille.lastElementChild !== carteTransparent) {
+        grille.append(carteTransparent);
+      }
+      titreTransparent.textContent = t('conversationTheme.transparent');
+      carteTransparent.hidden = !urlFond(etat.fond);
+      choixTransparent.checked = Boolean(etat.transparent);
+      apercuTransparent.style.backgroundImage = urlFond(etat.fond)
+        ? `url("${urlFond(etat.fond)}")`
+        : '';
       for (const entree of grille.querySelectorAll('input')) {
         entree.disabled = !pret || occupe;
       }
@@ -369,11 +458,35 @@
         avertissements.dataset.erreur === 'oui';
     }
 
+    const reglable = () => pret && !occupe && !photoEnCours;
+
+    function mesurer(url) {
+      const courante = { url, taille: null };
+      mesure = courante;
+      if (!url) return;
+      const lecture = options.mesurerImage ?? mesurerImage.bind(null, document);
+      void lecture(url).then((taille) => {
+        courante.taille = taille;
+      });
+    }
+
+    function cadrer(cadrage) {
+      statut.textContent = '';
+      etat = choisirCadrage(etat, cadrage);
+      rendre();
+    }
+
+    function zoomer(sens) {
+      cadrer({ zoom: (etat.cadrage ?? CADRAGE_CENTRE).zoom + sens * 0.1 });
+    }
+
     function afficherPhoto() {
       const sure = urlFond(etat.fond);
-      vignette.style.backgroundImage = sure ? `url("${sure}")` : '';
-      vignette.classList.toggle('vide', !sure);
-      if (sure) appliquerFond(apercu, sure, etat.cadrage);
+      if (sure) appliquerFond(cadre, sure, etat.cadrage);
+      else retirerFond(cadre);
+      cadre.setAttribute('aria-disabled', String(!reglable()));
+      if (sure !== mesure.url) mesurer(sure);
+      if (sure) appliquerFond(apercu, sure, etat.cadrage, etat.transparent);
       else retirerFond(apercu);
       apercu.classList.toggle('avec-photo', Boolean(sure));
       zoneCadrage.hidden = !sure;
@@ -455,11 +568,21 @@
       await actualiserApercu();
     }
 
-    choixPerso.addEventListener('change', () => void choisir(null));
-    grille.addEventListener(
-      'change',
-      (evenement) => void choisir(evenement.target.value)
-    );
+    choixPerso.addEventListener('change', () => {
+      statut.textContent = '';
+      etat = parDefaut(etat);
+      void actualiserApercu();
+    });
+    grille.addEventListener('change', (evenement) => {
+      if (evenement.target.name === 'theme') {
+        void choisir(evenement.target.value);
+      }
+    });
+    choixTransparent.addEventListener('change', () => {
+      statut.textContent = '';
+      etat = { ...etat, transparent: choixTransparent.checked };
+      rendre();
+    });
     for (const { entree, mode } of choixMode) {
       entree.addEventListener('change', () => {
         statut.textContent = '';
@@ -512,6 +635,59 @@
       etat = { ...etat, cadrage: null };
       rendre();
     });
+    cadre.addEventListener('pointerdown', (evenement) => {
+      if (!reglable() || evenement.button !== 0) return;
+      evenement.preventDefault();
+      cadre.focus();
+      cadre.setPointerCapture?.(evenement.pointerId);
+      glisse = {
+        x: evenement.clientX,
+        y: evenement.clientY,
+        cadrage: etat.cadrage,
+      };
+    });
+    cadre.addEventListener('pointermove', (evenement) => {
+      if (!glisse) return;
+      cadrer(
+        deplacerCadrage(
+          glisse.cadrage,
+          evenement.clientX - glisse.x,
+          evenement.clientY - glisse.y,
+          { largeur: cadre.clientWidth, hauteur: cadre.clientHeight },
+          mesure.taille
+        )
+      );
+    });
+    for (const fin of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      cadre.addEventListener(fin, () => {
+        glisse = null;
+      });
+    }
+    cadre.addEventListener(
+      'wheel',
+      (evenement) => {
+        if (!reglable()) return;
+        evenement.preventDefault();
+        zoomer(evenement.deltaY < 0 ? 1 : -1);
+      },
+      { passive: false }
+    );
+    const TOUCHES = {
+      ArrowLeft: ['x', 5],
+      ArrowRight: ['x', -5],
+      ArrowUp: ['y', 5],
+      ArrowDown: ['y', -5],
+      '+': ['zoom', 1],
+      '-': ['zoom', -1],
+    };
+    cadre.addEventListener('keydown', (evenement) => {
+      const action = TOUCHES[evenement.key];
+      if (!action || !reglable()) return;
+      evenement.preventDefault();
+      const [cle, pas] = action;
+      if (cle === 'zoom') zoomer(pas);
+      else cadrer({ [cle]: (etat.cadrage ?? CADRAGE_CENTRE)[cle] + pas });
+    });
     fermer.addEventListener('click', () => surFermer?.());
     enregistrer.addEventListener('click', async () => {
       const envoi = corps(etat, depart);
@@ -542,6 +718,13 @@
     async function charger() {
       pret = false;
       statut.textContent = '';
+      const forme = formeZone?.();
+      const rapport =
+        forme?.largeur > 0 && forme?.hauteur > 0
+          ? forme.largeur / forme.hauteur
+          : 1.6;
+      cadre.style.aspectRatio = String(Math.round(rapport * 1000) / 1000);
+      cadre.style.maxWidth = `${Math.round(280 * rapport)}px`;
       rendre();
       try {
         const [serveur, palettes] = await Promise.all([
@@ -579,7 +762,9 @@
     choisirMode,
     modifierCouleur,
     choisirFond,
+    parDefaut,
     choisirCadrage,
+    deplacerCadrage,
     sontCadragesEgaux,
     CADRAGE_CENTRE,
     urlFond,

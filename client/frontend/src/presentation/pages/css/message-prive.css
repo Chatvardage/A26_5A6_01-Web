@@ -1039,7 +1039,7 @@ body {
 
 .theme-conv-photo {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto auto 1fr;
   align-items: center;
   gap: 8px 12px;
 }
@@ -1050,15 +1050,61 @@ body {
   font-size: 0.9rem;
 }
 
-.theme-conv-vignette {
-  grid-row: span 2;
-  width: 96px;
-  height: 64px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background-color: var(--bg-panel-alt);
-  background-position: center;
-  background-size: cover;
+.theme-conv-cadre {
+  --fond-voile: transparent;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  justify-self: center;
+  box-sizing: border-box;
+  border: 3px solid var(--accent-start);
+  border-radius: 14px;
+  background: var(--bg-panel-alt);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.theme-conv-cadre:active {
+  cursor: grabbing;
+}
+
+.theme-conv-cadre[aria-disabled='true'] {
+  cursor: default;
+}
+
+.theme-conv-cadre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent calc(33.33% - 1px),
+      rgb(255 255 255 / 55%) 33.33%,
+      transparent calc(33.33% + 1px),
+      transparent calc(66.66% - 1px),
+      rgb(255 255 255 / 55%) 66.66%,
+      transparent calc(66.66% + 1px)
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(33.33% - 1px),
+      rgb(255 255 255 / 55%) 33.33%,
+      transparent calc(33.33% + 1px),
+      transparent calc(66.66% - 1px),
+      rgb(255 255 255 / 55%) 66.66%,
+      transparent calc(66.66% + 1px)
+    );
+}
+
+.theme-conv-aide {
+  margin: 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.82rem;
 }
 
 .theme-conv-photo button {
@@ -1090,7 +1136,8 @@ body {
 }
 
 #main[data-fond]::before,
-.theme-conv-apercu[data-fond]::before {
+.theme-conv-apercu[data-fond]::before,
+.theme-conv-cadre[data-fond]::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -1164,4 +1211,26 @@ body {
 
 .theme-conv-cadrage .secondary-button {
   justify-self: start;
+}
+
+#main[data-fond][data-fond-transparent],
+.theme-conv-apercu[data-fond][data-fond-transparent] {
+  --fond-voile: transparent;
+}
+
+.theme-conv .theme-preview--transparent {
+  display: block;
+  background-position: center;
+  background-size: cover;
+}
+
+.theme-conv .theme-conv-transparent input {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+  align-self: flex-start;
+}
+
+.theme-conv .theme-conv-transparent[hidden] {
+  display: none;
 }
