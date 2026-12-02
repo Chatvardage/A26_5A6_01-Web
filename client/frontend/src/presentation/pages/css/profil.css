@@ -91,7 +91,11 @@ body {
   font-size: 2rem;
   font-weight: 700;
   color: var(--on-primary);
-  background: linear-gradient(135deg, var(--accent-start), var(--primary));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent-start) 30%, var(--primary)),
+    var(--primary)
+  );
   box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 35%, transparent);
   user-select: none;
 }
@@ -334,7 +338,7 @@ body {
 
 .profile-section input[readonly] {
   background: var(--hover);
-  color: var(--text-muted);
+  color: var(--text-primary);
   cursor: default;
 }
 
@@ -345,7 +349,7 @@ body {
 
 .profile-section input::placeholder {
   color: var(--text-muted);
-  opacity: 0.75;
+  opacity: 1;
 }
 
 .profile-section input:focus {

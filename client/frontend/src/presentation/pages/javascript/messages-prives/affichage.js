@@ -270,6 +270,7 @@ function brancherAlerteAppareils() {
 
 async function renderActiveConversation(options = {}) {
   const { conserverPositionScroll = false, garderScroll = false } = options;
+  void window.themeConversationPage?.actualiser();
   const choix = document.getElementById('dm-encrypt');
   const conversationCourante = state.activeConversationId ?? '';
   if (choix && choix.dataset.conversation !== conversationCourante) {
@@ -295,6 +296,7 @@ async function renderActiveConversation(options = {}) {
 
   if (!conversation || !messageList) {
     state.activeConversationId = null;
+    void window.themeConversationPage?.actualiser();
     if (messageList) {
       messageList.innerHTML = '';
     }

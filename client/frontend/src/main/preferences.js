@@ -19,6 +19,7 @@ const {
   estThemeSupporte,
   sontCouleursPersoAcceptees,
   themeComplet,
+  themeCompletConversation,
   catalogueThemes,
   apercuCouleurs,
   lireApparenceLocale,
@@ -194,6 +195,9 @@ exposerCanal('theme:obtenir', () => etat.themeActuel);
 exposerCanal('theme:catalogue', () => catalogueThemes());
 exposerCanal('theme:apercu', ({ couleursPerso }) =>
   apercuCouleurs(couleursPerso)
+);
+exposerCanal('theme:resoudre', ({ theme, couleursPerso }) =>
+  themeCompletConversation(theme, couleursPerso)
 );
 exposerCanal('theme:obtenir-complet', () =>
   themeComplet(etat.themeActuel, etat.couleursPersoActuelles)

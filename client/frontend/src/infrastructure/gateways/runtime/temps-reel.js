@@ -71,6 +71,17 @@ module.exports = {
     ecouter('presence.changed', (evt) => this.traiterPresenceEntrante(evt));
     ecouter('profil.changed', (evt) => this.traiterProfilEntrant(evt));
     ecouter('preferences.changed', () => this.emettre('preferences-modifiees'));
+    ecouter('conversation.theme.changed', (evt) => {
+      if (
+        (evt?.type === 'groupe' || evt?.type === 'direct') &&
+        typeof evt.id === 'string'
+      ) {
+        this.emettre('theme-conversation-modifie', {
+          type: evt.type,
+          id: evt.id,
+        });
+      }
+    });
     ecouter('compte.supprime', (evt) => this.traiterCompteSupprime(evt));
     ecouter('serveur.change', (evt) => this.traiterServeurEntrant(evt));
     ecouter('vocal.presence', (evt) => {

@@ -353,6 +353,28 @@
             </svg>
             <span data-i18n="search.button">Rechercher</span>
           </button>
+          <button
+            id="open-conversation-theme"
+            class="icon-action group-topbar-icon"
+            type="button"
+            title="Thème de la conversation"
+            aria-label="Thème de la conversation"
+            data-i18n-title="conversationTheme.title"
+            data-i18n-aria-label="conversationTheme.title"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                fill="currentColor"
+                d="M8 1.5a6.5 6.5 0 1 0 0 13c.9 0 1.4-.6 1.4-1.3 0-.4-.2-.7-.4-1-.2-.3-.4-.5-.4-.9 0-.7.6-1.2 1.3-1.2h1.5a2.6 2.6 0 0 0 2.6-2.6C14 4 11.4 1.5 8 1.5ZM4.6 8.4a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2-3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm3.2 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2 2.6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"
+              />
+            </svg>
+          </button>
           <div
             id="connection-status"
             class="connection-status"
@@ -554,6 +576,28 @@
                 <path
                   fill="currentColor"
                   d="M1.6 13.2c.4-2.6 2.3-4.2 4.4-4.2s4 1.6 4.4 4.2Zm9.5 0a5.6 5.6 0 0 0-1.5-3.4c.5-.3 1.1-.5 1.8-.5 1.7 0 3.1 1.3 3.4 3.9Z"
+                />
+              </svg>
+            </button>
+            <button
+              id="open-group-conversation-theme"
+              class="icon-action group-topbar-icon"
+              type="button"
+              title="Thème de la conversation"
+              aria-label="Thème de la conversation"
+              data-i18n-title="conversationTheme.title"
+              data-i18n-aria-label="conversationTheme.title"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  fill="currentColor"
+                  d="M8 1.5a6.5 6.5 0 1 0 0 13c.9 0 1.4-.6 1.4-1.3 0-.4-.2-.7-.4-1-.2-.3-.4-.5-.4-.9 0-.7.6-1.2 1.3-1.2h1.5a2.6 2.6 0 0 0 2.6-2.6C14 4 11.4 1.5 8 1.5ZM4.6 8.4a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2-3a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm3.2 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2 2.6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"
                 />
               </svg>
             </button>
@@ -805,6 +849,29 @@
       </div>
     </dialog>
 
+    <dialog
+      id="conversation-theme-dialog"
+      aria-labelledby="conversation-theme-title"
+    >
+      <div class="group-dialog conversation-theme-dialog">
+        <div class="dialog-header">
+          <h2 id="conversation-theme-title" data-i18n="conversationTheme.title">
+            Thème de la conversation
+          </h2>
+          <form method="dialog">
+            <button
+              class="close-button"
+              aria-label="Fermer"
+              data-i18n-aria-label="channels.close"
+            >
+              ×
+            </button>
+          </form>
+        </div>
+        <div id="conversation-theme-content"></div>
+      </div>
+    </dialog>
+
     <dialog id="group-search-dialog" class="search-dialog">
       <div class="search-panel">
         <div class="dialog-header">
@@ -884,12 +951,17 @@
     <script src="javascript/chat-ui-shared.js"></script>
     <script src="javascript/audio-messages.js"></script>
     <script src="javascript/logique-interface.js"></script>
+    <script src="javascript/selecteur-themes.js"></script>
+    <script src="javascript/editeur-couleurs.js"></script>
+    <script src="javascript/fond-image.js"></script>
+    <script src="javascript/theme-conversation.js"></script>
     <script src="javascript/messages-prives/etat.js"></script>
     <script src="javascript/messages-prives/historique.js"></script>
     <script src="javascript/messages-prives/conversations.js"></script>
     <script src="javascript/messages-prives/affichage.js"></script>
     <script src="javascript/messages-prives/saisie.js"></script>
     <script src="javascript/messages-prives/groupes.js"></script>
+    <script src="javascript/messages-prives/theme-conversation.js"></script>
     <script src="javascript/messages-prives/rail.js"></script>
     <script src="javascript/message-prive.js"></script>
   </body>

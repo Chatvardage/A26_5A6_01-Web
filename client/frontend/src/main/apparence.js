@@ -64,6 +64,38 @@ function melanger(couleur, autre, part) {
     .join('')}`;
 }
 
+function meilleurSurTous(fonds, candidats) {
+  const minimum = (couleur) =>
+    Math.min(...fonds.map((fond) => contraste(couleur, fond)));
+  return candidats.reduce((meilleur, couleur) =>
+    minimum(couleur) > minimum(meilleur) ? couleur : meilleur
+  );
+}
+
+function texteDanger(jetons, base) {
+  const fonds = [jetons.main, jetons.surface, jetons.rail];
+  const lisible = (couleur) =>
+    fonds.every(
+      (fond) => contraste(couleur, fond) >= CONTRASTE_TEXTE_SUR_ACCENT
+    );
+  const cible = base === 'clair' ? '#000000' : '#ffffff';
+  for (let pas = 0; pas <= 100; pas += 1) {
+    const couleur = melanger(jetons.danger, cible, 1 - pas / 100);
+    if (lisible(couleur)) return couleur;
+  }
+  return meilleurSurTous(fonds, [jetons.texte, '#ffffff', '#000000']);
+}
+
+function texteIndication(jetons) {
+  for (let pas = 50; pas <= 100; pas += 1) {
+    const couleur = melanger(jetons.texte, jetons.muted, pas / 100);
+    if (contraste(couleur, jetons.neutral) >= CONTRASTE_TEXTE_SUR_ACCENT) {
+      return couleur;
+    }
+  }
+  return plusContraste(jetons.neutral, [jetons.texte, '#ffffff', '#000000']);
+}
+
 function texteBarreTitre(jetons) {
   const melange = melanger(jetons.texte, jetons.muted, PART_TEXTE_TITRE);
   if (contraste(melange, jetons.titlebar) >= CONTRASTE_TEXTE_SUR_ACCENT) {
@@ -81,8 +113,8 @@ function teinteSceneVocale(jetons, base) {
   };
 }
 
-function variablesCss(theme, jetons, base) {
-  if (THEMES_DU_CSS.includes(theme)) return {};
+function variablesCss(theme, jetons, base, toutes = false) {
+  if (!toutes && THEMES_DU_CSS.includes(theme)) return {};
   const variables = {};
   for (const { id, css } of personnalisation.jetons) {
     const valeur = jetons[id];
@@ -92,6 +124,8 @@ function variablesCss(theme, jetons, base) {
   }
   variables['--on-accent'] = texteSurAccent(jetons);
   variables['--titlebar-text'] = texteBarreTitre(jetons);
+  variables['--danger-text'] = texteDanger(jetons, base);
+  variables['--placeholder-text'] = texteIndication(jetons);
   return { ...variables, ...teinteSceneVocale(jetons, base) };
 }
 
@@ -104,6 +138,24 @@ function themeComplet(theme, couleursPerso) {
     base,
     jetons,
     variables: variablesCss(theme, jetons, base),
+  };
+}
+
+function themeCompletConversation(theme, couleursPerso) {
+  if (
+    !estThemeSupporte(theme) ||
+    (theme === THEME_PERSONNALISE &&
+      !sontCouleursPersoAcceptees(couleursPerso ?? null))
+  ) {
+    return null;
+  }
+  const jetons = resoudreTheme(theme, couleursPerso ?? null);
+  const base = baseDuTheme(theme, couleursPerso ?? null);
+  return {
+    theme,
+    base,
+    jetons,
+    variables: variablesCss(theme, jetons, base, true),
   };
 }
 
@@ -185,7 +237,10 @@ module.exports = {
   baseDuTheme,
   texteSurAccent,
   texteBarreTitre,
+  texteDanger,
+  texteIndication,
   themeComplet,
+  themeCompletConversation,
   catalogueThemes,
   apercuCouleurs,
   couleurFond,

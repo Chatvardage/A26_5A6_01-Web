@@ -170,6 +170,15 @@ exposerCanal('groupes:quitter', (donnees) =>
 exposerCanal('groupes:supprimer', (donnees) =>
   chatGateway.supprimerGroupePrive(donnees)
 );
+exposerCanal('conversation:theme-obtenir', (donnees) =>
+  chatGateway.obtenirThemeConversation(donnees)
+);
+exposerCanal('conversation:theme-modifier', (donnees) =>
+  chatGateway.modifierThemeConversation(donnees)
+);
+exposerCanal('conversation:theme-effacer', (donnees) =>
+  chatGateway.effacerThemeConversation(donnees)
+);
 exposerCanal('chiffrement:sauvegarder', () =>
   chatGateway.sauvegarderHistoriqueDm()
 );
