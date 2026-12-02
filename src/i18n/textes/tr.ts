@@ -198,7 +198,7 @@ const tr: Textes = {
           {
             type: 'p',
             texte:
-              'Özel mesajda veya grupta, başlıktaki “Sohbet teması” düğmesiyle bir palet, özel renkler ya da arka plan fotoğrafı seçebilirsin. Bu temayı tüm üyeler görür ve onlarda da anında değişir; “Kişisel temam” temayı kaldırır.',
+              'Özel mesajda veya grupta, başlıktaki “Sohbet teması” düğmesiyle bir palet, özel renkler ya da arka plan fotoğrafı seçebilirsin. Bilgisayarda “Fotoğraf kadrajı” kaydırıcıları konumunu ve yakınlaştırmasını ayarlar; telefonda fotoğrafı sürükleyip iki parmakla büyütebilirsin. Bu temayı tüm üyeler görür ve onlarda da anında değişir; “Varsayılan (uygulama teması)” temayı kaldırır.',
           },
           { type: 'h3', texte: 'Bir mesajı yanıtlama' },
           {

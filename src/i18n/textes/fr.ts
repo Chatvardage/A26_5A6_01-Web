@@ -157,7 +157,7 @@ const fr: Textes = {
           {
             type: 'p',
             texte:
-              'Dans un message privé ou un groupe, le bouton « Thème de la conversation » de l’en-tête choisit une palette, des couleurs personnalisées ou une photo de fond. Tous les membres voient ce thème, qui change en direct chez eux ; « Mon thème personnel » le retire.',
+              'Dans un message privé ou un groupe, le bouton « Thème de la conversation » de l’en-tête choisit une palette, des couleurs personnalisées ou une photo de fond. Sur ordinateur, les curseurs de « Cadrage de la photo » règlent sa position et son agrandissement ; sur téléphone, on glisse et on pince la photo. Tous les membres voient ce thème, qui change en direct chez eux ; « Par défaut (thème de l’app) » le retire.',
           },
           { type: 'h3', texte: 'Répondre à un message' },
           {

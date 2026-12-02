@@ -200,7 +200,7 @@ const it: Textes = {
           {
             type: 'p',
             texte:
-              'In un messaggio privato o in un gruppo, il pulsante «Tema della conversazione» nell’intestazione sceglie una tavolozza, colori personalizzati o una foto di sfondo. Tutti i membri vedono questo tema, che cambia in tempo reale anche per loro; «Il mio tema personale» lo rimuove.',
+              'In un messaggio privato o in un gruppo, il pulsante «Tema della conversazione» nell’intestazione sceglie una tavolozza, colori personalizzati o una foto di sfondo. Sul computer, i cursori di «Inquadratura della foto» ne regolano posizione e ingrandimento; sul telefono, si trascina e si pizzica la foto. Tutti i membri vedono questo tema, che cambia in tempo reale anche per loro; «Predefinito (tema dell’app)» lo rimuove.',
           },
           { type: 'h3', texte: 'Rispondere a un messaggio' },
           {
