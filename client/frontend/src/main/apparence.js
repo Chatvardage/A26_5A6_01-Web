@@ -86,6 +86,25 @@ function texteDanger(jetons, base) {
   return meilleurSurTous(fonds, [jetons.texte, '#ffffff', '#000000']);
 }
 
+function texteSurPrimaire(jetons) {
+  return (
+    [jetons.surAccent, jetons.texte].find(
+      (couleur) =>
+        contraste(couleur, jetons.accentStrong) >= CONTRASTE_TEXTE_SUR_ACCENT
+    ) ?? plusContraste(jetons.accentStrong, ['#ffffff', '#000000'])
+  );
+}
+
+function fondBulle(jetons) {
+  for (let pas = 0; pas <= 100; pas += 1) {
+    const couleur = melanger(jetons.neutral, jetons.main, 1 - pas / 100);
+    if (contraste(jetons.texte, couleur) >= CONTRASTE_TEXTE_SUR_ACCENT) {
+      return couleur;
+    }
+  }
+  return jetons.main;
+}
+
 function texteIndication(jetons) {
   for (let pas = 50; pas <= 100; pas += 1) {
     const couleur = melanger(jetons.texte, jetons.muted, pas / 100);
@@ -122,10 +141,16 @@ function variablesCss(theme, jetons, base, toutes = false) {
       variables[variable] = Array.isArray(valeur) ? valeur[indice] : valeur;
     });
   }
+  const bulle = fondBulle(jetons);
+  variables['--bg-bubble'] = bulle;
+  variables['--on-primary'] = texteSurPrimaire(jetons);
   variables['--on-accent'] = texteSurAccent(jetons);
   variables['--titlebar-text'] = texteBarreTitre(jetons);
   variables['--danger-text'] = texteDanger(jetons, base);
-  variables['--placeholder-text'] = texteIndication(jetons);
+  variables['--placeholder-text'] = texteIndication({
+    ...jetons,
+    neutral: bulle,
+  });
   return { ...variables, ...teinteSceneVocale(jetons, base) };
 }
 
@@ -236,6 +261,8 @@ module.exports = {
   sontCouleursPersoAcceptees,
   baseDuTheme,
   texteSurAccent,
+  texteSurPrimaire,
+  fondBulle,
   texteBarreTitre,
   texteDanger,
   texteIndication,
