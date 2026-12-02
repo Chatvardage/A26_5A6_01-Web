@@ -4,6 +4,19 @@
   const LIBELLES = {
     fr: { telecharger: 'Télécharger', menu: 'Menu', appel: 'En appel' },
     en: { telecharger: 'Download', menu: 'Menu', appel: 'In a call' },
+    es: { telecharger: 'Descargar', menu: 'Menú', appel: 'En llamada' },
+    zh: { telecharger: '下载', menu: '菜单', appel: '通话中' },
+    ja: { telecharger: 'ダウンロード', menu: 'メニュー', appel: '通話中' },
+    'pt-BR': { telecharger: 'Baixar', menu: 'Menu', appel: 'Em chamada' },
+    de: { telecharger: 'Herunterladen', menu: 'Menü', appel: 'Im Anruf' },
+    it: { telecharger: 'Scarica', menu: 'Menu', appel: 'In chiamata' },
+    nl: { telecharger: 'Downloaden', menu: 'Menu', appel: 'In gesprek' },
+    ko: { telecharger: '다운로드', menu: '메뉴', appel: '통화 중' },
+    ru: { telecharger: 'Скачать', menu: 'Меню', appel: 'В звонке' },
+    hi: { telecharger: 'डाउनलोड करें', menu: 'मेनू', appel: 'कॉल में' },
+    tr: { telecharger: 'İndir', menu: 'Menü', appel: 'Aramada' },
+    pl: { telecharger: 'Pobierz', menu: 'Menu', appel: 'W rozmowie' },
+    vi: { telecharger: 'Tải xuống', menu: 'Menu', appel: 'Đang gọi' },
   };
   const CLASSE_TIROIR = 'web-tiroir-ouvert';
   const CLE_TIROIR = 'chatvardage.tiroir';

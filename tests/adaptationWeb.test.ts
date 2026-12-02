@@ -201,6 +201,27 @@ describe('adaptation web des pages du client', () => {
     expect(document.querySelector('.app-titlebar-telecharger')).toHaveTextContent('Télécharger');
   });
 
+  it('traduit le lien, le menu et la pastille dans chaque langue de l’application', async () => {
+    const dictionnaires = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'client/frontend/src/i18n/translations.json'), 'utf8'),
+    ) as Record<string, unknown>;
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><div id="vocal-bar"></div>',
+    );
+    await attendre();
+    const lien = document.querySelector('.app-titlebar-telecharger');
+    const menu = document.querySelector('.app-titlebar-menu');
+    const pastille = document.querySelector('.app-titlebar-appel');
+    const vus = new Set<string>();
+    for (const langue of Object.keys(dictionnaires).filter((code) => code !== 'fr')) {
+      surPreferences?.({ langue });
+      const libelles = `${lien?.textContent}|${menu?.getAttribute('aria-label')}|${pastille?.textContent}`;
+      expect(lien?.textContent).not.toBe('Télécharger');
+      vus.add(libelles);
+    }
+    expect(vus.size).toBe(Object.keys(dictionnaires).length - 1);
+  });
+
   it('rouvre le tiroir sur la page suivante s’il était ouvert', async () => {
     const page =
       '<nav id="server-rail"></nav><aside id="channel-sidebar"><ul id="channel-list"></ul></aside><main id="main"><span id="active-channel-name">annonces</span></main>';
