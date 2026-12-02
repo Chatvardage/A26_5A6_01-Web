@@ -227,11 +227,11 @@ describe('fournisseur de langue', () => {
         <Sonde />
       </FournisseurLangue>,
     );
-    await waitFor(() =>
-      expect(screen.getByTestId('sonde')).toHaveTextContent(`en|${en.commun.telechargements}`),
-    );
-    expect(document.documentElement.lang).toBe('en');
-    expect(document.title).toBe(en.pages.titreTelechargement);
+    await waitFor(() => {
+      expect(screen.getByTestId('sonde')).toHaveTextContent(`en|${en.commun.telechargements}`);
+      expect(document.documentElement.lang).toBe('en');
+      expect(document.title).toBe(en.pages.titreTelechargement);
+    });
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
       en.pages.descriptionTelechargement,
@@ -250,11 +250,11 @@ describe('fournisseur de langue', () => {
     expect(choix).toHaveValue('fr');
     fireEvent.change(choix, { target: { value: 'de' } });
     const de = await chargerTextes('de');
-    await waitFor(() =>
-      expect(screen.getByTestId('sonde')).toHaveTextContent(`de|${de.commun.telechargements}`),
-    );
+    await waitFor(() => {
+      expect(screen.getByTestId('sonde')).toHaveTextContent(`de|${de.commun.telechargements}`);
+      expect(document.title).toBe(de.pages.titreGuide);
+    });
     expect(localStorage.getItem(CLE_LANGUE)).toBe('de');
-    expect(document.title).toBe(de.pages.titreGuide);
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
       de.pages.descriptionGuide,
