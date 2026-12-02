@@ -4,6 +4,15 @@ Guide pour le client web (branche `feature/client-web`, [Web #19](https://github
 
 Rédigé le 26 novembre 2026, à partir de `feature/client-web` au commit `c0e1383` (copie du Frontend `a25defa`). Les chemins cités sont ceux de cette branche.
 
+## Dossier de remise (K-05)
+
+Mis à jour le 2 décembre 2026. La [section 6 du contrat de personnalisation](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/api/personnalisation.md#6-remise-pour-le-client-web-k-05) réunit : les fichiers à reprendre, le passage des jetons aux variables CSS, la réaction à `preferences.changed`, les dictionnaires à charger et un exemple minimal.
+
+- **Copie, pas import** : ce dépôt copie les fichiers du Frontend par `npm run client:synchroniser` ; `client/frontend/source.json` dit quel commit est servi. Rien n'est ajouté à `scripts/verifier-fichiers-partages.sh` d'Infra.
+- **Thème d'une conversation** : [contrat](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/api/personnalisation-conversation.md) ; il vient avec la copie.
+- **Pour comprendre et maintenir** : [architecture et maintenance](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/controle-6/architecture-et-maintenance.md).
+- **À confirmer** : le critère de K-05 demande que la personne responsable du web confirme par écrit que ce document suffit. Cette confirmation n'est pas encore reçue.
+
 ## 1. La fonctionnalité en bref
 
 - **Apparence** : 27 palettes, chacune en sombre et en clair, plus des couleurs personnalisées (`theme: "personnalise"` et `couleursPerso`). Émeraude reste l'apparence actuelle : `sombre` et `clair` ne changent pas.
@@ -11,11 +20,11 @@ Rédigé le 26 novembre 2026, à partir de `feature/client-web` au commit `c0e13
 - **Temps réel** : un changement de thème, de couleurs, de langue ou de mode de notification sur un appareil s'applique aux autres appareils du compte par l'événement Socket.IO `preferences.changed`, suivi d'une relecture de `GET /api/config-utilisateur`.
 - **Filtres vidéo** : filtres de couleur et accessoires sur le visage, appliqués sur l'appareil à la caméra des appels (le Frontend a retiré l'aperçu du profil, V-09).
 
-Contrats de référence, dans le dépôt Infra (branche `feature/personnalisation-experience` jusqu'à sa fusion dans `develop`) :
+Contrats de référence, dans la branche `develop` du dépôt Infra :
 
-- [Contrat de personnalisation](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/feature/personnalisation-experience/docs/api/personnalisation.md) : champs, validation, événement `preferences.changed`, règles de repli ;
-- [Contrat des filtres vidéo](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/feature/personnalisation-experience/docs/controle-6/contrat-filtres-video.md) : moteur, processeur LiveKit, sélecteur, erreurs ;
-- [Proposition](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/feature/personnalisation-experience/docs/controle-6/proposition.md) et [palettes](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/feature/personnalisation-experience/docs/controle-6/palettes.json) : critères de réussite et valeurs de chaque palette.
+- [Contrat de personnalisation](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/api/personnalisation.md) : champs, validation, événement `preferences.changed`, règles de repli ;
+- [Contrat des filtres vidéo](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/controle-6/contrat-filtres-video.md) : moteur, processeur LiveKit, sélecteur, erreurs ;
+- [Proposition](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/controle-6/proposition.md) et [palettes](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/controle-6/palettes.json) : critères de réussite et valeurs de chaque palette.
 
 ## 2. Ce qui arrive par la resynchronisation
 
@@ -101,4 +110,4 @@ Critères de la proposition, appliqués au client web :
 
 ## 5. Questions
 
-Les questions sur la fonctionnalité se posent sur les issues du Contrôle 6 dans Room-Service ([1/9](https://github.com/Chatvardage/A26_5A6_01-Room-Service/issues/40) à [9/9](https://github.com/Chatvardage/A26_5A6_01-Room-Service/issues/67)).
+Les questions sur la fonctionnalité se posent sur les issues du Contrôle 6 dans Room-Service (du cadrage, [#40](https://github.com/Chatvardage/A26_5A6_01-Room-Service/issues/40), à la remise, [#67](https://github.com/Chatvardage/A26_5A6_01-Room-Service/issues/67)).
