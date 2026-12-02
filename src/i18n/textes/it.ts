@@ -200,7 +200,7 @@ const it: Textes = {
           {
             type: 'p',
             texte:
-              'In un messaggio privato o in un gruppo, il pulsante «Tema della conversazione» nell’intestazione sceglie una tavolozza, colori personalizzati o una foto di sfondo. Sul computer, i cursori di «Inquadratura della foto» ne regolano posizione e ingrandimento; sul telefono, si trascina e si pizzica la foto. Tutti i membri vedono questo tema, che cambia in tempo reale anche per loro; «Predefinito (tema dell’app)» rimuove i colori e «Rimuovi la foto» rimuove la foto.',
+              'In un messaggio privato o in un gruppo, il pulsante «Tema della conversazione» nell’intestazione sceglie una tavolozza, colori personalizzati o una foto di sfondo. In «Inquadratura della foto» si trascina la foto per posizionarla e si ingrandisce con la rotellina sul computer o pizzicando sul telefono; «Centra» la riporta al centro. Con una foto, la scheda «Trasparente» la mostra senza velo di colore. Tutti i membri vedono questo tema, che cambia in tempo reale anche per loro; «Predefinito (tema dell’app)» rimuove tutto: colori, foto e inquadratura.',
           },
           { type: 'h3', texte: 'Rispondere a un messaggio' },
           {

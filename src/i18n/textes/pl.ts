@@ -200,7 +200,7 @@ const pl: Textes = {
           {
             type: 'p',
             texte:
-              'W wiadomości prywatnej lub w grupie przycisk „Motyw rozmowy” w nagłówku pozwala wybrać paletę, własne kolory albo zdjęcie w tle. Na komputerze suwaki „Kadrowanie zdjęcia” ustawiają jego położenie i powiększenie; na telefonie zdjęcie się przeciąga i rozsuwa palcami. Ten motyw widzą wszyscy członkowie i zmienia się u nich na bieżąco; „Domyślny (motyw aplikacji)” usuwa kolory, a „Usuń zdjęcie” – zdjęcie.',
+              'W wiadomości prywatnej lub w grupie przycisk „Motyw rozmowy” w nagłówku pozwala wybrać paletę, własne kolory albo zdjęcie w tle. W „Kadrowaniu zdjęcia” przeciągasz zdjęcie na miejsce i powiększasz je kółkiem myszy na komputerze albo dwoma palcami na telefonie; „Wyśrodkuj” przywraca je na środek. Gdy jest zdjęcie, karta „Przezroczysty” pokazuje je bez kolorowej nakładki. Ten motyw widzą wszyscy członkowie i zmienia się u nich na bieżąco; „Domyślny (motyw aplikacji)” usuwa wszystko: kolory, zdjęcie i kadrowanie.',
           },
           { type: 'h3', texte: 'Odpowiadanie na wiadomość' },
           {

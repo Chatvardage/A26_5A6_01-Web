@@ -198,7 +198,7 @@ const tr: Textes = {
           {
             type: 'p',
             texte:
-              'Özel mesajda veya grupta, başlıktaki “Sohbet teması” düğmesiyle bir palet, özel renkler ya da arka plan fotoğrafı seçebilirsin. Bilgisayarda “Fotoğraf kadrajı” kaydırıcıları konumunu ve yakınlaştırmasını ayarlar; telefonda fotoğrafı sürükleyip iki parmakla büyütebilirsin. Bu temayı tüm üyeler görür ve onlarda da anında değişir; “Varsayılan (uygulama teması)” renkleri, “Fotoğrafı kaldır” ise fotoğrafı kaldırır.',
+              'Özel mesajda veya grupta, başlıktaki “Sohbet teması” düğmesiyle bir palet, özel renkler ya da arka plan fotoğrafı seçebilirsin. “Fotoğraf kadrajı” bölümünde fotoğrafı sürükleyerek yerleştirir, bilgisayarda fare tekerleğiyle, telefonda iki parmakla yakınlaştırırsın; “Ortala” onu yeniden ortaya alır. Fotoğraf varken “Şeffaf” kartı onu renk perdesi olmadan gösterir. Bu temayı tüm üyeler görür ve onlarda da anında değişir; “Varsayılan (uygulama teması)” her şeyi kaldırır: renkler, fotoğraf ve kadraj.',
           },
           { type: 'h3', texte: 'Bir mesajı yanıtlama' },
           {

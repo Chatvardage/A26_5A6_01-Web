@@ -199,7 +199,7 @@ const en: Textes = {
           {
             type: 'p',
             texte:
-              'In a direct message or a group, the “Conversation theme” button in the header picks a palette, custom colors or a background photo. On a computer, the “Photo framing” sliders set its position and zoom; on a phone, drag and pinch the photo. Every member sees this theme, and it updates live for them; “Default (app theme)” removes the colors, and “Remove photo” removes the photo.',
+              'In a direct message or a group, the “Conversation theme” button in the header picks a palette, custom colors or a background photo. In “Photo framing”, drag the photo to place it and zoom with the mouse wheel on a computer or by pinching on a phone; “Re-center” puts it back in the middle. With a photo, the “Transparent” card shows it without a color overlay. Every member sees this theme, and it updates live for them; “Default (app theme)” removes everything: colors, photo and framing.',
           },
           { type: 'h3', texte: 'Reply to a message' },
           {
