@@ -38,10 +38,12 @@
     let complet = null;
     let fond = null;
     let cadrage = null;
+    let transparent = false;
     try {
       const conversation = await api.obtenirThemeConversation(cible);
       fond = conversation?.fond ?? null;
       cadrage = conversation?.fondCadrage ?? null;
+      transparent = conversation?.fondTransparent === true;
       if (conversation?.theme) {
         complet = await api.resoudreTheme(
           conversation.theme,
@@ -57,7 +59,7 @@
     if (courant !== sequence) return;
     if (complet) window.ThemeConversation.appliquer(main, complet);
     else window.ThemeConversation.retirer(main);
-    window.ThemeConversation.appliquerFond(main, fond, cadrage);
+    window.ThemeConversation.appliquerFond(main, fond, cadrage, transparent);
   }
 
   function demarrer() {
@@ -86,6 +88,10 @@
       cible,
       t,
       preparerFond: (fichier) => window.FondImage.preparer(fichier),
+      formeZone: () => ({
+        largeur: main.clientWidth,
+        hauteur: main.clientHeight,
+      }),
       langue: () => I18n.obtenirLangue(),
       messageErreur: messageErreurTheme,
       surEnregistre: () => void actualiser(true),

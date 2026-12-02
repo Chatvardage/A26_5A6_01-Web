@@ -203,7 +203,7 @@ const de: Textes = {
           {
             type: 'p',
             texte:
-              'In einer Direktnachricht oder Gruppe wählst du mit der Schaltfläche „Design der Unterhaltung“ in der Kopfzeile eine Palette, eigene Farben oder ein Hintergrundfoto. Am Computer stellen die Regler unter „Bildausschnitt“ Position und Vergrößerung ein; am Handy ziehst du das Foto und zoomst mit zwei Fingern. Alle Mitglieder sehen dieses Design, und es ändert sich bei ihnen sofort; „Standard (Design der App)“ entfernt die Farben und „Foto entfernen“ das Foto.',
+              'In einer Direktnachricht oder Gruppe wählst du mit der Schaltfläche „Design der Unterhaltung“ in der Kopfzeile eine Palette, eigene Farben oder ein Hintergrundfoto. Unter „Bildausschnitt“ ziehst du das Foto an die gewünschte Stelle und zoomst am Computer mit dem Mausrad oder am Handy mit zwei Fingern; „Zentrieren“ setzt es wieder in die Mitte. Mit einem Foto zeigt die Karte „Transparent“ es ohne Farbschleier. Alle Mitglieder sehen dieses Design, und es ändert sich bei ihnen sofort; „Standard (Design der App)“ entfernt alles: Farben, Foto und Bildausschnitt.',
           },
           { type: 'h3', texte: 'Auf eine Nachricht antworten' },
           {

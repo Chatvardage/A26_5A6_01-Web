@@ -197,7 +197,7 @@ const vi: Textes = {
           {
             type: 'p',
             texte:
-              'Trong tin nhắn riêng hoặc nhóm, nút “Giao diện cuộc trò chuyện” ở đầu trang cho phép chọn bảng màu, màu tùy chỉnh hoặc ảnh nền. Trên máy tính, các thanh trượt “Khung ảnh” chỉnh vị trí và độ phóng to; trên điện thoại, kéo và chụm ngón tay trên ảnh. Mọi thành viên đều thấy giao diện này và nó thay đổi ngay với họ; “Mặc định (giao diện của ứng dụng)” gỡ màu, còn “Gỡ ảnh” gỡ ảnh nền.',
+              'Trong tin nhắn riêng hoặc nhóm, nút “Giao diện cuộc trò chuyện” ở đầu trang cho phép chọn bảng màu, màu tùy chỉnh hoặc ảnh nền. Trong “Khung ảnh”, kéo ảnh để đặt vị trí, phóng to bằng con lăn chuột trên máy tính hoặc chụm hai ngón tay trên điện thoại; “Căn giữa” đưa ảnh về giữa. Khi có ảnh, thẻ “Trong suốt” hiển thị ảnh mà không phủ lớp màu. Mọi thành viên đều thấy giao diện này và nó thay đổi ngay với họ; “Mặc định (giao diện của ứng dụng)” gỡ tất cả: màu, ảnh và khung ảnh.',
           },
           { type: 'h3', texte: 'Trả lời tin nhắn' },
           {
