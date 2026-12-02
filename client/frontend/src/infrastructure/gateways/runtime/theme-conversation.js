@@ -42,12 +42,20 @@ module.exports = {
     );
   },
 
-  async modifierThemeConversation({ type, id, theme, couleursPerso, fond }) {
+  async modifierThemeConversation({
+    type,
+    id,
+    theme,
+    couleursPerso,
+    fond,
+    fondCadrage,
+  }) {
     const cible = { type, id };
     const corps = {};
     if (theme !== undefined) corps.theme = theme;
     if (couleursPerso !== undefined) corps.couleursPerso = couleursPerso;
     if (fond !== undefined) corps.fond = fond;
+    if (fondCadrage !== undefined) corps.fondCadrage = fondCadrage;
     const resultat = await this.appelHttp(cheminTheme(cible), {
       methode: 'PATCH',
       corps,

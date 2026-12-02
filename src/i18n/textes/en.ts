@@ -199,7 +199,7 @@ const en: Textes = {
           {
             type: 'p',
             texte:
-              'In a direct message or a group, the “Conversation theme” button in the header picks a palette, custom colors or a background photo. Every member sees this theme, and it updates live for them; “My personal theme” removes it.',
+              'In a direct message or a group, the “Conversation theme” button in the header picks a palette, custom colors or a background photo. On a computer, the “Photo framing” sliders set its position and zoom; on a phone, drag and pinch the photo. Every member sees this theme, and it updates live for them; “Default (app theme)” removes it.',
           },
           { type: 'h3', texte: 'Reply to a message' },
           {

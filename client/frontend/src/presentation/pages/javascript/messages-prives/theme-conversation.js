@@ -37,9 +37,11 @@
     if (!cible || typeof api?.obtenirThemeConversation !== 'function') return;
     let complet = null;
     let fond = null;
+    let cadrage = null;
     try {
       const conversation = await api.obtenirThemeConversation(cible);
       fond = conversation?.fond ?? null;
+      cadrage = conversation?.fondCadrage ?? null;
       if (conversation?.theme) {
         complet = await api.resoudreTheme(
           conversation.theme,
@@ -55,7 +57,7 @@
     if (courant !== sequence) return;
     if (complet) window.ThemeConversation.appliquer(main, complet);
     else window.ThemeConversation.retirer(main);
-    window.ThemeConversation.appliquerFond(main, fond);
+    window.ThemeConversation.appliquerFond(main, fond, cadrage);
   }
 
   function demarrer() {
