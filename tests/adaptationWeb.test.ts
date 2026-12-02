@@ -108,6 +108,45 @@ describe('adaptation web des pages du client', () => {
     expect(ouvert()).toBe(false);
   });
 
+  it('laisse le tiroir et la pastille inactifs tant qu’une fenêtre modale est ouverte dans un cadre', () => {
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><div id="vocal-bar"></div><iframe id="superposition" hidden></iframe>',
+    );
+    const cadre = document.getElementById('superposition') as HTMLIFrameElement;
+    const dialogue = cadre.contentDocument!.createElement('dialog');
+    dialogue.setAttribute('open', '');
+    dialogue.matches = (selecteur: string) => selecteur === ':modal';
+    cadre.contentDocument!.body.append(dialogue);
+    const menu = document.querySelector<HTMLButtonElement>('.app-titlebar-menu');
+    menu?.click();
+    expect(ouvert()).toBe(false);
+    document.querySelector<HTMLButtonElement>('.app-titlebar-appel')?.click();
+    expect(ouvert()).toBe(false);
+    dialogue.matches = () => false;
+    menu?.click();
+    expect(ouvert()).toBe(true);
+  });
+
+  it('remet le menu du cadre parent à jour quand la superposition change de page', () => {
+    const parent = document.implementation.createHTMLDocument('');
+    parent.body.innerHTML = '<button class="app-titlebar-menu" aria-expanded="true"></button>';
+    const original = Object.getOwnPropertyDescriptor(window, 'parent');
+    Object.defineProperty(window, 'parent', { configurable: true, value: { document: parent } });
+    try {
+      preparerPage('<nav id="server-rail"></nav>');
+      const etats = [parent.querySelector('.app-titlebar-menu')?.getAttribute('aria-expanded')];
+      parent.querySelector('.app-titlebar-menu')?.setAttribute('aria-expanded', 'true');
+      document.querySelector('.app-titlebar')?.remove();
+      const processus = globalThis.process;
+      executerScript();
+      globalThis.process = processus;
+      etats.push(parent.querySelector('.app-titlebar-menu')?.getAttribute('aria-expanded'));
+      expect(etats).toEqual(['false', 'false']);
+    } finally {
+      if (original) Object.defineProperty(window, 'parent', original);
+    }
+  });
+
   it('ferme le tiroir quand la conversation choisie est réaffichée pendant le clic', () => {
     preparerPage(
       '<nav id="server-rail"></nav><aside id="dm-sidebar"><ul id="conversation-list"><li><button>Groupe</button></li></ul></aside><main id="main"></main>',
@@ -199,6 +238,27 @@ describe('adaptation web des pages du client', () => {
     expect(document.querySelector('.app-titlebar-telecharger')).toHaveTextContent('Télécharger');
     surPreferences?.({});
     expect(document.querySelector('.app-titlebar-telecharger')).toHaveTextContent('Télécharger');
+  });
+
+  it('traduit le lien, le menu et la pastille dans chaque langue de l’application', async () => {
+    const dictionnaires = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'client/frontend/src/i18n/translations.json'), 'utf8'),
+    ) as Record<string, unknown>;
+    preparerPage(
+      '<nav id="server-rail"></nav><aside id="channel-sidebar"></aside><div id="vocal-bar"></div>',
+    );
+    await attendre();
+    const lien = document.querySelector('.app-titlebar-telecharger');
+    const menu = document.querySelector('.app-titlebar-menu');
+    const pastille = document.querySelector('.app-titlebar-appel');
+    const vus = new Set<string>();
+    for (const langue of Object.keys(dictionnaires).filter((code) => code !== 'fr')) {
+      surPreferences?.({ langue });
+      const libelles = `${lien?.textContent}|${menu?.getAttribute('aria-label')}|${pastille?.textContent}`;
+      expect(lien?.textContent).not.toBe('Télécharger');
+      vus.add(libelles);
+    }
+    expect(vus.size).toBe(Object.keys(dictionnaires).length - 1);
   });
 
   it('rouvre le tiroir sur la page suivante s’il était ouvert', async () => {
