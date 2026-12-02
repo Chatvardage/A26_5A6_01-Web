@@ -1503,7 +1503,7 @@ textarea::placeholder {
   border-left: 3px solid var(--accent-start);
   border-radius: 6px;
   background: var(--bg-bubble);
-  color: var(--text-muted);
+  color: var(--text-primary);
   font: inherit;
   font-size: 0.78rem;
   text-align: left;
@@ -1513,8 +1513,8 @@ button.message-reponse {
   cursor: pointer;
 }
 
-button.message-reponse:hover {
-  color: var(--text-primary);
+button.message-reponse:hover .message-reponse-extrait {
+  text-decoration: underline;
 }
 
 .message-reponse-auteur {
@@ -2486,7 +2486,7 @@ input[type='search']::-webkit-search-cancel-button:hover {
 
 .message-non-livre-badge {
   font-size: 0.72rem;
-  color: var(--offline);
+  color: var(--danger-text);
 }
 
 .message-row.non-livre .message-actions {

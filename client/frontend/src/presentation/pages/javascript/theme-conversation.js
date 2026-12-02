@@ -411,6 +411,7 @@
         etat = depart;
         statut.textContent = t('conversationTheme.saved');
         surEnregistre?.(resultat);
+        surFermer?.();
       } catch (erreur) {
         statut.textContent = messageErreur
           ? messageErreur(erreur)
