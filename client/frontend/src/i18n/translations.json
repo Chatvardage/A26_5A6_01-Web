@@ -857,7 +857,7 @@
     "conversationTheme": {
       "title": "Thème de la conversation",
       "intro": "Tous les membres de cette conversation voient ce thème.",
-      "personal": "Mon thème personnel",
+      "personal": "Par défaut (thème de l’app)",
       "saved": "Thème enregistré pour tous les membres.",
       "loadError": "Impossible de charger le thème de cette conversation.",
       "saveError": "Impossible d’enregistrer le thème. Réessaie.",
@@ -865,7 +865,12 @@
       "sampleSelf": "Très bien, merci !",
       "photo": "Photo de fond",
       "photoTooLarge": "Cette photo est trop lourde, même après compression. Choisis-en une autre.",
-      "photoInvalid": "Ce fichier n’est pas une image lisible (JPEG, PNG ou WebP)."
+      "photoInvalid": "Ce fichier n’est pas une image lisible (JPEG, PNG ou WebP).",
+      "framing": "Cadrage de la photo",
+      "framingX": "Position horizontale",
+      "framingY": "Position verticale",
+      "framingZoom": "Agrandissement",
+      "framingReset": "Recentrer"
     }
   },
   "en": {
@@ -1726,7 +1731,7 @@
     "conversationTheme": {
       "title": "Conversation theme",
       "intro": "Everyone in this conversation sees this theme.",
-      "personal": "My personal theme",
+      "personal": "Default (app theme)",
       "saved": "Theme saved for all members.",
       "loadError": "Couldn't load this conversation's theme.",
       "saveError": "Couldn't save the theme. Please try again.",
@@ -1734,7 +1739,12 @@
       "sampleSelf": "Great, thanks!",
       "photo": "Background photo",
       "photoTooLarge": "This photo is too large, even after compression. Please pick another one.",
-      "photoInvalid": "This file isn't a readable image (JPEG, PNG or WebP)."
+      "photoInvalid": "This file isn't a readable image (JPEG, PNG or WebP).",
+      "framing": "Photo framing",
+      "framingX": "Horizontal position",
+      "framingY": "Vertical position",
+      "framingZoom": "Zoom",
+      "framingReset": "Re-center"
     }
   },
   "es": {
@@ -2595,7 +2605,7 @@
     "conversationTheme": {
       "title": "Tema de la conversación",
       "intro": "Todos los miembros de esta conversación ven este tema.",
-      "personal": "Mi tema personal",
+      "personal": "Predeterminado (tema de la app)",
       "saved": "Tema guardado para todos los miembros.",
       "loadError": "No se pudo cargar el tema de esta conversación.",
       "saveError": "No se pudo guardar el tema. Inténtalo de nuevo.",
@@ -2603,7 +2613,12 @@
       "sampleSelf": "¡Muy bien, gracias!",
       "photo": "Foto de fondo",
       "photoTooLarge": "Esta foto pesa demasiado, incluso comprimida. Elige otra.",
-      "photoInvalid": "Este archivo no es una imagen legible (JPEG, PNG o WebP)."
+      "photoInvalid": "Este archivo no es una imagen legible (JPEG, PNG o WebP).",
+      "framing": "Encuadre de la foto",
+      "framingX": "Posición horizontal",
+      "framingY": "Posición vertical",
+      "framingZoom": "Ampliación",
+      "framingReset": "Centrar"
     }
   },
   "zh": {
@@ -3464,7 +3479,7 @@
     "conversationTheme": {
       "title": "对话主题",
       "intro": "这个对话的所有成员都会看到此主题。",
-      "personal": "我的个人主题",
+      "personal": "默认（应用主题）",
       "saved": "已为所有成员保存主题。",
       "loadError": "无法加载此对话的主题。",
       "saveError": "无法保存主题。请重试。",
@@ -3472,7 +3487,12 @@
       "sampleSelf": "很好，谢谢！",
       "photo": "背景照片",
       "photoTooLarge": "这张照片即使压缩后也太大了。请换一张。",
-      "photoInvalid": "此文件不是可读取的图片（JPEG、PNG 或 WebP）。"
+      "photoInvalid": "此文件不是可读取的图片（JPEG、PNG 或 WebP）。",
+      "framing": "照片取景",
+      "framingX": "水平位置",
+      "framingY": "垂直位置",
+      "framingZoom": "放大",
+      "framingReset": "居中"
     }
   },
   "ja": {
@@ -4333,7 +4353,7 @@
     "conversationTheme": {
       "title": "会話のテーマ",
       "intro": "この会話のメンバー全員にこのテーマが表示されます。",
-      "personal": "自分のテーマ",
+      "personal": "デフォルト（アプリのテーマ）",
       "saved": "全メンバー向けにテーマを保存しました。",
       "loadError": "この会話のテーマを読み込めませんでした。",
       "saveError": "テーマを保存できませんでした。もう一度お試しください。",
@@ -4341,7 +4361,12 @@
       "sampleSelf": "元気だよ、ありがとう！",
       "photo": "背景写真",
       "photoTooLarge": "この写真は圧縮しても大きすぎます。別の写真を選んでください。",
-      "photoInvalid": "このファイルは読み込める画像（JPEG、PNG、WebP）ではありません。"
+      "photoInvalid": "このファイルは読み込める画像（JPEG、PNG、WebP）ではありません。",
+      "framing": "写真のトリミング",
+      "framingX": "水平位置",
+      "framingY": "垂直位置",
+      "framingZoom": "拡大",
+      "framingReset": "中央に戻す"
     }
   },
   "pt-BR": {
@@ -5202,7 +5227,7 @@
     "conversationTheme": {
       "title": "Tema da conversa",
       "intro": "Todos os membros desta conversa veem este tema.",
-      "personal": "Meu tema pessoal",
+      "personal": "Padrão (tema do app)",
       "saved": "Tema salvo para todos os membros.",
       "loadError": "Não foi possível carregar o tema desta conversa.",
       "saveError": "Não foi possível salvar o tema. Tente de novo.",
@@ -5210,7 +5235,12 @@
       "sampleSelf": "Tudo ótimo, obrigado!",
       "photo": "Foto de fundo",
       "photoTooLarge": "Esta foto é grande demais, mesmo comprimida. Escolha outra.",
-      "photoInvalid": "Este arquivo não é uma imagem legível (JPEG, PNG ou WebP)."
+      "photoInvalid": "Este arquivo não é uma imagem legível (JPEG, PNG ou WebP).",
+      "framing": "Enquadramento da foto",
+      "framingX": "Posição horizontal",
+      "framingY": "Posição vertical",
+      "framingZoom": "Ampliação",
+      "framingReset": "Centralizar"
     }
   },
   "de": {
@@ -6071,7 +6101,7 @@
     "conversationTheme": {
       "title": "Design der Unterhaltung",
       "intro": "Alle Mitglieder dieser Unterhaltung sehen dieses Design.",
-      "personal": "Mein persönliches Design",
+      "personal": "Standard (Design der App)",
       "saved": "Design für alle Mitglieder gespeichert.",
       "loadError": "Das Design dieser Unterhaltung konnte nicht geladen werden.",
       "saveError": "Das Design konnte nicht gespeichert werden. Versuch es erneut.",
@@ -6079,7 +6109,12 @@
       "sampleSelf": "Gut, danke!",
       "photo": "Hintergrundfoto",
       "photoTooLarge": "Dieses Foto ist selbst komprimiert zu groß. Wähle ein anderes.",
-      "photoInvalid": "Diese Datei ist kein lesbares Bild (JPEG, PNG oder WebP)."
+      "photoInvalid": "Diese Datei ist kein lesbares Bild (JPEG, PNG oder WebP).",
+      "framing": "Bildausschnitt",
+      "framingX": "Horizontale Position",
+      "framingY": "Vertikale Position",
+      "framingZoom": "Vergrößerung",
+      "framingReset": "Zentrieren"
     }
   },
   "it": {
@@ -6940,7 +6975,7 @@
     "conversationTheme": {
       "title": "Tema della conversazione",
       "intro": "Tutti i membri di questa conversazione vedono questo tema.",
-      "personal": "Il mio tema personale",
+      "personal": "Predefinito (tema dell’app)",
       "saved": "Tema salvato per tutti i membri.",
       "loadError": "Impossibile caricare il tema di questa conversazione.",
       "saveError": "Impossibile salvare il tema. Riprova.",
@@ -6948,7 +6983,12 @@
       "sampleSelf": "Benissimo, grazie!",
       "photo": "Foto di sfondo",
       "photoTooLarge": "Questa foto è troppo pesante, anche dopo la compressione. Scegline un'altra.",
-      "photoInvalid": "Questo file non è un'immagine leggibile (JPEG, PNG o WebP)."
+      "photoInvalid": "Questo file non è un'immagine leggibile (JPEG, PNG o WebP).",
+      "framing": "Inquadratura della foto",
+      "framingX": "Posizione orizzontale",
+      "framingY": "Posizione verticale",
+      "framingZoom": "Ingrandimento",
+      "framingReset": "Centra"
     }
   },
   "nl": {
@@ -7809,7 +7849,7 @@
     "conversationTheme": {
       "title": "Thema van het gesprek",
       "intro": "Alle leden van dit gesprek zien dit thema.",
-      "personal": "Mijn persoonlijke thema",
+      "personal": "Standaard (thema van de app)",
       "saved": "Thema opgeslagen voor alle leden.",
       "loadError": "Kan het thema van dit gesprek niet laden.",
       "saveError": "Kan het thema niet opslaan. Probeer het opnieuw.",
@@ -7817,7 +7857,12 @@
       "sampleSelf": "Goed, dank je!",
       "photo": "Achtergrondfoto",
       "photoTooLarge": "Deze foto is te groot, zelfs na compressie. Kies een andere.",
-      "photoInvalid": "Dit bestand is geen leesbare afbeelding (JPEG, PNG of WebP)."
+      "photoInvalid": "Dit bestand is geen leesbare afbeelding (JPEG, PNG of WebP).",
+      "framing": "Uitsnede van de foto",
+      "framingX": "Horizontale positie",
+      "framingY": "Verticale positie",
+      "framingZoom": "Vergroting",
+      "framingReset": "Centreren"
     }
   },
   "ko": {
@@ -8678,7 +8723,7 @@
     "conversationTheme": {
       "title": "대화 테마",
       "intro": "이 대화의 모든 멤버에게 이 테마가 보여요.",
-      "personal": "내 개인 테마",
+      "personal": "기본값 (앱 테마)",
       "saved": "모든 멤버를 위해 테마를 저장했어요.",
       "loadError": "이 대화의 테마를 불러올 수 없어요.",
       "saveError": "테마를 저장할 수 없어요. 다시 시도하세요.",
@@ -8686,7 +8731,12 @@
       "sampleSelf": "잘 지내, 고마워!",
       "photo": "배경 사진",
       "photoTooLarge": "이 사진은 압축해도 너무 커요. 다른 사진을 골라 주세요.",
-      "photoInvalid": "이 파일은 읽을 수 있는 이미지(JPEG, PNG, WebP)가 아니에요."
+      "photoInvalid": "이 파일은 읽을 수 있는 이미지(JPEG, PNG, WebP)가 아니에요.",
+      "framing": "사진 구도",
+      "framingX": "가로 위치",
+      "framingY": "세로 위치",
+      "framingZoom": "확대",
+      "framingReset": "가운데로"
     }
   },
   "ru": {
@@ -9547,7 +9597,7 @@
     "conversationTheme": {
       "title": "Тема беседы",
       "intro": "Все участники этой беседы видят эту тему.",
-      "personal": "Моя личная тема",
+      "personal": "По умолчанию (тема приложения)",
       "saved": "Тема сохранена для всех участников.",
       "loadError": "Не удалось загрузить тему этой беседы.",
       "saveError": "Не удалось сохранить тему. Попробуй ещё раз.",
@@ -9555,7 +9605,12 @@
       "sampleSelf": "Отлично, спасибо!",
       "photo": "Фоновое фото",
       "photoTooLarge": "Это фото слишком большое даже после сжатия. Выбери другое.",
-      "photoInvalid": "Этот файл не является читаемым изображением (JPEG, PNG или WebP)."
+      "photoInvalid": "Этот файл не является читаемым изображением (JPEG, PNG или WebP).",
+      "framing": "Кадрирование фото",
+      "framingX": "Положение по горизонтали",
+      "framingY": "Положение по вертикали",
+      "framingZoom": "Увеличение",
+      "framingReset": "По центру"
     }
   },
   "hi": {
@@ -10416,7 +10471,7 @@
     "conversationTheme": {
       "title": "बातचीत की थीम",
       "intro": "इस बातचीत के सभी सदस्य यह थीम देखते हैं।",
-      "personal": "मेरी निजी थीम",
+      "personal": "डिफ़ॉल्ट (ऐप की थीम)",
       "saved": "सभी सदस्यों के लिए थीम सहेजी गई।",
       "loadError": "इस बातचीत की थीम लोड नहीं हो सकी।",
       "saveError": "थीम सहेजी नहीं जा सकी। फिर से कोशिश करो।",
@@ -10424,7 +10479,12 @@
       "sampleSelf": "बहुत बढ़िया, धन्यवाद!",
       "photo": "पृष्ठभूमि फ़ोटो",
       "photoTooLarge": "यह फ़ोटो संपीड़न के बाद भी बहुत बड़ी है। कोई दूसरी चुनो।",
-      "photoInvalid": "यह फ़ाइल पढ़ने योग्य छवि (JPEG, PNG या WebP) नहीं है।"
+      "photoInvalid": "यह फ़ाइल पढ़ने योग्य छवि (JPEG, PNG या WebP) नहीं है।",
+      "framing": "फ़ोटो की फ़्रेमिंग",
+      "framingX": "क्षैतिज स्थिति",
+      "framingY": "ऊर्ध्वाधर स्थिति",
+      "framingZoom": "ज़ूम",
+      "framingReset": "बीच में लाओ"
     }
   },
   "tr": {
@@ -11285,7 +11345,7 @@
     "conversationTheme": {
       "title": "Sohbet teması",
       "intro": "Bu sohbetteki tüm üyeler bu temayı görür.",
-      "personal": "Kişisel temam",
+      "personal": "Varsayılan (uygulama teması)",
       "saved": "Tema tüm üyeler için kaydedildi.",
       "loadError": "Bu sohbetin teması yüklenemedi.",
       "saveError": "Tema kaydedilemedi. Tekrar dene.",
@@ -11293,7 +11353,12 @@
       "sampleSelf": "Çok iyi, teşekkürler!",
       "photo": "Arka plan fotoğrafı",
       "photoTooLarge": "Bu fotoğraf sıkıştırıldıktan sonra bile çok büyük. Başka bir tane seç.",
-      "photoInvalid": "Bu dosya okunabilir bir görsel (JPEG, PNG veya WebP) değil."
+      "photoInvalid": "Bu dosya okunabilir bir görsel (JPEG, PNG veya WebP) değil.",
+      "framing": "Fotoğraf kadrajı",
+      "framingX": "Yatay konum",
+      "framingY": "Dikey konum",
+      "framingZoom": "Yakınlaştırma",
+      "framingReset": "Ortala"
     }
   },
   "pl": {
@@ -12154,7 +12219,7 @@
     "conversationTheme": {
       "title": "Motyw rozmowy",
       "intro": "Wszyscy uczestnicy tej rozmowy widzą ten motyw.",
-      "personal": "Mój motyw osobisty",
+      "personal": "Domyślny (motyw aplikacji)",
       "saved": "Motyw zapisany dla wszystkich uczestników.",
       "loadError": "Nie udało się wczytać motywu tej rozmowy.",
       "saveError": "Nie udało się zapisać motywu. Spróbuj ponownie.",
@@ -12162,7 +12227,12 @@
       "sampleSelf": "Świetnie, dzięki!",
       "photo": "Zdjęcie w tle",
       "photoTooLarge": "To zdjęcie jest za duże nawet po kompresji. Wybierz inne.",
-      "photoInvalid": "Ten plik nie jest czytelnym obrazem (JPEG, PNG lub WebP)."
+      "photoInvalid": "Ten plik nie jest czytelnym obrazem (JPEG, PNG lub WebP).",
+      "framing": "Kadrowanie zdjęcia",
+      "framingX": "Położenie poziome",
+      "framingY": "Położenie pionowe",
+      "framingZoom": "Powiększenie",
+      "framingReset": "Wyśrodkuj"
     }
   },
   "vi": {
@@ -13023,7 +13093,7 @@
     "conversationTheme": {
       "title": "Giao diện cuộc trò chuyện",
       "intro": "Mọi thành viên trong cuộc trò chuyện này đều thấy giao diện này.",
-      "personal": "Giao diện cá nhân của tôi",
+      "personal": "Mặc định (giao diện của ứng dụng)",
       "saved": "Đã lưu giao diện cho tất cả thành viên.",
       "loadError": "Không thể tải giao diện của cuộc trò chuyện này.",
       "saveError": "Không thể lưu giao diện. Hãy thử lại.",
@@ -13031,7 +13101,12 @@
       "sampleSelf": "Tuyệt lắm, cảm ơn!",
       "photo": "Ảnh nền",
       "photoTooLarge": "Ảnh này quá nặng, kể cả sau khi nén. Hãy chọn ảnh khác.",
-      "photoInvalid": "Tệp này không phải là ảnh đọc được (JPEG, PNG hoặc WebP)."
+      "photoInvalid": "Tệp này không phải là ảnh đọc được (JPEG, PNG hoặc WebP).",
+      "framing": "Khung ảnh",
+      "framingX": "Vị trí ngang",
+      "framingY": "Vị trí dọc",
+      "framingZoom": "Phóng to",
+      "framingReset": "Căn giữa"
     }
   }
 }

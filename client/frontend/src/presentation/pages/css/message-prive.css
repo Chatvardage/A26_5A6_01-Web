@@ -1065,9 +1065,11 @@ body {
   justify-self: start;
 }
 
-.theme-conv-apercu.avec-photo {
-  background-position: center;
-  background-size: cover;
+.theme-conv-apercu[data-fond] {
+  --fond-voile: color-mix(in srgb, var(--bg-app) 62%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
 
 #main[data-theme-base] {
@@ -1087,7 +1089,8 @@ body {
   overflow: hidden;
 }
 
-#main[data-fond]::before {
+#main[data-fond]::before,
+.theme-conv-apercu[data-fond]::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -1096,9 +1099,11 @@ body {
   background-image:
     linear-gradient(var(--fond-voile), var(--fond-voile)),
     var(--fond-conversation);
-  background-position: center;
+  background-position: var(--fond-x, 50%) var(--fond-y, 50%);
   background-repeat: no-repeat;
   background-size: cover;
+  transform: scale(var(--fond-zoom, 1));
+  transform-origin: var(--fond-x, 50%) var(--fond-y, 50%);
 }
 
 #main[data-fond]
@@ -1130,4 +1135,33 @@ body {
   :is(#message-list, #private-group-messages)
   .historique-statut {
   align-self: center;
+}
+
+.theme-conv-cadrage {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+}
+
+.theme-conv-cadrage h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.theme-conv-reglage {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 2fr;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.theme-conv-reglage input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent-start);
+}
+
+.theme-conv-cadrage .secondary-button {
+  justify-self: start;
 }
