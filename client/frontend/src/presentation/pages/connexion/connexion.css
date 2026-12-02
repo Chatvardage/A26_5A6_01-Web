@@ -524,6 +524,7 @@ body {
 }
 
 .lang-select option {
+  font-family: inherit;
   color: var(--text);
   background-color: var(--card);
 }
