@@ -195,6 +195,12 @@ const en: Textes = {
             texte:
               'A voice channel hosts end-to-end encrypted audio and video calls, with screen sharing on desktop and camera filters.',
           },
+          { type: 'h3', texte: 'Conversation theme' },
+          {
+            type: 'p',
+            texte:
+              'In a direct message or a group, the “Conversation theme” button in the header picks a palette, custom colors or a background photo. Every member sees this theme, and it updates live for them; “My personal theme” removes it.',
+          },
           { type: 'h3', texte: 'Reply to a message' },
           {
             type: 'p',

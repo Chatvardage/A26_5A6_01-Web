@@ -196,6 +196,12 @@ const pl: Textes = {
             texte:
               'Kanał głosowy obsługuje szyfrowane end-to-end rozmowy audio i wideo, z udostępnianiem ekranu na komputerze i filtrami kamery.',
           },
+          { type: 'h3', texte: 'Motyw rozmowy' },
+          {
+            type: 'p',
+            texte:
+              'W wiadomości prywatnej lub w grupie przycisk „Motyw rozmowy” w nagłówku pozwala wybrać paletę, własne kolory albo zdjęcie w tle. Ten motyw widzą wszyscy członkowie i zmienia się u nich na bieżąco; „Mój motyw osobisty” go usuwa.',
+          },
           { type: 'h3', texte: 'Odpowiadanie na wiadomość' },
           {
             type: 'p',

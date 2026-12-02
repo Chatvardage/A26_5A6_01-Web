@@ -193,6 +193,12 @@ const vi: Textes = {
             texte:
               'Kênh thoại hỗ trợ cuộc gọi âm thanh và video được mã hóa đầu cuối, với tính năng chia sẻ màn hình trên máy tính và bộ lọc cho camera.',
           },
+          { type: 'h3', texte: 'Giao diện cuộc trò chuyện' },
+          {
+            type: 'p',
+            texte:
+              'Trong tin nhắn riêng hoặc nhóm, nút “Giao diện cuộc trò chuyện” ở đầu trang cho phép chọn bảng màu, màu tùy chỉnh hoặc ảnh nền. Mọi thành viên đều thấy giao diện này và nó thay đổi ngay với họ; “Giao diện cá nhân của tôi” sẽ gỡ bỏ nó.',
+          },
           { type: 'h3', texte: 'Trả lời tin nhắn' },
           {
             type: 'p',

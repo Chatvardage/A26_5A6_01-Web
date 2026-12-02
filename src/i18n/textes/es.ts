@@ -198,6 +198,12 @@ const es: Textes = {
             texte:
               'Un canal de voz acoge llamadas de audio y vídeo cifradas de extremo a extremo, con pantalla compartida en el ordenador y filtros para la cámara.',
           },
+          { type: 'h3', texte: 'Tema de la conversación' },
+          {
+            type: 'p',
+            texte:
+              'En un mensaje privado o un grupo, el botón «Tema de la conversación» del encabezado elige una paleta, colores personalizados o una foto de fondo. Todos los miembros ven este tema, que cambia en directo para ellos; «Mi tema personal» lo quita.',
+          },
           { type: 'h3', texte: 'Responder a un mensaje' },
           {
             type: 'p',

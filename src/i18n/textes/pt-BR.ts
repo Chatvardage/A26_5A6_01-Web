@@ -198,6 +198,12 @@ const ptBR: Textes = {
             texte:
               'Um canal de voz recebe chamadas de áudio e vídeo criptografadas de ponta a ponta, com compartilhamento de tela no computador e filtros para a câmera.',
           },
+          { type: 'h3', texte: 'Tema da conversa' },
+          {
+            type: 'p',
+            texte:
+              'Em uma mensagem privada ou em um grupo, o botão “Tema da conversa” do cabeçalho escolhe uma paleta, cores personalizadas ou uma foto de fundo. Todos os membros veem esse tema, que muda ao vivo para eles; “Meu tema pessoal” o remove.',
+          },
           { type: 'h3', texte: 'Responder a uma mensagem' },
           {
             type: 'p',

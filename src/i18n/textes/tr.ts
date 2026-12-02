@@ -194,6 +194,12 @@ const tr: Textes = {
             texte:
               'Sesli kanalda uçtan uca şifreli sesli ve görüntülü aramalar yapılır; bilgisayarda ekran paylaşımı ve kamera filtreleri de kullanılabilir.',
           },
+          { type: 'h3', texte: 'Sohbet teması' },
+          {
+            type: 'p',
+            texte:
+              'Özel mesajda veya grupta, başlıktaki “Sohbet teması” düğmesiyle bir palet, özel renkler ya da arka plan fotoğrafı seçebilirsin. Bu temayı tüm üyeler görür ve onlarda da anında değişir; “Kişisel temam” temayı kaldırır.',
+          },
           { type: 'h3', texte: 'Bir mesajı yanıtlama' },
           {
             type: 'p',

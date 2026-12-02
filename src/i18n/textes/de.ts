@@ -199,6 +199,12 @@ const de: Textes = {
             texte:
               'In einem Sprachkanal führst du Ende-zu-Ende-verschlüsselte Audio- und Videoanrufe, mit Bildschirmfreigabe am Computer und Kamerafiltern.',
           },
+          { type: 'h3', texte: 'Design der Unterhaltung' },
+          {
+            type: 'p',
+            texte:
+              'In einer Direktnachricht oder Gruppe wählst du mit der Schaltfläche „Design der Unterhaltung“ in der Kopfzeile eine Palette, eigene Farben oder ein Hintergrundfoto. Alle Mitglieder sehen dieses Design, und es ändert sich bei ihnen sofort; „Mein persönliches Design“ entfernt es.',
+          },
           { type: 'h3', texte: 'Auf eine Nachricht antworten' },
           {
             type: 'p',
