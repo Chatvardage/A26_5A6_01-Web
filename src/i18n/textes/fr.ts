@@ -153,6 +153,12 @@ const fr: Textes = {
             texte:
               'Un salon vocal accueille des appels audio et vidéo chiffrés de bout en bout, avec partage d’écran sur ordinateur et des filtres pour la caméra.',
           },
+          { type: 'h3', texte: 'Thème d’une conversation' },
+          {
+            type: 'p',
+            texte:
+              'Dans un message privé ou un groupe, le bouton « Thème de la conversation » de l’en-tête choisit une palette, des couleurs personnalisées ou une photo de fond. Tous les membres voient ce thème, qui change en direct chez eux ; « Mon thème personnel » le retire.',
+          },
           { type: 'h3', texte: 'Répondre à un message' },
           {
             type: 'p',

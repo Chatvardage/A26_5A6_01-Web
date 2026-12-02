@@ -181,6 +181,12 @@ Au premier lancement, un message de bienvenue vous présente l'application. Voic
 - Sur téléphone, **appuyez deux fois** sur un message pour ❤️, ou **appuyez longtemps** pour choisir un emoji dans la barre ou dans le sélecteur complet.
 - Les réactions s'affichent sous le message avec leur compteur. Touchez-les pour ouvrir le panneau **Réactions** : il liste les personnes et permet de retirer la vôtre.
 
+### Thème d'une conversation
+
+- Dans un message privé ou un groupe, le bouton **Thème de la conversation** de l'en-tête choisit une palette, des couleurs personnalisées ou une photo de fond.
+- Tous les membres voient ce thème, qui change en direct chez eux.
+- **Mon thème personnel** retire le thème de la conversation.
+
 ### Retrouver un message
 
 L'onglet **Recherche** permet de chercher dans vos conversations et vos serveurs.

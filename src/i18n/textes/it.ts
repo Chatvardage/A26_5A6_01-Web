@@ -196,6 +196,12 @@ const it: Textes = {
             texte:
               'Un canale vocale ospita chiamate audio e video cifrate end-to-end, con condivisione dello schermo su computer e filtri per la fotocamera.',
           },
+          { type: 'h3', texte: 'Tema della conversazione' },
+          {
+            type: 'p',
+            texte:
+              'In un messaggio privato o in un gruppo, il pulsante «Tema della conversazione» nell’intestazione sceglie una tavolozza, colori personalizzati o una foto di sfondo. Tutti i membri vedono questo tema, che cambia in tempo reale anche per loro; «Il mio tema personale» lo rimuove.',
+          },
           { type: 'h3', texte: 'Rispondere a un messaggio' },
           {
             type: 'p',

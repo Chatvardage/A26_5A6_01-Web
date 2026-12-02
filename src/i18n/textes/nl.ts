@@ -197,6 +197,12 @@ const nl: Textes = {
             texte:
               'In een spraakkanaal voer je end-to-end versleutelde audio- en videogesprekken, met scherm delen op de computer en camerafilters.',
           },
+          { type: 'h3', texte: 'Thema van het gesprek' },
+          {
+            type: 'p',
+            texte:
+              'In een privébericht of groep kies je met de knop “Thema van het gesprek” bovenaan een palet, eigen kleuren of een achtergrondfoto. Alle leden zien dit thema en het verandert bij hen meteen mee; “Mijn persoonlijke thema” haalt het weg.',
+          },
           { type: 'h3', texte: 'Een bericht beantwoorden' },
           {
             type: 'p',
