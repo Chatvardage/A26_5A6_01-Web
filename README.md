@@ -129,7 +129,7 @@ Le site est alors accessible sur http://localhost:5173.
 | `npm test`                    | Lance les tests                                                         |
 | `npm run test:coverage`       | Tests avec couverture, seuil de 100 %                                   |
 
-Régression de la personnalisation (Contrôle 6) : `npm ci && npm run test:coverage` lance aussi `tests/apparenceParcoursWeb.test.ts`, la version web du parcours du Frontend (`src/main/apparence-parcours.test.ts`) : préréglage, couleurs, langue, rechargement de la page, changement venu d’un autre appareil, valeurs inconnues ou couleurs trop grandes dans le stockage local. Le serveur et le reste du client y sont simulés ; la synchronisation avec le serveur est couverte par le test du Frontend, qui teste le même `preferences.js`.
+Régression de la personnalisation (Contrôle 6) : `npm ci && npm run test:coverage` lance aussi `tests/apparenceParcoursWeb.test.ts`, la version web du parcours du Frontend (`src/main/apparence-parcours.test.ts`) : préréglage, couleurs, langue, rechargement de la page, changement venu d’un autre appareil, valeurs inconnues ou couleurs trop grandes dans le stockage local. Le test charge `principal.js` et le vrai `preferences.js` du Frontend avec les mêmes redirections que le paquet web (`electron`, `./gateway`, `./securite`… vers `client/web/principal/`, `fs` et `path` vides) ; seuls le serveur et quelques voisins sont simulés, et la synchronisation entre deux appareils réels reste un essai manuel.
 
 ---
 
