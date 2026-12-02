@@ -740,6 +740,8 @@
         avant: plusAnciens ? curseur : undefined,
       });
       if (courant !== generation) return false;
+      if (statut.textContent === t('privateGroups.error'))
+        statut.textContent = '';
       if (plusAnciens || messages.length === 0) curseur = page.avant;
       afficherIdentite(page.groupe);
       const recus = page.messages.map(versLocal);
