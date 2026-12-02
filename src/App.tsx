@@ -6,9 +6,11 @@ import { Hero } from './components/Hero';
 import { PlatformCard } from './components/PlatformCard';
 import { useDetectedPlatform } from './hooks/useDetectedPlatform';
 import { useReleases } from './hooks/useReleases';
+import { useLangue } from './i18n/contexte';
 import { isDemoMode } from './lib/demo';
 
 export function App() {
+  const { textes } = useLangue();
   const state = useReleases();
   const detected = useDetectedPlatform();
   const releases = state.status === 'ready' ? state.manifest.releases : [];
@@ -25,21 +27,17 @@ export function App() {
     <div onClickCapture={blockDemoDownloads}>
       {demo && <DemoBanner />}
       <a className="skip-link" href="#contenu">
-        Aller au contenu
+        {textes.commun.allerAuContenu}
       </a>
       <Header />
       <main id="contenu">
         <Hero detected={detected} recommended={recommended} ready={state.status === 'ready'} />
         <section id="telechargements" className="downloads" aria-labelledby="titre-telechargements">
-          <h2 id="titre-telechargements">Téléchargements</h2>
-          {state.status === 'loading' && <p role="status">Chargement des versions…</p>}
-          {state.status === 'error' && (
-            <p role="alert">
-              Impossible de charger la liste des versions. Rechargez la page ou réessayez plus tard.
-            </p>
-          )}
+          <h2 id="titre-telechargements">{textes.commun.telechargements}</h2>
+          {state.status === 'loading' && <p role="status">{textes.liste.chargement}</p>}
+          {state.status === 'error' && <p role="alert">{textes.liste.erreur}</p>}
           {state.status === 'ready' && releases.length === 0 && (
-            <p role="status">Aucune version n&apos;est disponible pour le moment.</p>
+            <p role="status">{textes.liste.aucune}</p>
           )}
           <div className="downloads__grid">
             {releases.map((release) => (
