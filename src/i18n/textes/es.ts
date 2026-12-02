@@ -202,7 +202,7 @@ const es: Textes = {
           {
             type: 'p',
             texte:
-              'En un mensaje privado o un grupo, el botón «Tema de la conversación» del encabezado elige una paleta, colores personalizados o una foto de fondo. En el ordenador, los controles de «Encuadre de la foto» ajustan su posición y ampliación; en el teléfono, se arrastra y se pellizca la foto. Todos los miembros ven este tema, que cambia en directo para ellos; «Predeterminado (tema de la app)» lo quita.',
+              'En un mensaje privado o un grupo, el botón «Tema de la conversación» del encabezado elige una paleta, colores personalizados o una foto de fondo. En el ordenador, los controles de «Encuadre de la foto» ajustan su posición y ampliación; en el teléfono, se arrastra y se pellizca la foto. Todos los miembros ven este tema, que cambia en directo para ellos; «Predeterminado (tema de la app)» quita los colores y «Quitar la foto» quita la foto.',
           },
           { type: 'h3', texte: 'Responder a un mensaje' },
           {

@@ -202,7 +202,7 @@ const ptBR: Textes = {
           {
             type: 'p',
             texte:
-              'Em uma mensagem privada ou em um grupo, o botão “Tema da conversa” do cabeçalho escolhe uma paleta, cores personalizadas ou uma foto de fundo. No computador, os controles de “Enquadramento da foto” ajustam a posição e a ampliação; no celular, arraste e faça pinça na foto. Todos os membros veem esse tema, que muda ao vivo para eles; “Padrão (tema do app)” o remove.',
+              'Em uma mensagem privada ou em um grupo, o botão “Tema da conversa” do cabeçalho escolhe uma paleta, cores personalizadas ou uma foto de fundo. No computador, os controles de “Enquadramento da foto” ajustam a posição e a ampliação; no celular, arraste e faça pinça na foto. Todos os membros veem esse tema, que muda ao vivo para eles; “Padrão (tema do app)” remove as cores e “Remover a foto” remove a foto.',
           },
           { type: 'h3', texte: 'Responder a uma mensagem' },
           {
