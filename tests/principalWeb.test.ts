@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { createRequire } from 'node:module';
 
 const exiger = createRequire(import.meta.url);
@@ -121,6 +124,42 @@ describe('notifications du navigateur', () => {
     expect(requestPermission).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
   });
+
+  it('attend un geste qui active la page avant de demander, sans perdre son unique essai', () => {
+    const chemin = exiger.resolve('../client/web/principal/notifications.js');
+    delete exiger.cache[chemin];
+    const requestPermission = vi.fn().mockResolvedValue('default');
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission });
+    const activation = { isActive: false };
+    vi.stubGlobal('navigator', { ...navigator, userActivation: activation });
+    const { demanderPermissionNotifications } = exiger(chemin);
+    demanderPermissionNotifications();
+    expect(requestPermission).not.toHaveBeenCalled();
+    activation.isActive = true;
+    demanderPermissionNotifications();
+    expect(requestPermission).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('demande la permission au clic comme au clavier, depuis chaque page du client', () => {
+    const ecouteurs = new Map<string, () => void>();
+    const hote = { demanderPermissionNotifications: vi.fn() };
+    const fenetre: Record<string, unknown> = {
+      addEventListener: (nom: string, rappel: () => void) => ecouteurs.set(nom, rappel),
+      location: { replace: vi.fn() },
+      structuredClone,
+    };
+    const parent = { chatvardagePont: hote };
+    Object.assign(fenetre, { window: fenetre, top: parent, parent });
+    runInNewContext(
+      readFileSync(path.resolve(__dirname, '../client/web/cadre/pont.js'), 'utf8'),
+      fenetre,
+    );
+    expect([...ecouteurs.keys()]).toEqual(expect.arrayContaining(['click', 'keydown']));
+    ecouteurs.get('keydown')!();
+    ecouteurs.get('click')!();
+    expect(hote.demanderPermissionNotifications).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('apparence', () => {
@@ -153,6 +192,45 @@ describe('coffre de clés sans IndexedDB', () => {
     expect(await memoire.lire('bruno')).toEqual([cle]);
     oublierClesEnMemoire('ana');
     expect(await memoire.lire('bruno')).toBeNull();
+  });
+
+  it('transmet l’annuaire tel quel : aucune ancienne clé à retirer dans le navigateur', () => {
+    const { creerFabriqueChiffrement } = exiger('../client/web/principal/coffre-cles.js');
+    const creer = vi.fn(() => 'service');
+    const annuaire = { lister: vi.fn(), publier: vi.fn(), retirer: vi.fn() };
+    expect(creerFabriqueChiffrement(creer)('ana', annuaire)).toBe('service');
+    const [coffre, transmis, id] = creer.mock.calls[0] as unknown as [
+      Record<string, unknown>,
+      Record<string, unknown>,
+      string,
+    ];
+    expect(coffre).not.toHaveProperty('cleARetirer');
+    expect(transmis).toEqual({ lister: annuaire.lister, publier: annuaire.publier });
+    expect(id).toBe('ana');
+  });
+
+  it('signale des clés gardées en mémoire seulement, pour annoncer une restauration temporaire', async () => {
+    const { memoireAppareils } = exiger('../client/web/principal/coffre-cles.js');
+    await memoireAppareils('ana').lire('bruno');
+    const { safeStorage } = exiger('../client/web/principal/electron.js');
+    expect(safeStorage.isEncryptionAvailable()).toBe(false);
+  });
+});
+
+describe('fenêtre du navigateur', () => {
+  it('n’imite de BrowserWindow que ce que le processus principal emploie', () => {
+    const { createWindow } = exiger('../client/web/principal/fenetre.js');
+    const { etat } = exiger('../client/frontend/src/main/contexte');
+    const cadre = {
+      addEventListener: vi.fn(),
+      contentWindow: { location: { replace: vi.fn() } },
+    };
+    createWindow(cadre);
+    expect(Object.keys(etat.mainWindow).sort()).toEqual([
+      'isDestroyed',
+      'setBackgroundColor',
+      'webContents',
+    ]);
   });
 });
 

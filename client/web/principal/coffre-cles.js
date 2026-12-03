@@ -9,6 +9,7 @@ const enMemoire = new Map();
 const archivesEnMemoire = new Map();
 const contactsEnMemoire = new Map();
 let baseOuverte = null;
+let coffreActif = true;
 
 function estPaire(valeur) {
   return (
@@ -106,10 +107,15 @@ async function dechiffrer(enveloppe) {
 async function coffreDisponible() {
   try {
     await ouvrirBase();
-    return true;
+    coffreActif = true;
   } catch {
-    return false;
+    coffreActif = false;
   }
+  return coffreActif;
+}
+
+function coffrePersistant() {
+  return coffreActif;
 }
 
 function nomCle(prefixe, idUtilisateur) {
@@ -118,9 +124,6 @@ function nomCle(prefixe, idUtilisateur) {
 
 function coffreClesAppareil(idUtilisateur) {
   return {
-    cleARetirer() {
-      return null;
-    },
     async lire() {
       const memoire = enMemoire.get(idUtilisateur);
       if (memoire) return memoire;
@@ -191,20 +194,9 @@ function memoireAppareils(idUtilisateur) {
 
 function creerFabriqueChiffrement(creerChiffrementDm) {
   return (idUtilisateur, annuaire) => {
-    const coffre = coffreClesAppareil(idUtilisateur);
     return creerChiffrementDm(
-      coffre,
-      {
-        lister: annuaire.lister,
-        publier: async (cle) => {
-          const ancienne = coffre.cleARetirer();
-          if (ancienne && ancienne !== cle) {
-            await annuaire.retirer(ancienne).catch(() => undefined);
-            if (annuaire.compteConnecte() !== idUtilisateur) throw new Error('ERR_SESSION_EXPIREE');
-          }
-          await annuaire.publier(cle);
-        },
-      },
+      coffreClesAppareil(idUtilisateur),
+      { lister: annuaire.lister, publier: annuaire.publier },
       idUtilisateur,
       memoireAppareils(idUtilisateur),
     );
@@ -218,6 +210,7 @@ function oublierClesEnMemoire(idUtilisateur) {
 }
 
 module.exports = {
+  coffrePersistant,
   memoireAppareils,
   creerFabriqueChiffrement,
   oublierClesEnMemoire,

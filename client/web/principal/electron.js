@@ -13,7 +13,7 @@ module.exports = {
   },
   Menu: { setApplicationMenu() {} },
   safeStorage: {
-    isEncryptionAvailable: () => true,
+    isEncryptionAvailable: () => require('./coffre-cles.js').coffrePersistant(),
     getSelectedStorageBackend: () => 'navigateur',
   },
 };

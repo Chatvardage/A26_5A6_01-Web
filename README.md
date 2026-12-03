@@ -34,7 +34,7 @@ Le client web reprend **tel quel** le client Electron du [Frontend](https://gith
 | Boutons de fenêtre de la barre de titre                             | Bouton **Télécharger** (`client/web/cadre/adaptation-web.js`)                                                                                                                                                                                             |
 | Session chiffrée par `safeStorage`                                  | `localStorage` (`chatvardage.session`)                                                                                                                                                                                                                    |
 | Clés d'appareil chiffrées par `safeStorage`                         | IndexedDB (`chatvardage-coffre`), chiffrées par une clé AES-GCM WebCrypto non exportable                                                                                                                                                                  |
-| Notifications système, badge                                        | API Notification du navigateur (permission demandée au premier clic), compteur dans le titre de l'onglet                                                                                                                                                  |
+| Notifications système, badge                                        | API Notification du navigateur (permission demandée au premier clic ou à la première touche), compteur dans le titre de l'onglet                                                                                                                          |
 | `net` / `powerMonitor`                                              | Événements `online` / `offline` et retour au premier plan                                                                                                                                                                                                 |
 | Salons vocaux (LiveKit, `desktopCapturer`)                          | Même code LiveKit chiffré de bout en bout ; partage d'écran par le sélecteur du navigateur (`getDisplayMedia`)                                                                                                                                            |
 | Filtres de la caméra dans l'appel (MediaPipe)                       | Même code (`salons/filtres-appel.js`, bouton Filtres de la barre de l'appel) ; MediaPipe servi depuis les dépendances du site (`/app/assets/mediapipe/`), CSP avec `'wasm-unsafe-eval'` ; WebGL requis pour la détection du visage                        |
@@ -147,7 +147,7 @@ Régression de la personnalisation : `npm ci && npm run test:coverage` lance aus
 ├── doc/                     # Guide des testeurs, distribution BETA, personnalisation du client web
 ├── public/
 │   ├── releases.json        # Source unique des versions et liens de téléchargement
-│   └── icons/               # Logo, favicon, icônes des plateformes
+│   └── icons/               # Logo et favicon (icônes des plateformes en SVG dans src/components)
 ├── src/
 │   ├── components/          # Composants UI (Hero, PlatformCard, InstallSteps, Badge…)
 │   ├── hooks/               # useReleases, useDetectedPlatform…
@@ -160,7 +160,7 @@ Régression de la personnalisation : `npm ci && npm run test:coverage` lance aus
 ├── config/                  # allowed-hosts.json, plugin Vite du client web
 ├── deploy/                  # Configuration nginx du serveur OVH (voir RELEASING.md)
 ├── SECURITY.md              # Mesures de sécurité et durcissement du serveur
-├── scripts/                 # ajouter-release.mjs : mise à jour du manifeste
+├── scripts/                 # ajouter-release.mjs (manifeste), synchroniser-client.mjs (copie du Frontend), deployer.sh
 ├── tests/
 ├── AGENTS.md                # Consignes pour les agents de code
 ├── RELEASING.md             # Procédure de publication des builds

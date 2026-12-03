@@ -17,6 +17,7 @@ let permissionDemandee = false;
 function demanderPermissionNotifications() {
   if (permissionDemandee) return;
   if (typeof Notification === 'undefined' || Notification.permission !== 'default') return;
+  if (navigator.userActivation?.isActive === false) return;
   permissionDemandee = true;
   Promise.resolve(Notification.requestPermission()).catch(() => undefined);
 }
