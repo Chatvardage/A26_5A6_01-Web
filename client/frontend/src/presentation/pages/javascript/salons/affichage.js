@@ -94,11 +94,11 @@ function ouvrirDialogue(titre, contenu) {
   );
   if (el.dialogue.open) return;
   el.dialogue.showModal();
-  el.contenuDialogue
-    .querySelector(
+  (
+    el.contenuDialogue.querySelector(
       'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)'
-    )
-    ?.focus();
+    ) ?? el.contenuDialogue.querySelector('button:not(:disabled):not(.danger)')
+  )?.focus();
 }
 
 function afficherUtilisateurCourant() {
@@ -192,12 +192,19 @@ function mettreAJourBadgeApplication() {
 }
 
 function actualiserBadgeMessagesPrives() {
-  const nonLu =
-    NotifPrefs.afficheRonds(utilisateurActuelId) &&
-    (NotifPrefs.totalNonLus({ type: 'prive' }) > 0 || nonLusGroupesPrives > 0);
-  document
-    .querySelectorAll('#message-prive-btn .notif-dot')
-    .forEach((dot) => (dot.hidden = !nonLu));
+  const total = NotifPrefs.afficheRonds(utilisateurActuelId)
+    ? NotifPrefs.totalNonLus({ type: 'prive' }) + nonLusGroupesPrives
+    : 0;
+  const bouton = document.getElementById('message-prive-btn');
+  bouton
+    ?.querySelectorAll('.notif-dot')
+    .forEach((dot) => (dot.hidden = total === 0));
+  bouton?.setAttribute(
+    'aria-label',
+    total > 0
+      ? `${t('nav.privateMessages')}, ${ChatUiShared.annonceNonLus(total, t)}`
+      : t('nav.privateMessages')
+  );
 }
 
 function serveursAvecNonLus() {
@@ -849,6 +856,7 @@ function afficherTout(options = {}) {
   afficherActions();
   afficherVocal();
   mettreAJourBadgeApplication();
+  actualiserBadgeMessagesPrives();
   actualiserIndicateurSaisie();
 }
 

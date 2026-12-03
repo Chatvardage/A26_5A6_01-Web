@@ -71,8 +71,11 @@ function renderConversationList() {
     lastMessageEl.textContent = subtitle;
 
     info.append(username, lastMessageEl);
-    li.append(
-      avatar,
+    const ouvrir = document.createElement('button');
+    ouvrir.type = 'button';
+    ouvrir.classList.add('conversation-ouvrir');
+    if (isActive) ouvrir.setAttribute('aria-current', 'true');
+    ouvrir.append(
       info,
       ...ChatUiShared.creerCompteurNonLus({
         classe: 'notif-count--conversation',
@@ -81,8 +84,9 @@ function renderConversationList() {
         t,
       })
     );
+    li.append(avatar, ouvrir);
 
-    li.addEventListener('click', async () => {
+    ouvrir.addEventListener('click', async () => {
       window.groupesPrivesDm?.fermerDiscussion();
       state.activeConversationId = conversation.id;
       if (messageInput) messageInput.value = '';

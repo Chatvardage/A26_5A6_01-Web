@@ -161,15 +161,19 @@ module.exports = {
     } else {
       chemin = `/api/messages/${id}`;
     }
-    const donnees = await this.appelHttp(`${chemin}/vocal`, { binaire: true });
-    if (!chiffre) return donnees;
-    let description = this.secretsVocaux.get(messageId);
-    if (!description) {
-      const brut = await this.appelHttp(chemin);
-      const clair = await this.dechiffrerBrutDm(brut);
-      if (clair.illisible) throw new Error('ERR_VOCAL_ILLISIBLE');
-      description = clair.content;
-    }
+    const audio = this.appelHttp(`${chemin}/vocal`, { binaire: true });
+    if (!chiffre) return audio;
+    const connue = this.secretsVocaux.get(messageId);
+    const [donnees, description] = await Promise.all([
+      audio,
+      connue ||
+        this.appelHttp(chemin)
+          .then((brut) => this.dechiffrerBrutDm(brut))
+          .then((clair) => {
+            if (clair.illisible) throw new Error('ERR_VOCAL_ILLISIBLE');
+            return clair.content;
+          }),
+    ]);
     return dechiffrerVocal(donnees, description).slice().buffer;
   },
 

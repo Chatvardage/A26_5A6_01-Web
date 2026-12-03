@@ -1355,6 +1355,7 @@
   }
 
   let selecteurOuvert = null;
+  const COLONNES_EMOJIS = 8;
 
   function fermerSelecteurEmojis() {
     if (!selecteurOuvert) return;
@@ -1392,12 +1393,16 @@
     let categorieCourante = null;
     const grille = document.createElement('div');
     grille.classList.add('emoji-picker-grille');
-    grille.setAttribute('role', 'listbox');
+    grille.setAttribute('role', 'group');
 
     const afficher = (categorie) => {
       categorieCourante = categorie;
+      grille.setAttribute(
+        'aria-label',
+        t(`reactions.category.${categorie.id}`)
+      );
       grille.replaceChildren(
-        ...categorie.emojis.map((emojiBrut) => {
+        ...categorie.emojis.map((emojiBrut, indice) => {
           const emoji = window.CatalogueEmojis.appliquerTeinte(
             emojiBrut,
             teinte
@@ -1405,7 +1410,7 @@
           const bouton = document.createElement('button');
           bouton.type = 'button';
           bouton.classList.add('emoji-picker-emoji');
-          bouton.setAttribute('role', 'option');
+          bouton.tabIndex = indice === 0 ? 0 : -1;
           bouton.setAttribute('aria-label', emoji);
           bouton.textContent = emoji;
           bouton.addEventListener('click', () => {
@@ -1418,12 +1423,41 @@
       );
       grille.scrollTop = 0;
       onglets.querySelectorAll('[role="tab"]').forEach((onglet) => {
-        onglet.setAttribute(
-          'aria-selected',
-          String(onglet.dataset.categorie === categorie.id)
-        );
+        const choisi = onglet.dataset.categorie === categorie.id;
+        onglet.setAttribute('aria-selected', String(choisi));
+        onglet.tabIndex = choisi ? 0 : -1;
       });
     };
+
+    onglets.addEventListener('keydown', (evenement) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(evenement.key))
+        return;
+      evenement.preventDefault();
+      const cible = indexClavier(
+        evenement.key,
+        categories.indexOf(categorieCourante),
+        categories.length,
+        { boucler: true }
+      );
+      afficher(categories[cible]);
+      onglets.querySelectorAll('[role="tab"]')[cible].focus();
+    });
+
+    grille.addEventListener('keydown', (evenement) => {
+      const emojis = [...grille.querySelectorAll('.emoji-picker-emoji')];
+      const index = emojis.indexOf(evenement.target);
+      const cible =
+        index < 0
+          ? null
+          : indexClavier(evenement.key, index, emojis.length, {
+              colonnes: COLONNES_EMOJIS,
+            });
+      if (cible === null) return;
+      evenement.preventDefault();
+      emojis[index].tabIndex = -1;
+      emojis[cible].tabIndex = 0;
+      emojis[cible].focus();
+    });
 
     for (const categorie of categories) {
       const onglet = document.createElement('button');
@@ -1444,6 +1478,7 @@
       bouton.classList.add('emoji-picker-teinte');
       bouton.setAttribute('role', 'radio');
       bouton.setAttribute('aria-checked', String(indice === teinte));
+      bouton.tabIndex = indice === teinte ? 0 : -1;
       bouton.setAttribute('aria-label', t(`reactions.tone.${indice}`));
       bouton.title = t(`reactions.tone.${indice}`);
       bouton.textContent = `\u{1F44B}${modificateur}`;
@@ -1452,10 +1487,21 @@
         ecrireTeinte(indice);
         teintes.querySelectorAll('[role="radio"]').forEach((autre, i) => {
           autre.setAttribute('aria-checked', String(i === indice));
+          autre.tabIndex = i === indice ? 0 : -1;
         });
         afficher(categorieCourante);
       });
       teintes.appendChild(bouton);
+    });
+    teintes.addEventListener('keydown', (evenement) => {
+      const radios = [...teintes.querySelectorAll('[role="radio"]')];
+      const cible = indexClavier(evenement.key, teinte, radios.length, {
+        boucler: true,
+      });
+      if (cible === null) return;
+      evenement.preventDefault();
+      radios[cible].focus();
+      radios[cible].click();
     });
 
     element.append(onglets, teintes, grille);
@@ -2483,19 +2529,21 @@
     bouton.disabled = true;
     const aide = document.createElement('p');
     aide.className = 'profile-card-block-hint';
-    aide.textContent = t('userCard.blockedHint');
-    aide.hidden = true;
+    aide.setAttribute('role', 'status');
     const erreur = document.createElement('p');
     erreur.className = 'profile-card-block-error';
     erreur.setAttribute('role', 'alert');
     erreur.textContent = t('userCard.blockError');
     erreur.hidden = true;
     let bloque = false;
+    let enCours = false;
     const afficher = () => {
       bouton.textContent = t(bloque ? 'userCard.unblock' : 'userCard.block');
       bouton.classList.toggle('danger', !bloque);
-      aide.hidden = !bloque;
+      aide.textContent = bloque ? t('userCard.blockedHint') : '';
       bouton.disabled = false;
+      bouton.removeAttribute('aria-disabled');
+      enCours = false;
     };
     bouton.textContent = t('userCard.block');
     blocage
@@ -2506,7 +2554,9 @@
       })
       .catch(afficher);
     bouton.addEventListener('click', async () => {
-      bouton.disabled = true;
+      if (enCours) return;
+      enCours = true;
+      bouton.setAttribute('aria-disabled', 'true');
       erreur.hidden = true;
       try {
         await blocage.bloquerUtilisateur({ utilisateurId, bloquer: !bloque });
@@ -2705,6 +2755,41 @@
     }
   }
 
+  function annoncerMessage({ nom, message, t }) {
+    const zone = document.getElementById('annonce-messages');
+    if (!zone) return;
+    const texte = message.illisible
+      ? t('messages.unreadable')
+      : (window.LogiqueInterface.texteApercu(
+          message.contenu,
+          t,
+          message.vocal
+        ) ?? '');
+    const ligne = document.createElement('p');
+    ligne.textContent = t('messages.announceNew', { nom, texte });
+    zone.replaceChildren(ligne);
+  }
+
+  function indexClavier(
+    touche,
+    index,
+    total,
+    { colonnes = 1, boucler = false } = {}
+  ) {
+    if (touche === 'Home') return 0;
+    if (touche === 'End') return total - 1;
+    const pas = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+      ArrowDown: colonnes,
+      ArrowUp: -colonnes,
+    }[touche];
+    if (pas === undefined) return null;
+    const cible = index + pas;
+    if (boucler) return ((cible % total) + total) % total;
+    return Math.min(Math.max(cible, 0), total - 1);
+  }
+
   function annonceNonLus(nombre, t) {
     return nombre === 1
       ? t('notifications.unreadOne')
@@ -2736,6 +2821,8 @@
 
   window.ChatUiShared = Object.freeze({
     annonceNonLus,
+    indexClavier,
+    annoncerMessage,
     creerCompteurNonLus,
     mettreAuPremierPlan,
     remplirTexteMessage,

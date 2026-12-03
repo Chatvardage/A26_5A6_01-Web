@@ -171,9 +171,6 @@ exposerCanal('conversation:theme-obtenir', (donnees) =>
 exposerCanal('conversation:theme-modifier', (donnees) =>
   chatGateway.modifierThemeConversation(donnees)
 );
-exposerCanal('conversation:theme-effacer', (donnees) =>
-  chatGateway.effacerThemeConversation(donnees)
-);
 exposerCanal('chiffrement:sauvegarder', () =>
   chatGateway.sauvegarderHistoriqueDm()
 );

@@ -1,11 +1,37 @@
+let cleFocusEnAttente = null;
+
+function restaurerFocusEnAttente() {
+  if (!cleFocusEnAttente) return;
+  const cible = [
+    ...el.contenuDialogue.querySelectorAll('[data-cle-focus]'),
+  ].find((element) => element.dataset.cleFocus === cleFocusEnAttente);
+  if (!cible) return;
+  cleFocusEnAttente = null;
+  cible.focus();
+}
+
+el.dialogue.addEventListener('close', () => {
+  cleFocusEnAttente = null;
+});
+
+function avecCleFocus(bouton, cle) {
+  bouton.dataset.cleFocus = cle;
+  return bouton;
+}
+
 async function agir(action, message, rouvrir) {
   const titre = el.titreDialogue.textContent;
+  const cle =
+    document.activeElement?.closest?.('[data-cle-focus]')?.dataset.cleFocus ??
+    null;
   try {
     await action();
     if (!rouvrir) el.dialogue.close();
     await actualiser();
     if (rouvrir && el.dialogue.open && el.titreDialogue.textContent === titre) {
       rouvrir();
+      cleFocusEnAttente = cle;
+      restaurerFocusEnAttente();
       if (!el.dialogue.contains(document.activeElement)) {
         const focusable = 'input:not([disabled]), button:not([disabled])';
         (
@@ -26,7 +52,16 @@ function creerBouton(texte, classe, surClic) {
     texte,
     attrs: { type: 'button' },
   });
-  bouton.addEventListener('click', surClic);
+  let enCours = null;
+  bouton.addEventListener('click', (evenement) => {
+    if (enCours) return;
+    const resultat = surClic(evenement);
+    if (typeof resultat?.then !== 'function') return;
+    enCours = resultat;
+    void resultat.finally(() => {
+      enCours = null;
+    });
+  });
   return bouton;
 }
 
@@ -479,6 +514,11 @@ const CLES_ROLE = {
 el.membres.addEventListener('click', () => {
   const serveur = etat.serveurActif;
   if (!serveur) return;
+  const cleCourante =
+    el.dialogue.open && el.contenuDialogue.contains(document.activeElement)
+      ? (document.activeElement.closest('[data-cle-focus]')?.dataset.cleFocus ??
+        null)
+      : null;
   const monRole = roleActuel();
   const rouvrirMembres = () => el.membres.click();
 
@@ -518,6 +558,7 @@ el.membres.addEventListener('click', () => {
       }
       plus.hidden = page.suivant === null;
       plus.dataset.decalage = String(page.suivant ?? 0);
+      restaurerFocusEnAttente();
     } catch (erreur) {
       notifier(messageErreur(erreur), true);
     } finally {
@@ -608,6 +649,8 @@ el.membres.addEventListener('click', () => {
       for (const r of serveur.roles ?? []) {
         if (r.parDefaut || !r.gerable) continue;
         const possede = roles.includes(r.id);
+        if (r.moderateur && possede && utilisateurId === serveur.proprietaireId)
+          continue;
         const bouton = creerBouton(
           `${possede ? '✓ ' : '+ '}${nomRole(r)}`,
           'member-action',
@@ -626,15 +669,7 @@ el.membres.addEventListener('click', () => {
         );
         bouton.setAttribute('aria-pressed', String(possede));
         bouton.setAttribute('aria-label', `${nomRole(r)} · ${nom}`);
-        if (
-          r.moderateur &&
-          possede &&
-          utilisateurId === serveur.proprietaireId
-        ) {
-          bouton.disabled = true;
-          bouton.title = t('servers.ownerKeepsModerator');
-        }
-        actions.push(bouton);
+        actions.push(avecCleFocus(bouton, `role:${r.id}:${utilisateurId}`));
       }
     }
     if (utilisateurId !== utilisateurActuelId && role !== 'proprietaire') {
@@ -705,7 +740,7 @@ el.membres.addEventListener('click', () => {
           'aria-label',
           `${t(peutExpulser ? 'servers.kick' : 'servers.kickAndBan')} · ${nom}`
         );
-        actions.push(bouton);
+        actions.push(avecCleFocus(bouton, `expulser:${utilisateurId}`));
       }
     }
     if (
@@ -776,6 +811,7 @@ el.membres.addEventListener('click', () => {
     bannis,
   ]);
   el.dialogue.dataset.membresServeur = serveur.id;
+  cleFocusEnAttente = cleCourante ?? cleFocusEnAttente;
   void chargerPage(0);
   if (
     !serveur.parDefaut &&
@@ -801,6 +837,7 @@ el.membres.addEventListener('click', () => {
               )
             );
             lever.setAttribute('aria-label', `${t('servers.unban')} · ${nom}`);
+            avecCleFocus(lever, `lever:${ban.utilisateurId}`);
             return creerEl('div', {
               classe: 'member-row',
               enfants: [
@@ -811,6 +848,7 @@ el.membres.addEventListener('click', () => {
           })
         );
       })
+      .then(restaurerFocusEnAttente)
       .catch(() => undefined);
   }
 });
@@ -1275,7 +1313,10 @@ function ouvrirGestionRoles(serveurInitial) {
         if (index >= 0 && index < ids.length - 1) {
           actions.push(
             nommer(
-              creerBouton('↑', 'member-action', () => deplacer(r.id, 1)),
+              avecCleFocus(
+                creerBouton('↑', 'member-action', () => deplacer(r.id, 1)),
+                `monter:${r.id}`
+              ),
               'servers.moveRoleUp'
             )
           );
@@ -1283,7 +1324,10 @@ function ouvrirGestionRoles(serveurInitial) {
         if (index > 0) {
           actions.push(
             nommer(
-              creerBouton('↓', 'member-action', () => deplacer(r.id, -1)),
+              avecCleFocus(
+                creerBouton('↓', 'member-action', () => deplacer(r.id, -1)),
+                `descendre:${r.id}`
+              ),
               'servers.moveRoleDown'
             )
           );

@@ -2,6 +2,7 @@
 
 (function (global) {
   const ondesEnMemoire = new Map();
+  const lecteursEnLecture = new Map();
   const chargementsOndes = new Map();
   const fileOndes = [];
   const transcriptionsEnMemoire = new Map();
@@ -576,6 +577,8 @@
   }
 
   function creerLecteur(message, t, notifier, messageErreur) {
+    const enLecture = lecteursEnLecture.get(message.id);
+    if (enLecture) return enLecture;
     const lecteur = document.createElement('span');
     lecteur.className = 'lecteur-vocal';
     const bouton = document.createElement('button');
@@ -637,10 +640,22 @@
       bouton.setAttribute('aria-label', t(cle));
       bouton.title = t(cle);
     };
+    const oublierLecture = () => {
+      if (lecteursEnLecture.get(message.id) === lecteur) {
+        lecteursEnLecture.delete(message.id);
+      }
+    };
     actualiser();
-    audio.addEventListener('play', actualiser);
-    audio.addEventListener('pause', actualiser);
-    audio.addEventListener('ended', actualiser);
+    audio.addEventListener('play', () => {
+      lecteursEnLecture.set(message.id, lecteur);
+      actualiser();
+    });
+    for (const evenement of ['pause', 'ended']) {
+      audio.addEventListener(evenement, () => {
+        oublierLecture();
+        actualiser();
+      });
+    }
     bouton.addEventListener('click', async () => {
       if (chargement) return;
       if (!audio.paused) {
@@ -696,6 +711,7 @@
     const observateur = new MutationObserver(() => {
       if (lecteur.isConnected) return;
       observateur.disconnect();
+      oublierLecture();
       if (url) {
         audio.pause();
         URL.revokeObjectURL(url);

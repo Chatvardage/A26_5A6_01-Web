@@ -201,10 +201,16 @@
     if (essai || demarrage) arreterTest();
     else void demarrerTest();
   });
-  for (const liste of [el.micro, el.sortie]) {
-    liste.addEventListener('pointerdown', () => {
-      void remplirPeripheriques({ debloquer: true });
+  let deblocage = null;
+  const debloquerNoms = () => {
+    deblocage ??= remplirPeripheriques({ debloquer: true }).finally(() => {
+      deblocage = null;
     });
+  };
+  for (const liste of [el.micro, el.sortie]) {
+    for (const nom of ['pointerdown', 'focus']) {
+      liste.addEventListener(nom, debloquerNoms);
+    }
   }
   el.micro.addEventListener('change', () => {
     enregistrer({ micro: el.micro.value }, { relancer: true });

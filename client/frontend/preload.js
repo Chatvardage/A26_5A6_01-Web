@@ -31,9 +31,9 @@ const CLES_LIBELLES_FENETRE = {
   fermer: 'close',
 };
 
-async function traduireLibellesFenetre() {
+async function traduireLibellesFenetre(langueConnue) {
   try {
-    const langue = await ipcRenderer.invoke('langue:obtenir');
+    const langue = langueConnue ?? (await ipcRenderer.invoke('langue:obtenir'));
     const dictionnaires = await ipcRenderer.invoke('i18n:dictionnaires', {
       langue,
     });
@@ -41,14 +41,17 @@ async function traduireLibellesFenetre() {
       ...dictionnaires?.fr?.titlebar,
       ...dictionnaires?.[langue]?.titlebar,
     };
-    return Object.fromEntries(
-      Object.entries(CLES_LIBELLES_FENETRE).map(([nom, cle]) => [
-        nom,
-        traductions[cle] ?? LIBELLES_FENETRE_PAR_DEFAUT[nom],
-      ])
-    );
+    return {
+      langue,
+      libelles: Object.fromEntries(
+        Object.entries(CLES_LIBELLES_FENETRE).map(([nom, cle]) => [
+          nom,
+          traductions[cle] ?? LIBELLES_FENETRE_PAR_DEFAUT[nom],
+        ])
+      ),
+    };
   } catch {
-    return LIBELLES_FENETRE_PAR_DEFAUT;
+    return { langue: null, libelles: LIBELLES_FENETRE_PAR_DEFAUT };
   }
 }
 
@@ -111,11 +114,14 @@ window.addEventListener('DOMContentLoaded', () => {
       definirLibelle(agrandir, libelles[etatBouton]);
     };
     let demandeLibelles = 0;
-    const retraduire = () => {
+    let langueDemandee = null;
+    const retraduire = (langue) => {
       const demande = ++demandeLibelles;
-      traduireLibellesFenetre().then((traduits) => {
+      langueDemandee = langue ?? null;
+      traduireLibellesFenetre(langue).then((traduits) => {
         if (demande !== demandeLibelles) return;
-        libelles = traduits;
+        langueDemandee = traduits.langue;
+        libelles = traduits.libelles;
         definirLibelle(reduire, libelles.reduire);
         definirLibelle(fermer, libelles.fermer);
         afficherMaximisee(maximiseeCourante);
@@ -123,7 +129,9 @@ window.addEventListener('DOMContentLoaded', () => {
     };
     retraduire();
     ipcRenderer.on('preferences:change', (_event, preferences) => {
-      if (preferences?.langue) retraduire();
+      if (preferences?.langue && preferences.langue !== langueDemandee) {
+        retraduire(preferences.langue);
+      }
     });
     ipcRenderer.on('fenetre:maximisee', (_event, maximisee) =>
       afficherMaximisee(maximisee)
@@ -200,7 +208,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('profil:supprimer-compte', { motDePasseActuel }),
 
   configObtenir: () => ipcRenderer.invoke('config:obtenir'),
-  configModifier: (donnees) => ipcRenderer.invoke('config:modifier', donnees),
 
   obtenirPreferences: () => ipcRenderer.invoke('preferences:obtenir'),
   modifierPreferences: (donnees) =>
@@ -284,7 +291,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('messages:nouveau', ecouteur);
   },
   allerAuTableauDeBord: () => ipcRenderer.invoke('navigation:tableau-de-bord'),
-  dansSuperposition: () => dansSuperposition,
   onNavigationSuperposition: (rappel) => {
     const ecouteur = (_event, page) => rappel(page);
     ipcRenderer.on('navigation:superposition', ecouteur);
@@ -302,16 +308,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   obtenirLangueParDefaut: () => ipcRenderer.invoke('i18n:langue-par-defaut'),
   obtenirLanguesI18n: () => ipcRenderer.invoke('i18n:langues'),
 
-  obtenirTheme: () => ipcRenderer.invoke('theme:obtenir'),
   obtenirThemeComplet: () => ipcRenderer.invoke('theme:obtenir-complet'),
   obtenirCatalogueThemes: () => ipcRenderer.invoke('theme:catalogue'),
   resoudreTheme: (theme, couleursPerso) =>
     ipcRenderer.invoke('theme:resoudre', { theme, couleursPerso }),
   apercuTheme: (couleursPerso) =>
     ipcRenderer.invoke('theme:apercu', { couleursPerso }),
-  definirTheme: (theme, couleursPerso) =>
-    ipcRenderer.invoke('theme:definir', { theme, couleursPerso }),
-  obtenirThemeParDefaut: () => ipcRenderer.invoke('theme:par-defaut'),
 
   obtenirEtatSalons: ({ serveurId, salonId } = {}) =>
     ipcRenderer.invoke('salons:etat', { serveurId, salonId }),
@@ -434,8 +436,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('conversation:theme-obtenir', donnees),
   modifierThemeConversation: (donnees) =>
     ipcRenderer.invoke('conversation:theme-modifier', donnees),
-  effacerThemeConversation: (donnees) =>
-    ipcRenderer.invoke('conversation:theme-effacer', donnees),
   sauvegarderHistoriqueDm: () => ipcRenderer.invoke('chiffrement:sauvegarder'),
   restaurerHistoriqueDm: (code) =>
     ipcRenderer.invoke('chiffrement:restaurer', { code }),

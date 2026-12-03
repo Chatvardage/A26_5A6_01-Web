@@ -1,13 +1,5 @@
 const CLEF_SERVEUR_ACTIF = 'chatvardage:serveur-actif';
 
-function lireStockage(stockage, clef) {
-  try {
-    return stockage.getItem(clef);
-  } catch {
-    return null;
-  }
-}
-
 function ecrireStockage(stockage, clef, valeur) {
   try {
     stockage.setItem(clef, valeur);
@@ -92,14 +84,27 @@ function ouvrirMenuNotif() {
   }
   notifMenu.hidden = false;
   notifBtn?.setAttribute('aria-expanded', 'true');
+  notifMenu
+    .querySelector('input[name="notif-mode"]:checked, input[name="notif-mode"]')
+    ?.focus();
 }
 
 function brancherChoixModeNotification() {
+  let auPointeur = false;
+  notifMenu?.addEventListener('pointerdown', () => {
+    auPointeur = true;
+  });
+  notifMenu?.addEventListener('keydown', () => {
+    auPointeur = false;
+  });
   notifMenu?.querySelectorAll('input[name="notif-mode"]').forEach((radio) => {
     radio.addEventListener('change', async () => {
       const precedent = NotifPrefs.obtenirMode(state.currentUserId);
       NotifPrefs.definirMode(state.currentUserId, radio.value);
-      fermerMenuNotif();
+      if (auPointeur) {
+        fermerMenuNotif();
+        notifBtn?.focus();
+      }
       const rafraichir = async () => {
         renderConversationList();
         await actualiserBadgeSalons({ recharger: false });

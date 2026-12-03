@@ -143,6 +143,7 @@ const vocal = {
   chatOuvert: false,
   contexteAudio: null,
   menu: null,
+  menuOrigine: null,
   chiffrement: null,
   processeurGain: null,
   presence: {},
@@ -267,6 +268,9 @@ async function appliquerCleVocale(cleSalon, source) {
   await chiffrement.fournisseur.definirCle(cleSalon.cle, cleSalon.index);
   chiffrement.cle = cleSalon;
   chiffrement.source = source;
+  for (const participant of vocal.salle?.remoteParticipants.values() ?? []) {
+    abonnerParticipant(participant);
+  }
   afficherVocal();
 }
 
@@ -667,9 +671,21 @@ function creerTuileVocale({ cle, participant, ecran }) {
     classe: 'vocal-tile',
     dataset: { cle },
   });
-  tuile.addEventListener('click', () => {
+  const nom = nomParticipantVocal(participant);
+  tuile.tabIndex = 0;
+  tuile.setAttribute('role', 'button');
+  tuile.setAttribute('aria-pressed', String(vocal.focus === cle));
+  tuile.setAttribute('aria-label', ecran ? `${t('voice.live')} · ${nom}` : nom);
+  const basculer = () => {
     vocal.focus = vocal.focus === cle ? null : cle;
     afficherVocal();
+  };
+  tuile.addEventListener('click', basculer);
+  tuile.addEventListener('keydown', (evenement) => {
+    if (evenement.target !== tuile) return;
+    if (evenement.key !== 'Enter' && evenement.key !== ' ') return;
+    evenement.preventDefault();
+    basculer();
   });
   tuile.addEventListener('contextmenu', (evenement) =>
     ouvrirMenuVocal(evenement, participant)
@@ -739,6 +755,18 @@ function creerTuileVocale({ cle, participant, ecran }) {
 }
 
 function afficherScene() {
+  const actif = document.activeElement;
+  const cleActive = actif?.classList?.contains('vocal-tile')
+    ? actif.dataset.cle
+    : null;
+  dessinerScene();
+  if (cleActive === null) return;
+  [...elVocal.scene.querySelectorAll('.vocal-tile')]
+    .find((tuile) => tuile.dataset.cle === cleActive)
+    ?.focus();
+}
+
+function dessinerScene() {
   const tuiles = tuilesVocales();
   if (vocal.focus && !tuiles.some((tuile) => tuile.cle === vocal.focus)) {
     vocal.focus = null;
@@ -945,6 +973,10 @@ function afficherParticipantsBarreLaterale() {
             afficherTout();
           });
           item.append(live);
+        }
+        if (!estLocal(participant)) {
+          item.tabIndex = 0;
+          item.setAttribute('aria-label', nomParticipantVocal(participant));
         }
         item.addEventListener('contextmenu', (evenement) =>
           ouvrirMenuVocal(evenement, participant)
@@ -1350,9 +1382,12 @@ window.AudioVocal?.surChangement(() => {
   void planifierReglagesAudio();
 });
 
-function fermerMenuVocal() {
+function fermerMenuVocal({ rendreFocus = false } = {}) {
+  const origine = vocal.menuOrigine;
   vocal.menu?.remove();
   vocal.menu = null;
+  vocal.menuOrigine = null;
+  if (rendreFocus && origine?.isConnected) origine.focus();
 }
 
 function ouvrirMenuVocal(evenement, participant) {
@@ -1360,6 +1395,7 @@ function ouvrirMenuVocal(evenement, participant) {
   evenement.preventDefault();
   evenement.stopPropagation();
   fermerMenuVocal();
+  const origine = evenement.currentTarget;
   const reglage = reglageVolume(participant.identity);
   const valeur = creerEl('span', {
     classe: 'vocal-menu-valeur',
@@ -1437,6 +1473,7 @@ function ouvrirMenuVocal(evenement, participant) {
   menu.style.left = `${Math.max(8, Math.min(evenement.clientX, window.innerWidth - largeur - 8))}px`;
   menu.style.top = `${Math.max(8, Math.min(evenement.clientY, window.innerHeight - hauteur - 8))}px`;
   vocal.menu = menu;
+  vocal.menuOrigine = origine instanceof HTMLElement ? origine : null;
   curseur.focus();
 }
 
@@ -1460,7 +1497,12 @@ function abonnerPublication(publication, participant) {
   const ecran =
     publication.source === Source.ScreenShare ||
     publication.source === Source.ScreenShareAudio;
-  const voulu = ecran ? vocal.regardes.has(participant.identity) : true;
+  const video =
+    publication.source === Source.Camera ||
+    publication.source === Source.ScreenShare;
+  const voulu =
+    (!video || Boolean(vocal.chiffrement?.cle)) &&
+    (!ecran || vocal.regardes.has(participant.identity));
   if (publication.isSubscribed !== voulu) publication.setSubscribed(voulu);
 }
 
@@ -1743,24 +1785,48 @@ async function passerEnDirect(sourceId, qualite, ips) {
   afficherVocal();
 }
 
-function creerSegments(options, valeurInitiale, surChoix) {
+function creerSegments(options, valeurInitiale, surChoix, nom) {
   const groupe = creerEl('div', {
     classe: 'vocal-segments',
-    attrs: { role: 'radiogroup' },
+    attrs: { role: 'radiogroup', 'aria-label': nom },
   });
-  for (const { valeur, libelle } of options) {
+  const marquer = (choisi) => {
+    for (const bouton of groupe.children) {
+      const coche = bouton === choisi;
+      bouton.classList.toggle('actif', coche);
+      bouton.setAttribute('aria-checked', String(coche));
+      bouton.tabIndex = coche ? 0 : -1;
+    }
+  };
+  const boutons = options.map(({ valeur, libelle }) => {
     const bouton = creerEl('button', {
-      classe: valeur === valeurInitiale ? 'actif' : '',
       texte: libelle,
       attrs: { type: 'button', role: 'radio' },
     });
-    bouton.addEventListener('click', () => {
-      for (const autre of groupe.children) autre.classList.remove('actif');
-      bouton.classList.add('actif');
+    const choisir = () => {
+      marquer(bouton);
       surChoix(valeur);
+    };
+    bouton.addEventListener('click', choisir);
+    bouton.addEventListener('keydown', (evenement) => {
+      const cible = ChatUiShared.indexClavier(
+        evenement.key,
+        boutons.indexOf(bouton),
+        boutons.length,
+        { boucler: true }
+      );
+      if (cible === null) return;
+      evenement.preventDefault();
+      boutons[cible].focus();
+      boutons[cible].click();
     });
-    groupe.append(bouton);
-  }
+    return bouton;
+  });
+  groupe.append(...boutons);
+  marquer(
+    boutons[options.findIndex(({ valeur }) => valeur === valeurInitiale)] ??
+      boutons[0]
+  );
   return groupe;
 }
 
@@ -1803,7 +1869,11 @@ async function ouvrirPartageEcran() {
         ...visibles.map((source) => {
           const bouton = creerEl('button', {
             classe: `vocal-source${source.id === choix.source ? ' actif' : ''}`,
-            attrs: { type: 'button', title: source.nom },
+            attrs: {
+              type: 'button',
+              title: source.nom,
+              'aria-pressed': String(source.id === choix.source),
+            },
             enfants: [
               source.vignette
                 ? creerEl('img', { attrs: { src: source.vignette, alt: '' } })
@@ -1830,7 +1900,8 @@ async function ouvrirPartageEcran() {
         (valeur) => {
           choix.onglet = valeur;
           remplirGrille();
-        }
+        },
+        t('voice.shareScreenTitle')
       ),
       grille
     );
@@ -1857,7 +1928,8 @@ async function ouvrirPartageEcran() {
               choix.qualite,
               (valeur) => {
                 choix.qualite = valeur;
-              }
+              },
+              t('voice.resolution')
             ),
           ],
         }),
@@ -1875,7 +1947,8 @@ async function ouvrirPartageEcran() {
               choix.ips,
               (valeur) => {
                 choix.ips = valeur;
-              }
+              },
+              t('voice.frameRate')
             ),
           ],
         }),
@@ -1960,7 +2033,9 @@ document.addEventListener('click', () => {
   if (vocal.menu) fermerMenuVocal();
 });
 document.addEventListener('keydown', (evenement) => {
-  if (evenement.key === 'Escape' && vocal.menu) fermerMenuVocal();
+  if (evenement.key === 'Escape' && vocal.menu) {
+    fermerMenuVocal({ rendreFocus: true });
+  }
 });
 window.addEventListener('beforeunload', () => {
   vocal.salle?.disconnect();

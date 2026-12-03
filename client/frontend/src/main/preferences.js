@@ -5,12 +5,7 @@ const {
   dictionnairesPour,
   descriptionsLangues,
 } = require('../i18n/i18n.js');
-const {
-  etat,
-  THEME_PAR_DEFAUT,
-  MODES_NOTIFICATION,
-  envoyerVersRenderer,
-} = require('./contexte');
+const { etat, MODES_NOTIFICATION, envoyerVersRenderer } = require('./contexte');
 const { chatGateway } = require('./gateway');
 const { exposerCanal } = require('./securite');
 const { buildMenu } = require('./menu');
@@ -162,13 +157,6 @@ chatGateway.on('profil-soi', (config) => {
   appliquerPreferencesLocales({ alias: config.alias, avatar: config.avatar });
 });
 exposerCanal('config:obtenir', () => chatGateway.configObtenir());
-exposerCanal('config:modifier', async (donnees) => {
-  const config = await synchronisation.ecrire(() =>
-    chatGateway.configModifier(donnees)
-  );
-  appliquerPreferencesLocales(config);
-  return config;
-});
 exposerCanal('preferences:obtenir', () => preferencesCourantes());
 exposerCanal('preferences:modifier', (donnees) =>
   enregistrerPreferences(donnees)
@@ -191,7 +179,6 @@ exposerCanal('i18n:dictionnaires', ({ langue }) =>
 exposerCanal('i18n:langue-par-defaut', () => LANGUE_PAR_DEFAUT);
 exposerCanal('i18n:langues', () => descriptionsLangues());
 
-exposerCanal('theme:obtenir', () => etat.themeActuel);
 exposerCanal('theme:catalogue', () => catalogueThemes());
 exposerCanal('theme:apercu', ({ couleursPerso }) =>
   apercuCouleurs(couleursPerso)
@@ -202,21 +189,6 @@ exposerCanal('theme:resoudre', ({ theme, couleursPerso }) =>
 exposerCanal('theme:obtenir-complet', () =>
   themeComplet(etat.themeActuel, etat.couleursPersoActuelles)
 );
-exposerCanal('theme:definir', ({ theme, couleursPerso }) => {
-  const donnees = {};
-  if (theme !== undefined) donnees.theme = theme;
-  if (couleursPerso !== undefined) donnees.couleursPerso = couleursPerso;
-  const valide =
-    Object.keys(donnees).length > 0 &&
-    (theme === undefined || estThemeSupporte(theme)) &&
-    (couleursPerso === undefined || sontCouleursPersoAcceptees(couleursPerso));
-  if (valide) {
-    appliquerPreferencesLocales(donnees);
-    persisterPreferenceEnArrierePlan(donnees);
-  }
-  return etat.themeActuel;
-});
-exposerCanal('theme:par-defaut', () => THEME_PAR_DEFAUT);
 
 module.exports = {
   apresOuvertureSession,

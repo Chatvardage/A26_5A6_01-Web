@@ -757,11 +757,27 @@
       if (plusAnciens || messages.length === 0) curseur = page.avant;
       afficherIdentite(page.groupe);
       const recus = page.messages.map(versLocal);
+      const connus = new Set(messages.map((message) => message.id));
+      const nouveau =
+        !plusAnciens && connus.size > 0
+          ? recus.findLast(
+              (message) =>
+                !connus.has(message.id) &&
+                message.auteurId !== state.currentUserId
+            )
+          : undefined;
       if (!plusAnciens) oublierSupprimes(recus, page.avant);
       fusionner(recus);
       rendreMessages(
         plusAnciens ? { conserverPosition: true } : { suivre: true }
       );
+      if (nouveau) {
+        ChatUiShared.annoncerMessage({
+          nom: nomAuteur(nouveau.auteurId),
+          message: nouveau,
+          t,
+        });
+      }
       if (!plusAnciens) void marquerLu();
       return true;
     } catch {
