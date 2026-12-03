@@ -71,14 +71,16 @@ function renderConversationList() {
     lastMessageEl.textContent = subtitle;
 
     info.append(username, lastMessageEl);
-    const compteur = document.createElement('span');
-    compteur.classList.add('notif-count', 'notif-count--conversation');
-    NotifPrefs.remplirCompteur(
-      compteur,
-      NotifPrefs.nombreNonLus('prive', conversation.id),
-      afficherRonds
+    li.append(
+      avatar,
+      info,
+      ...ChatUiShared.creerCompteurNonLus({
+        classe: 'notif-count--conversation',
+        nombre: NotifPrefs.nombreNonLus('prive', conversation.id),
+        visible: afficherRonds,
+        t,
+      })
     );
-    li.append(avatar, info, compteur);
 
     li.addEventListener('click', async () => {
       window.groupesPrivesDm?.fermerDiscussion();
@@ -131,11 +133,15 @@ function afficherAucuneConversation() {
   ChatUiShared.remplirAvatar(topbarAvatar, null);
   topbarAvatar?.classList.add('sans-presence');
   if (topbarAvatar) {
+    topbarAvatar.hidden = true;
     topbarAvatar.dataset.userId = '';
     topbarAvatar.removeAttribute('title');
     topbarAvatar.removeAttribute('aria-label');
   }
-  if (topbarName) topbarName.textContent = t('dm.selectConversation');
+  if (topbarName) {
+    topbarName.textContent = t('dm.selectConversation');
+    topbarName.title = topbarName.textContent;
+  }
   if (topbarStatus) {
     topbarStatus.textContent = t('dm.noActiveConversation');
     topbarStatus.classList.remove('online', 'offline');
@@ -365,6 +371,7 @@ async function renderActiveConversation(options = {}) {
   if (topbarName) {
     topbarName.textContent =
       ChatUiShared.nomAffiche(otherUser) || t('dm.defaultUser');
+    topbarName.title = topbarName.textContent;
   }
   if (topbarStatus) {
     topbarStatus.textContent = otherUser?.present
@@ -374,6 +381,7 @@ async function renderActiveConversation(options = {}) {
     topbarStatus.classList.toggle('offline', !otherUser?.present);
   }
   if (topbarAvatar) {
+    topbarAvatar.hidden = false;
     topbarAvatar.classList.toggle('offline', !otherUser?.present);
     topbarAvatar.classList.remove('sans-presence');
     topbarAvatar.textContent = (ChatUiShared.nomAffiche(otherUser) || '?')

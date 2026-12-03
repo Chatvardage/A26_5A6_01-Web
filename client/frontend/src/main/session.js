@@ -42,25 +42,31 @@ exposerCanal('session:renvoyer-verification', ({ courriel }) =>
 exposerCanal('session:restaurer', () =>
   chatGateway.restaurerSession().then(apresOuvertureSession)
 );
-function oublierPreferencesDuCompte() {
+function oublierCompte() {
   effacerContexte();
   etat.modeNotificationActuel = MODE_NOTIFICATION_PAR_DEFAUT;
   etat.aliasActuel = null;
   etat.avatarActuel = null;
+  etat.cibleNavigation = null;
 }
 
 exposerCanal('session:deconnexion', async () => {
   await deconnecterAssistantMcp();
   await chatGateway.deconnexion();
-  oublierPreferencesDuCompte();
-  etat.cibleNavigation = null;
+  oublierCompte();
 });
 
 exposerCanal('session:deconnexion-partout', async () => {
-  await deconnecterAssistantMcp();
   await chatGateway.deconnexionPartout();
-  oublierPreferencesDuCompte();
-  etat.cibleNavigation = null;
+  await deconnecterAssistantMcp();
+  oublierCompte();
+});
+
+exposerCanal('profil:supprimer-compte', async ({ motDePasseActuel }) => {
+  await chatGateway.profilSupprimerCompte(motDePasseActuel);
+  await deconnecterAssistantMcp();
+  oublierCompte();
+  etat.motifRetourConnexion = 'compte-supprime';
 });
 
 exposerCanal('session:deconnexion-autres', () =>
@@ -79,8 +85,7 @@ exposerCanal('session:utilisateur-connecte', () =>
 
 chatGateway.on('session-expiree', (details) => {
   void deconnecterAssistantMcp();
-  oublierPreferencesDuCompte();
-  etat.cibleNavigation = null;
+  oublierCompte();
   etat.motifRetourConnexion = details?.suspendu
     ? 'compte-suspendu'
     : 'session-expiree';
@@ -129,7 +134,5 @@ chatGateway.on('lecture', (lecture) => {
 });
 
 chatGateway.on('synchronisation-requise', () => {
-  if (etat.mainWindow && !etat.mainWindow.isDestroyed()) {
-    etat.mainWindow.webContents.send('reseau:synchronisation-requise');
-  }
+  envoyerVersRenderer('reseau:synchronisation-requise');
 });

@@ -78,6 +78,16 @@ let presences = {};
 
 function afficherEtatReseau(nouvelEtat = etatReseau) {
   etatReseau = nouvelEtat ?? etatReseau;
+  for (const id of ['open-search', 'open-conversation-theme']) {
+    const bouton = document.getElementById(id);
+    if (bouton) bouton.disabled = !state.activeConversationId;
+  }
+  controleurVocalDm?.actualiserDisponibilite();
+  const bloquee = conversationBloquee();
+  const avisBloque = document.getElementById('dm-bloque');
+  if (avisBloque) avisBloque.hidden = !bloquee;
+  if (bloquee) messageInput?.setAttribute('aria-describedby', 'dm-bloque');
+  else messageInput?.removeAttribute('aria-describedby');
   ChatUiShared.afficherEtatReseau({
     etat: etatReseau,
     elements: {
@@ -91,6 +101,7 @@ function afficherEtatReseau(nouvelEtat = etatReseau) {
     t,
     composerAutorise: Boolean(
       state.activeConversationId &&
+      !bloquee &&
       state.conversations.some(
         (conversation) => conversation.id === state.activeConversationId
       )
@@ -142,9 +153,6 @@ const NotifPrefs =
       ajouterNonLu: () => {},
       marquerLu: () => {},
       totalNonLus: () => 0,
-      remplirCompteur: (element) => {
-        if (element) element.hidden = true;
-      },
       genererIconeBadge: () => null,
       appliquerBadge: () => {},
       traiterMessageRecu: async () => {},
@@ -179,7 +187,30 @@ const state = {
   utilisateurActuel: null,
   utilisateurs: [],
   etatsSaisie: {},
+  bloques: new Set(),
 };
+
+function conversationBloquee() {
+  const active = state.conversations.find(
+    (conversation) => conversation.id === state.activeConversationId
+  );
+  return Boolean(active && state.bloques.has(active.otherUser?.id));
+}
+
+async function chargerBloques() {
+  try {
+    state.bloques = new Set(await window.electronAPI.listerBloques());
+  } catch {
+    return;
+  }
+  afficherEtatReseau();
+}
+
+function definirBlocage(utilisateurId, bloque) {
+  if (bloque) state.bloques.add(utilisateurId);
+  else state.bloques.delete(utilisateurId);
+  afficherEtatReseau();
+}
 
 function afficherUtilisateurCourant() {
   if (currentUserPseudoEl) {

@@ -70,12 +70,18 @@ function remplirLabelSalon(element, salon, { annoncerPrive = false } = {}) {
   }
 }
 
+let minuteurToast = null;
+
 function notifier(message, erreur = false) {
   window.ChatUiShared.mettreAuPremierPlan(el.toast);
   el.toast.textContent = message;
   el.toast.classList.toggle('error', erreur);
   el.toast.classList.add('visible');
-  window.setTimeout(() => el.toast.classList.remove('visible'), 2600);
+  window.clearTimeout(minuteurToast);
+  minuteurToast = window.setTimeout(
+    () => el.toast.classList.remove('visible'),
+    2600
+  );
 }
 
 function ouvrirDialogue(titre, contenu) {
@@ -86,7 +92,13 @@ function ouvrirDialogue(titre, contenu) {
   el.contenuDialogue.replaceChildren(
     ...(Array.isArray(contenu) ? contenu : [contenu])
   );
-  if (!el.dialogue.open) el.dialogue.showModal();
+  if (el.dialogue.open) return;
+  el.dialogue.showModal();
+  el.contenuDialogue
+    .querySelector(
+      'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)'
+    )
+    ?.focus();
 }
 
 function afficherUtilisateurCourant() {
@@ -119,15 +131,20 @@ async function changerServeur(serveurId) {
   await actualiser();
 }
 
+let requeteEtat = 0;
+
 async function actualiser({ avantAffichage, ...options } = {}) {
+  const requete = ++requeteEtat;
   try {
-    [etat] = await Promise.all([
+    const [nouvelEtat] = await Promise.all([
       window.electronAPI.obtenirEtatSalons({
         serveurId: serveurActifId,
         salonId: salonActifId,
       }),
       Promise.resolve(avantAffichage).catch(() => undefined),
     ]);
+    if (requete !== requeteEtat) return;
+    etat = nouvelEtat;
     etatCharge = true;
     serveurActifId = etat.serveurActif?.id ?? null;
     ecrireStockage(localStorage, CLEF_SERVEUR_ACTIF, serveurActifId);
@@ -136,8 +153,10 @@ async function actualiser({ avantAffichage, ...options } = {}) {
     }
     afficherTout(options);
   } catch (erreur) {
-    console.error('[actualiser] ERREUR:', erreur);
-    notifier(messageErreur(erreur), true);
+    if (requete === requeteEtat) {
+      console.error('[actualiser] ERREUR:', erreur);
+      notifier(messageErreur(erreur), true);
+    }
   }
   actualiserBadgeMessagesPrives();
   void actualiserNonLusGroupesPrives();
@@ -204,17 +223,16 @@ function afficherSalons() {
     const item = document.createElement('li');
     const bouton = document.createElement('button');
     bouton.className = salon.id === salonActifId ? 'active' : '';
+    if (salon.id === salonActifId) bouton.setAttribute('aria-current', 'true');
     remplirLabelSalon(bouton, salon, { annoncerPrive: true });
-
-    const compteur = creerEl('span', {
-      classe: 'notif-count notif-count--channel',
-    });
-    NotifPrefs.remplirCompteur(
-      compteur,
-      NotifPrefs.nombreNonLus('salon', salon.id),
-      afficherRonds
+    bouton.append(
+      ...ChatUiShared.creerCompteurNonLus({
+        classe: 'notif-count--channel',
+        nombre: NotifPrefs.nombreNonLus('salon', salon.id),
+        visible: afficherRonds,
+        t,
+      })
     );
-    bouton.appendChild(compteur);
 
     bouton.addEventListener('click', () => {
       salonActifId = salon.id;
@@ -244,6 +262,7 @@ function afficherSalons() {
     serveurActifId,
     nonLus: pastilles,
     libelleVoirPlus: t('servers.showMoreRail'),
+    t,
     surChoix: (serveur) => changerServeur(serveur.id),
   });
 }
@@ -408,7 +427,7 @@ function afficherMessages(options = {}) {
   afficherEtatReseau();
   el.message.placeholder = salon.peutEcrire
     ? t('channels.sendMessagePlaceholder', { name: nomSalon(salon) })
-    : t('channels.readOnlyPlaceholder');
+    : '';
 
   const messagesEnAttenteDuSalon = obtenirMessagesEnAttenteSalon(salon.id);
   if (etatHistoriqueSalon.sautEnCours) {

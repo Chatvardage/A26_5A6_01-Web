@@ -10,6 +10,7 @@ function ouvrirSuperposition(page) {
   superpositionOuverte = true;
   elSuperposition.hidden = false;
   document.body.classList.add('superposition-ouverte');
+  document.body.dataset.superposition = page;
 }
 
 function reserverPlaceBarreVocale() {
@@ -22,7 +23,33 @@ function reserverPlaceBarreVocale() {
   );
 }
 
-elSuperposition?.addEventListener('load', reserverPlaceBarreVocale);
+function voilerBarreVocale(voilee) {
+  const barre = document.querySelector('#vocal-bar');
+  if (!barre) return;
+  barre.inert = voilee;
+  barre.classList.toggle('vocal-bar--voilee', voilee);
+}
+
+function suivreDialoguesSuperposition() {
+  const page = elSuperposition?.contentDocument;
+  if (!page?.documentElement) return;
+  const actualiser = () =>
+    voilerBarreVocale(
+      superpositionOuverte && Boolean(page.querySelector('dialog[open]'))
+    );
+  new MutationObserver(actualiser).observe(page.documentElement, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['open'],
+  });
+  actualiser();
+}
+
+elSuperposition?.addEventListener('load', () => {
+  reserverPlaceBarreVocale();
+  suivreDialoguesSuperposition();
+});
 
 function superpositionNotifie() {
   return (
@@ -34,9 +61,11 @@ function superpositionNotifie() {
 async function fermerSuperposition() {
   if (!superpositionOuverte) return;
   superpositionOuverte = false;
+  voilerBarreVocale(false);
   elSuperposition.hidden = true;
   elSuperposition.setAttribute('src', 'about:blank');
   document.body.classList.remove('superposition-ouverte');
+  delete document.body.dataset.superposition;
   const cible = await prendreCiblePage();
   await NotifPrefs.chargerNonLus(window.electronAPI);
   await actualiser();

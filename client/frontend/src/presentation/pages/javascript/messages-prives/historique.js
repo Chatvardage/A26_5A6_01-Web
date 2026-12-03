@@ -1,3 +1,5 @@
+let minuteurToast = null;
+
 function notifier(message, erreur = false) {
   if (!toastElement) {
     return;
@@ -6,7 +8,11 @@ function notifier(message, erreur = false) {
   toastElement.textContent = message;
   toastElement.classList.toggle('error', erreur);
   toastElement.classList.add('visible');
-  window.setTimeout(() => toastElement.classList.remove('visible'), 2600);
+  window.clearTimeout(minuteurToast);
+  minuteurToast = window.setTimeout(
+    () => toastElement.classList.remove('visible'),
+    2600
+  );
 }
 
 let etatHistoriqueDm = {

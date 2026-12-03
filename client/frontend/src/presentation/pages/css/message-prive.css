@@ -309,12 +309,25 @@ body {
 
 .dm-user {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+
+.dm-user > div:not(.avatar) {
+  min-width: 0;
 }
 
 .user-name {
   font-weight: 600;
+}
+
+.user-name,
+.user-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-status {
@@ -348,11 +361,13 @@ body {
 
   border-radius: 10px;
 
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .message-row:hover {
-  background: var(--hover-subtle);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .message-row.own-message {
@@ -487,26 +502,14 @@ body {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #bac4c4;
+  color: var(--placeholder-text);
   cursor: pointer;
 }
 
-:root[data-theme='clair'] #composer .composer-lock,
-:root[data-theme='clair'] #private-group-composer .composer-lock {
-  color: #526365;
-}
-
-:root #composer .composer-lock[aria-pressed='true'],
-:root #private-group-composer .composer-lock[aria-pressed='true'] {
-  color: #55e6a3;
-  background: color-mix(in srgb, currentColor 13%, transparent);
-}
-
-:root[data-theme='clair'] #composer .composer-lock[aria-pressed='true'],
-:root[data-theme='clair']
-  #private-group-composer
-  .composer-lock[aria-pressed='true'] {
-  color: #066245;
+#composer .composer-lock[aria-pressed='true'],
+#private-group-composer .composer-lock[aria-pressed='true'] {
+  color: color-mix(in oklab, var(--accent-start) 40%, var(--text-primary));
+  box-shadow: inset 0 0 0 2px currentColor;
 }
 
 #composer .composer-lock:hover:not(:disabled),
@@ -1172,6 +1175,15 @@ body {
     .unread-separator span,
     .message-non-livre-badge
   ) {
+  width: fit-content;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bg-app);
+}
+
+#main[data-fond]
+  :is(#composer, #private-group-composer)
+  :is(.etat-vocal, .vocal-enregistrement) {
   width: fit-content;
   padding: 1px 8px;
   border-radius: 999px;

@@ -105,7 +105,7 @@
 
     function creerLigne(user) {
       const nom = nomAffiche(user);
-      const { libelle, desactive = false } = decrireAction(user);
+      const { libelle, desactive = false, presse } = decrireAction(user);
       const ligne = document.createElement('div');
       ligne.classList.add('user-choice');
       ligne.dataset.userId = user.id;
@@ -133,7 +133,12 @@
       action.textContent = libelle;
       action.disabled = desactive;
       action.setAttribute('aria-label', `${libelle} · ${nom}`);
+      if (presse !== undefined)
+        action.setAttribute('aria-pressed', String(presse));
       action.addEventListener('click', () => surChoix(user));
+      ligne.addEventListener('click', (evenement) => {
+        if (!action.contains(evenement.target)) action.click();
+      });
 
       ligne.append(avatar, identite, action);
       return ligne;
@@ -417,6 +422,7 @@
     nonLus,
     surChoix,
     libelleVoirPlus,
+    t,
     memoriser = true,
   }) {
     if (!conteneur) return;
@@ -432,6 +438,7 @@
       nonLus,
       surChoix,
       libelleVoirPlus,
+      t,
     };
     conteneur
       .querySelectorAll('.server-icon[data-serveur-id], .server-icon--more')
@@ -445,10 +452,18 @@
       const bouton = document.createElement('button');
       bouton.type = 'button';
       bouton.className = 'server-icon';
-      bouton.classList.toggle('active', serveur.id === serveurActifId);
+      const actif = serveur.id === serveurActifId;
+      bouton.classList.toggle('active', actif);
+      if (actif) bouton.setAttribute('aria-current', 'true');
       bouton.dataset.serveurId = serveur.id;
       bouton.title = serveur.nom;
-      bouton.setAttribute('aria-label', serveur.nom);
+      const nombre = nonLus?.get(serveur.id) ?? 0;
+      bouton.setAttribute(
+        'aria-label',
+        nombre > 0 && t
+          ? `${serveur.nom}, ${annonceNonLus(nombre, t)}`
+          : serveur.nom
+      );
       if (serveur.icone) {
         const image = document.createElement('img');
         image.className = 'server-icon-image';
@@ -460,7 +475,6 @@
           document.createTextNode(initialesServeur(serveur.nom))
         );
       }
-      const nombre = nonLus?.get(serveur.id) ?? 0;
       const compteur = document.createElement('span');
       compteur.className = 'notif-count notif-count--rail';
       compteur.hidden = nombre <= 0;
@@ -1041,11 +1055,18 @@
 
   function fermerPanneauReactions() {
     if (!panneauReactions) return;
-    const { voile, fermeture, precedent } = panneauReactions;
+    const { voile, fermeture, precedent, messageId } = panneauReactions;
     document.removeEventListener('keydown', fermeture, true);
     voile.remove();
     panneauReactions = null;
-    if (precedent?.isConnected) precedent.focus();
+    if (precedent?.isConnected) {
+      precedent.focus();
+      return;
+    }
+    [...document.querySelectorAll('[data-message-id]')]
+      .find((ligne) => ligne.dataset.messageId === messageId)
+      ?.querySelector('button:not([disabled])')
+      ?.focus();
   }
 
   function rafraichirPanneauReactions(messageId) {
@@ -1230,6 +1251,10 @@
       try {
         const recues = await charger();
         if (mienne !== sequence) return;
+        if (donnees?.total > 0 && !recues.total) {
+          fermerPanneauReactions();
+          return;
+        }
         donnees = recues;
         parEmoji.clear();
         await preparerFiltre();
@@ -1990,6 +2015,8 @@
     retour.hidden = true;
     const titre = document.createElement('h2');
     titre.classList.add('search-title');
+    titre.id = 'recherche-globale-titre';
+    dialogue.setAttribute('aria-labelledby', titre.id);
     const fermer = document.createElement('button');
     fermer.type = 'button';
     fermer.classList.add('close-button', 'search-close');
@@ -2484,6 +2511,7 @@
       try {
         await blocage.bloquerUtilisateur({ utilisateurId, bloquer: !bloque });
         bloque = !bloque;
+        blocage.surChangement?.(utilisateurId, bloque);
       } catch {
         erreur.hidden = false;
       } finally {
@@ -2585,22 +2613,19 @@
     presence.textContent = enLigne ? t('dm.online') : t('dm.offline');
     identite.append(presence);
 
-    const details = document.createElement('dl');
-    details.className = 'profile-card-details';
-    for (const [cle, valeur] of [
-      ['userCard.alias', fiche.alias || t('userCard.noAlias')],
-      ['userCard.pseudo', fiche.pseudo || t('dm.defaultUser')],
-    ]) {
-      const terme = document.createElement('dt');
-      terme.textContent = t(cle);
-      const definition = document.createElement('dd');
-      definition.textContent = valeur;
-      details.append(terme, definition);
-    }
-
     const contenu = document.createElement('div');
     contenu.className = 'profile-card';
-    contenu.append(avatar, identite, details);
+    contenu.append(avatar, identite);
+    if (fiche.alias) {
+      const terme = document.createElement('dt');
+      terme.textContent = t('userCard.alias');
+      const definition = document.createElement('dd');
+      definition.textContent = fiche.alias;
+      const details = document.createElement('dl');
+      details.className = 'profile-card-details';
+      details.append(terme, definition);
+      contenu.append(details);
+    }
     if (rolesServeur) contenu.append(creerRolesProfil(rolesServeur));
     if (
       typeof obtenirNumeroSecurite === 'function' &&
@@ -2680,6 +2705,29 @@
     }
   }
 
+  function annonceNonLus(nombre, t) {
+    return nombre === 1
+      ? t('notifications.unreadOne')
+      : t('notifications.unreadMany', { n: nombre });
+  }
+
+  function creerCompteurNonLus({ classe, nombre, visible, t }) {
+    const compteur = document.createElement('span');
+    compteur.className = `notif-count ${classe}`;
+    compteur.setAttribute('aria-hidden', 'true');
+    const affiche = visible && nombre > 0;
+    compteur.hidden = !affiche;
+    compteur.textContent = affiche
+      ? nombre > 99
+        ? '99+'
+        : String(nombre)
+      : '';
+    const annonce = document.createElement('span');
+    annonce.className = 'visually-hidden';
+    annonce.textContent = affiche ? `, ${annonceNonLus(nombre, t)}` : '';
+    return [compteur, annonce];
+  }
+
   function mettreAuPremierPlan(element) {
     if (!element.showPopover) return;
     if (element.matches(':popover-open')) element.hidePopover();
@@ -2687,6 +2735,8 @@
   }
 
   window.ChatUiShared = Object.freeze({
+    annonceNonLus,
+    creerCompteurNonLus,
     mettreAuPremierPlan,
     remplirTexteMessage,
     afficherChargementRecherche,

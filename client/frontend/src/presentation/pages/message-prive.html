@@ -446,6 +446,13 @@
           hidden
         ></div>
         <p id="etat-vocal" class="etat-vocal" role="status" hidden></p>
+        <p
+          id="dm-bloque"
+          class="etat-vocal"
+          role="status"
+          data-i18n="dm.blockedComposer"
+          hidden
+        ></p>
         <form id="message-form">
           <button
             type="button"
@@ -644,7 +651,7 @@
               id="private-group-input"
               maxlength="2000"
               placeholder="Écrire un message privé"
-              aria-label="Message"
+              data-i18n-aria-label="messages.fieldLabel"
               data-i18n-placeholder="dm.writeMessagePlaceholder"
               autocomplete="off"
             />
@@ -690,7 +697,7 @@
       </section>
     </main>
 
-    <dialog id="dm-dialog">
+    <dialog id="dm-dialog" aria-labelledby="dialog-title">
       <form method="dialog" id="dialog-form">
         <div class="dialog-header">
           <h2 id="dialog-title" data-i18n="dm.newDm">Nouveau message privé</h2>
@@ -872,10 +879,14 @@
       </div>
     </dialog>
 
-    <dialog id="group-search-dialog" class="search-dialog">
+    <dialog
+      id="group-search-dialog"
+      class="search-dialog"
+      aria-labelledby="group-search-dialog-title"
+    >
       <div class="search-panel">
         <div class="dialog-header">
-          <h2 class="search-title"></h2>
+          <h2 id="group-search-dialog-title" class="search-title"></h2>
           <button
             type="button"
             class="close-button search-close"
@@ -904,10 +915,14 @@
       </div>
     </dialog>
 
-    <dialog id="search-dialog" class="search-dialog">
+    <dialog
+      id="search-dialog"
+      class="search-dialog"
+      aria-labelledby="search-dialog-title"
+    >
       <div class="search-panel">
         <div class="dialog-header">
-          <h2 class="search-title"></h2>
+          <h2 id="search-dialog-title" class="search-title"></h2>
           <button
             type="button"
             class="close-button search-close"

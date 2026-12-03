@@ -94,12 +94,18 @@ window.addEventListener('DOMContentLoaded', async () => {
   let utilisateur = null;
   let preferences = null;
 
+  let minuteurToast = null;
+
   function notifier(message, erreur = false) {
     if (!el.toast) return;
     el.toast.textContent = message;
     el.toast.classList.toggle('error', erreur);
     el.toast.classList.add('visible');
-    window.setTimeout(() => el.toast.classList.remove('visible'), 2600);
+    window.clearTimeout(minuteurToast);
+    minuteurToast = window.setTimeout(
+      () => el.toast.classList.remove('visible'),
+      2600
+    );
   }
 
   function afficherMessageChamp(element, texte, genre) {
@@ -855,6 +861,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     majEtatFormulaireCompte();
   });
 
+  el.deletePasswordInput?.addEventListener('input', () =>
+    afficherMessageChamp(el.deleteMessage, '', 'ok')
+  );
+
   function afficherBoutonSupprimer() {
     if (!el.deleteActions) return;
     const bouton = creerEl('button', {
@@ -879,6 +889,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   function afficherConfirmationSuppression() {
     if (!el.deleteActions || !exigerMotDePasseSuppression()) return;
+    afficherMessageChamp(el.deleteMessage, '', 'ok');
     const question = creerEl('span', {
       classe: 'confirm-question',
       texte: t('profile.deleteConfirm'),

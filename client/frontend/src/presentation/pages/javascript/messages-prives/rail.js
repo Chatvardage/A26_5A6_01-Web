@@ -56,6 +56,7 @@ async function actualiserBadgeSalons({ recharger = true } = {}) {
     serveurActifId: null,
     nonLus: pastilles,
     libelleVoirPlus: t('servers.showMoreRail'),
+    t,
     surChoix: (serveur) => {
       ecrireStockage(localStorage, CLEF_SERVEUR_ACTIF, serveur.id);
       window.electronAPI.navigate('index.html');

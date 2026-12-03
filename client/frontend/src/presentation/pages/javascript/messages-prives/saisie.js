@@ -14,6 +14,7 @@ async function ouvrirConversationAvec(user) {
       item.setAttribute('aria-pressed', String(actif));
     });
     await refreshConversations();
+    messageInput?.focus();
   } catch (erreur) {
     notifier(messageErreur(erreur), true);
   }
@@ -38,7 +39,12 @@ function ouvrirProfilDm(utilisateurId) {
     conversationAvecId: active?.otherUser?.id,
     surMessagePrive: ouvrirConversationAvec,
     obtenirNumeroSecurite: (id) => window.electronAPI.obtenirNumeroSecurite(id),
-    blocage: window.electronAPI,
+    blocage: {
+      listerBloques: () => window.electronAPI.listerBloques(),
+      bloquerUtilisateur: (donnees) =>
+        window.electronAPI.bloquerUtilisateur(donnees),
+      surChangement: definirBlocage,
+    },
   });
 }
 
@@ -99,6 +105,13 @@ function renderNewDmChoices() {
 }
 
 const timersArretSaisieDm = {};
+let controleurVocalDm = null;
+
+function signalerSaisie(conversationId, utilisateurId, enCours) {
+  return window.electronAPI
+    .modifierEtatSaisie({ conversationId, utilisateurId, est_saisie: enCours })
+    .catch(() => {});
+}
 
 function brancherFiltres() {
   const champNom = document.getElementById('filtre-conversations');
@@ -139,8 +152,9 @@ function brancherFormulaireMessage() {
     const choix = document.getElementById('dm-encrypt');
     brancherCadenasMessage(choix);
     const controleurVocal = window.AudioMessages.initialiser({
-      cible: () => state.activeConversationId,
+      cible: () => !conversationBloquee() && state.activeConversationId,
     });
+    controleurVocalDm = controleurVocal;
     let envoiVocal = false;
     messageForm.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -207,16 +221,12 @@ function brancherFormulaireMessage() {
         return;
       }
 
-      if (timersArretSaisieDm[auteurId]) {
-        clearTimeout(timersArretSaisieDm[auteurId]);
-        delete timersArretSaisieDm[auteurId];
+      if (timersArretSaisieDm[conversationId]) {
+        clearTimeout(timersArretSaisieDm[conversationId]);
+        delete timersArretSaisieDm[conversationId];
       }
 
-      await window.electronAPI.modifierEtatSaisie({
-        conversationId,
-        utilisateurId: auteurId,
-        est_saisie: false,
-      });
+      void signalerSaisie(conversationId, auteurId, false);
 
       let envoye;
       try {
@@ -259,34 +269,22 @@ function brancherFormulaireMessage() {
 
       if (!auteurId || !conversationId) return;
 
-      if (timersArretSaisieDm[auteurId]) {
-        clearTimeout(timersArretSaisieDm[auteurId]);
-        delete timersArretSaisieDm[auteurId];
+      if (timersArretSaisieDm[conversationId]) {
+        clearTimeout(timersArretSaisieDm[conversationId]);
+        delete timersArretSaisieDm[conversationId];
       }
 
       if (aDuTexte) {
-        await window.electronAPI.modifierEtatSaisie({
-          conversationId,
-          utilisateurId: auteurId,
-          est_saisie: true,
-        });
+        await signalerSaisie(conversationId, auteurId, true);
 
-        timersArretSaisieDm[auteurId] = setTimeout(async () => {
-          delete timersArretSaisieDm[auteurId];
+        timersArretSaisieDm[conversationId] = setTimeout(async () => {
+          delete timersArretSaisieDm[conversationId];
           if (etatReseau.statut !== 'connecte') return;
-          await window.electronAPI.modifierEtatSaisie({
-            conversationId,
-            utilisateurId: auteurId,
-            est_saisie: false,
-          });
+          await signalerSaisie(conversationId, auteurId, false);
           await actualiserIndicateurSaisie();
         }, 10000);
       } else {
-        await window.electronAPI.modifierEtatSaisie({
-          conversationId,
-          utilisateurId: auteurId,
-          est_saisie: false,
-        });
+        await signalerSaisie(conversationId, auteurId, false);
         await actualiserIndicateurSaisie();
       }
     });
