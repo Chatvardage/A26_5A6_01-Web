@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { createRequire } from 'node:module';
 
 const exiger = createRequire(import.meta.url);
@@ -120,6 +123,42 @@ describe('notifications du navigateur', () => {
     demanderPermissionNotifications();
     expect(requestPermission).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
+  });
+
+  it('attend un geste qui active la page avant de demander, sans perdre son unique essai', () => {
+    const chemin = exiger.resolve('../client/web/principal/notifications.js');
+    delete exiger.cache[chemin];
+    const requestPermission = vi.fn().mockResolvedValue('default');
+    vi.stubGlobal('Notification', { permission: 'default', requestPermission });
+    const activation = { isActive: false };
+    vi.stubGlobal('navigator', { ...navigator, userActivation: activation });
+    const { demanderPermissionNotifications } = exiger(chemin);
+    demanderPermissionNotifications();
+    expect(requestPermission).not.toHaveBeenCalled();
+    activation.isActive = true;
+    demanderPermissionNotifications();
+    expect(requestPermission).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('demande la permission au clic comme au clavier, depuis chaque page du client', () => {
+    const ecouteurs = new Map<string, () => void>();
+    const hote = { demanderPermissionNotifications: vi.fn() };
+    const fenetre: Record<string, unknown> = {
+      addEventListener: (nom: string, rappel: () => void) => ecouteurs.set(nom, rappel),
+      location: { replace: vi.fn() },
+      structuredClone,
+    };
+    const parent = { chatvardagePont: hote };
+    Object.assign(fenetre, { window: fenetre, top: parent, parent });
+    runInNewContext(
+      readFileSync(path.resolve(__dirname, '../client/web/cadre/pont.js'), 'utf8'),
+      fenetre,
+    );
+    expect([...ecouteurs.keys()]).toEqual(expect.arrayContaining(['click', 'keydown']));
+    ecouteurs.get('keydown')!();
+    ecouteurs.get('click')!();
+    expect(hote.demanderPermissionNotifications).toHaveBeenCalledTimes(2);
   });
 });
 

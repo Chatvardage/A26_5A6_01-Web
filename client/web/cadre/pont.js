@@ -41,9 +41,9 @@
     }
     retraits.clear();
   });
-  window.addEventListener('pointerdown', () => hote.demanderPermissionNotifications(), {
-    once: true,
-  });
+  const demanderPermission = () => hote.demanderPermissionNotifications();
+  window.addEventListener('click', demanderPermission);
+  window.addEventListener('keydown', demanderPermission);
 
   window.process = { platform: 'web' };
   window.require = (module) => {
