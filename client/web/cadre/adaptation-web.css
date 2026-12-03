@@ -143,6 +143,18 @@
   pointer-events: auto;
 }
 
+:root.web .message-row.web-actions-visibles .message-actions:not(.confirming-delete) {
+  position: static;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 6px;
+}
+
+:root.web .message-row.own-message.web-actions-visibles .message-actions:not(.confirming-delete) {
+  justify-content: flex-end;
+}
+
 @media (pointer: coarse) {
   :root.web input,
   :root.web textarea,
