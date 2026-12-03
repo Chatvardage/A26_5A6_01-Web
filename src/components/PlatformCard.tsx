@@ -27,7 +27,7 @@ export function PlatformCard({
       <header className="card__header">
         <PlatformIcon platform={release.platform} />
         <h3 id={titleId}>{name}</h3>
-        {recommended && <Badge tone="accent">{carte.recommande}</Badge>}
+        {recommended && <Badge>{carte.recommande}</Badge>}
       </header>
       <dl className="card__meta">
         {release.status === 'available' && (

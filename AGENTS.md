@@ -87,7 +87,7 @@ src/
 ├── hooks/        # Hooks React (useReleases, useDetectedPlatform)
 ├── lib/          # Fonctions pures : détection d'OS, formatage dates/tailles, validation du manifeste
 ├── styles/       # Design tokens et styles globaux
-└── types/        # Types partagés (Platform, Release, ReleaseStatus)
+└── types/        # Types partagés (Platform, Release, Manifest)
 ```
 
 Hors de `src/` :
