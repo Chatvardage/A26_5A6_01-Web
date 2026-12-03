@@ -47,6 +47,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-3);
   max-width: var(--max-width-wide);
@@ -98,10 +99,6 @@ a {
   outline-offset: 2px;
 }
 
-.site-header {
-  flex-wrap: wrap;
-}
-
 .site-header nav {
   display: flex;
   flex-wrap: wrap;
@@ -113,7 +110,6 @@ a {
   }
 
   .site-header nav {
-    flex-wrap: wrap;
     row-gap: 0;
     margin-inline: calc(-1 * var(--space-2));
   }
@@ -442,10 +438,6 @@ main {
 
   .hero__highlights {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .hero__action .button {
-    width: auto;
   }
 }
 
