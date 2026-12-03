@@ -102,8 +102,13 @@ function memoriserPreferencesLocales() {
   }
 }
 
+function suivreLangueDeLaPage() {
+  document.documentElement.lang = etat.langueActuelle;
+}
+
 function demarrer(cadre) {
   initialiserPreferences();
+  suivreLangueDeLaPage();
   appliquerAuxNouveauxComptes({ envelopperCanal, invoquer, etat });
   suivreLesDeconnexions();
   window.chatvardagePont = Object.freeze({
@@ -115,7 +120,10 @@ function demarrer(cadre) {
   const fenetre = etat.mainWindow;
   const envoyerOrigine = fenetre.webContents.send;
   fenetre.webContents.send = (canal, donnees) => {
-    if (canal === 'preferences:change') memoriserPreferencesLocales();
+    if (canal === 'preferences:change') {
+      memoriserPreferencesLocales();
+      suivreLangueDeLaPage();
+    }
     envoyerOrigine(canal, donnees);
   };
   surveillerReseauSysteme();
