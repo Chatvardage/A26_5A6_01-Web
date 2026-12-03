@@ -1546,6 +1546,7 @@ function ecouterSalleVocale(salle, Evenement) {
     afficherVocal();
   });
   salle.on(Evenement.Disconnected, () => {
+    arreterWorkerChiffrement(salle);
     if (vocal.salle === salle) reinitialiserVocal();
   });
 }
@@ -1582,12 +1583,27 @@ async function appliquerEtatAudioMaintenant() {
   afficherVocal();
 }
 
+const workersChiffrementVocal = new WeakMap();
+
+function arreterWorkerChiffrement(salle) {
+  workersChiffrementVocal.get(salle)?.terminate();
+  workersChiffrementVocal.delete(salle);
+}
+
+async function fermerSalleVocale(salle) {
+  try {
+    await salle.disconnect();
+  } finally {
+    arreterWorkerChiffrement(salle);
+  }
+}
+
 async function quitterVocal() {
   const salle = vocal.salle;
   if (salle) jouerSonVocal('quitter');
   fermerMenuVocal();
   reinitialiserVocal();
-  if (salle) await salle.disconnect();
+  if (salle) await fermerSalleVocale(salle);
   rafraichirPresenceVocale();
 }
 
@@ -1604,6 +1620,7 @@ async function rejoindreVocal(salon) {
   afficherVocal();
   const remplace = () => vocal.salonDemande !== null;
   let salle = null;
+  let worker = null;
   try {
     if (vocal.salle) await quitterVocal();
     const acces = await window.electronAPI.obtenirJetonVocal(salon.id);
@@ -1613,6 +1630,7 @@ async function rejoindreVocal(salon) {
     }
     const fournisseur = creerFournisseurClesVocal(bibliotheque);
     const audio = reglagesAudio();
+    worker = new Worker(CHEMIN_WORKER_CHIFFREMENT);
     salle = new bibliotheque.Room({
       adaptiveStream: true,
       dynacast: true,
@@ -1621,16 +1639,17 @@ async function rejoindreVocal(salon) {
       audioOutput: { deviceId: audio.sortie },
       e2ee: {
         keyProvider: fournisseur,
-        worker: new Worker(CHEMIN_WORKER_CHIFFREMENT),
+        worker,
       },
     });
+    workersChiffrementVocal.set(salle, worker);
     vocal.chiffrement = nouvelEtatChiffrement(fournisseur);
     ecouterSalleVocale(salle, bibliotheque.RoomEvent);
     ecouterChiffrementVocal(salle, bibliotheque.RoomEvent);
     await salle.connect(acces.url, acces.jeton, { autoSubscribe: false });
     if (remplace()) {
       vocal.chiffrement = null;
-      await salle.disconnect().catch(() => undefined);
+      await fermerSalleVocale(salle).catch(() => undefined);
       return;
     }
     vocal.salle = salle;
@@ -1649,7 +1668,8 @@ async function rejoindreVocal(salon) {
     jouerSonVocal('rejoindre');
     rafraichirPresenceVocale();
   } catch (erreur) {
-    if (salle) await salle.disconnect().catch(() => undefined);
+    if (salle) await fermerSalleVocale(salle).catch(() => undefined);
+    else worker?.terminate();
     if (vocal.salle === salle) reinitialiserVocal();
     vocal.chiffrement = null;
     vocal.cleStatut = 'voice.offline';

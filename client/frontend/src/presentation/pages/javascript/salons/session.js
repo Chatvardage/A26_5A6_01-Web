@@ -62,16 +62,12 @@ el.formulaire.addEventListener('submit', async (event) => {
     return;
   }
 
-  if (timersArretSaisie[auteurId]) {
-    clearTimeout(timersArretSaisie[auteurId]);
-    delete timersArretSaisie[auteurId];
+  if (timersArretSaisie[salonId]) {
+    clearTimeout(timersArretSaisie[salonId]);
+    delete timersArretSaisie[salonId];
   }
 
-  await window.electronAPI.modifierEtatSaisie({
-    conversationId: salonId,
-    utilisateurId: auteurId,
-    est_saisie: false,
-  });
+  void signalerSaisie(salonId, auteurId, false);
 
   let envoye;
   try {

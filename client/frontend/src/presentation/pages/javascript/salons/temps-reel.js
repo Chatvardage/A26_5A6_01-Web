@@ -292,6 +292,8 @@ if (typeof window.electronAPI?.onNouveauMessage === 'function') {
     const estSalon = payload.conversationType === 'salon';
     const messageNormalise = {
       type: estSalon ? 'salon' : 'prive',
+      id: payload.message.id,
+      vocal: payload.message.vocal,
       auteurId: payload.message.auteurId,
       contenu: payload.message.contenu,
       conversationId: estSalon
@@ -445,6 +447,12 @@ setInterval(async () => {
 
 const timersArretSaisie = {};
 
+function signalerSaisie(conversationId, utilisateurId, enCours) {
+  return window.electronAPI
+    .modifierEtatSaisie({ conversationId, utilisateurId, est_saisie: enCours })
+    .catch(() => {});
+}
+
 el.message.addEventListener('input', async (event) => {
   if (etatReseau.statut !== 'connecte') return;
   const aDuTexte = event.target.value.trim().length > 0;
@@ -453,34 +461,22 @@ el.message.addEventListener('input', async (event) => {
 
   if (!auteurId || !salonId) return;
 
-  if (timersArretSaisie[auteurId]) {
-    clearTimeout(timersArretSaisie[auteurId]);
-    delete timersArretSaisie[auteurId];
+  if (timersArretSaisie[salonId]) {
+    clearTimeout(timersArretSaisie[salonId]);
+    delete timersArretSaisie[salonId];
   }
 
   if (aDuTexte) {
-    await window.electronAPI.modifierEtatSaisie({
-      conversationId: salonId,
-      utilisateurId: auteurId,
-      est_saisie: true,
-    });
+    await signalerSaisie(salonId, auteurId, true);
 
-    timersArretSaisie[auteurId] = setTimeout(async () => {
-      delete timersArretSaisie[auteurId];
+    timersArretSaisie[salonId] = setTimeout(async () => {
+      delete timersArretSaisie[salonId];
       if (etatReseau.statut !== 'connecte') return;
-      await window.electronAPI.modifierEtatSaisie({
-        conversationId: salonId,
-        utilisateurId: auteurId,
-        est_saisie: false,
-      });
+      await signalerSaisie(salonId, auteurId, false);
       await actualiserIndicateurSaisie();
     }, 10000);
   } else {
-    await window.electronAPI.modifierEtatSaisie({
-      conversationId: salonId,
-      utilisateurId: auteurId,
-      est_saisie: false,
-    });
+    await signalerSaisie(salonId, auteurId, false);
     await actualiserIndicateurSaisie();
   }
 });

@@ -278,6 +278,8 @@ function brancherMessagesRecus() {
       const estSalon = payload.conversationType === 'salon';
       const messageNormalise = {
         type: estSalon ? 'salon' : 'prive',
+        id: payload.message.id,
+        vocal: payload.message.vocal,
         auteurId: payload.message.auteurId,
         contenu: payload.message.contenu,
         conversationId: estSalon

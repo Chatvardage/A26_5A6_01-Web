@@ -181,17 +181,6 @@
     return total;
   }
 
-  function libelleNonLus(nombre) {
-    return nombre > 99 ? '99+' : String(nombre);
-  }
-
-  function remplirCompteur(element, nombre, visible = true) {
-    if (!element) return;
-    const affiche = visible && nombre > 0;
-    element.hidden = !affiche;
-    element.textContent = affiche ? libelleNonLus(nombre) : '';
-  }
-
   function genererIconeBadge(nombre) {
     const texte = nombre > 9 ? '9+' : String(nombre);
     const taille = 32;
@@ -269,8 +258,6 @@
     ajouterNonLu,
     marquerLu,
     totalNonLus,
-    libelleNonLus,
-    remplirCompteur,
     genererIconeBadge,
     appliquerBadge,
     traiterMessageRecu,

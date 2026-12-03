@@ -52,17 +52,24 @@ function creerBoutonConfirme(
     attrs: { type: 'button' },
   });
   bouton.addEventListener('click', () => {
+    const annuler = creerBouton(
+      t('messages.cancel'),
+      'secondary-button',
+      () => {
+        ligne.replaceWith(bouton);
+        bouton.focus();
+      }
+    );
     const ligne = creerEl('div', {
       classe: 'confirm-delete-row',
       enfants: [
         creerEl('span', { texte: question }),
-        creerBouton(t('messages.cancel'), 'secondary-button', () =>
-          ligne.replaceWith(bouton)
-        ),
+        annuler,
         creerBouton(texte, 'secondary-button danger', surConfirmation),
       ],
     });
     bouton.replaceWith(ligne);
+    annuler.focus();
   });
   return bouton;
 }
@@ -186,6 +193,7 @@ el.creerRail.addEventListener('click', () => {
   };
   const chercher = async (decalage = 0) => {
     const n = ++numero;
+    const texte = recherche.value;
     plus.disabled = true;
     if (decalage === 0) {
       plus.hidden = true;
@@ -196,7 +204,7 @@ el.creerRail.addEventListener('click', () => {
     let page;
     try {
       page = await window.electronAPI.decouvrirServeurs({
-        texte: recherche.value,
+        texte,
         decalage,
       });
     } catch (erreur) {
@@ -222,7 +230,10 @@ el.creerRail.addEventListener('click', () => {
       liste.replaceChildren(...lignes);
     } else {
       liste.replaceChildren(
-        creerEl('p', { classe: 'empty-state', texte: t('servers.noPublic') })
+        creerEl('p', {
+          classe: 'empty-state',
+          texte: t(texte.trim() ? 'servers.noMatch' : 'servers.noPublic'),
+        })
       );
     }
   };
@@ -493,6 +504,18 @@ el.membres.addEventListener('click', () => {
         charges.push(utilisateurId);
         liste.appendChild(ligneMembre(utilisateurId, role, roles ?? []));
       }
+      if (decalage === 0 && !page.membres.length) {
+        liste.appendChild(
+          creerEl('p', {
+            classe: 'empty-state',
+            texte: t(
+              serveur.parDefaut
+                ? 'servers.membersDefaultEmpty'
+                : 'servers.membersEmpty'
+            ),
+          })
+        );
+      }
       plus.hidden = page.suivant === null;
       plus.dataset.decalage = String(page.suivant ?? 0);
     } catch (erreur) {
@@ -638,15 +661,22 @@ el.membres.addEventListener('click', () => {
           'member-action danger',
           () => {
             const ligneActions = bouton.parentElement;
+            const annuler = creerBouton(
+              t('messages.cancel'),
+              'member-action',
+              () => {
+                confirmation.replaceWith(ligneActions);
+                bouton.focus();
+              }
+            );
             const confirmation = creerEl('div', {
-              classe: 'member-actions',
+              classe: 'member-actions member-confirm',
               enfants: [
                 creerEl('span', {
+                  classe: 'member-confirm-question',
                   texte: t('servers.kickConfirm', { name: nom }),
                 }),
-                creerBouton(t('messages.cancel'), 'member-action', () =>
-                  confirmation.replaceWith(ligneActions)
-                ),
+                annuler,
                 ...(peutExpulser
                   ? [
                       creerBouton(
@@ -668,6 +698,7 @@ el.membres.addEventListener('click', () => {
               ],
             });
             ligneActions.replaceWith(confirmation);
+            annuler.focus();
           }
         );
         bouton.setAttribute(

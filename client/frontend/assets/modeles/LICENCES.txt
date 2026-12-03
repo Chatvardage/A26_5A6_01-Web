@@ -1,4 +1,4 @@
-Modèle de détection du visage (filtres vidéo, Contrôle 6, tâche V-06)
+Modèle de détection du visage (filtres vidéo)
 
 face_landmarker.task
   Origine : MediaPipe Face Landmarker, float16, version 1

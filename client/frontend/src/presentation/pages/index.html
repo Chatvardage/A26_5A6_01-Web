@@ -611,6 +611,7 @@
             id="message-input"
             type="text"
             placeholder=""
+            data-i18n-aria-label="messages.fieldLabel"
             autocomplete="off"
             maxlength="2000"
           />
@@ -687,7 +688,7 @@
       </form>
     </dialog>
 
-    <dialog id="app-dialog">
+    <dialog id="app-dialog" aria-labelledby="dialog-title">
       <form method="dialog" id="dialog-form">
         <div class="dialog-header">
           <h2 id="dialog-title"></h2>
@@ -705,10 +706,14 @@
       </form>
     </dialog>
 
-    <dialog id="search-dialog" class="search-dialog">
+    <dialog
+      id="search-dialog"
+      class="search-dialog"
+      aria-labelledby="search-dialog-title"
+    >
       <div class="search-panel">
         <div class="dialog-header">
-          <h2 class="search-title"></h2>
+          <h2 id="search-dialog-title" class="search-title"></h2>
           <button
             type="button"
             class="close-button search-close"

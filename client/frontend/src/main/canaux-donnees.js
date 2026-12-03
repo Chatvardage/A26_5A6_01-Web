@@ -1,6 +1,5 @@
 const { chatGateway } = require('./gateway');
 const { exposerCanal } = require('./securite');
-const { etat } = require('./contexte');
 
 exposerCanal('profil:obtenir', () => chatGateway.profilObtenir());
 exposerCanal('profil:modifier-pseudo', ({ pseudo }) =>
@@ -9,10 +8,6 @@ exposerCanal('profil:modifier-pseudo', ({ pseudo }) =>
 exposerCanal('profil:modifier-compte', (donnees) =>
   chatGateway.profilModifierCompte(donnees)
 );
-exposerCanal('profil:supprimer-compte', async ({ motDePasseActuel }) => {
-  await chatGateway.profilSupprimerCompte(motDePasseActuel);
-  etat.motifRetourConnexion = 'compte-supprime';
-});
 
 exposerCanal('utilisateurs:suggestions-dm', () =>
   chatGateway.obtenirSuggestionsDm()

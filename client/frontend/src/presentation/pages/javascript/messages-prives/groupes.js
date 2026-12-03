@@ -273,14 +273,16 @@
             groupe.dernierMessage?.vocalDureeMs != null
           ) ?? t('dm.noMessage'));
       info.append(nomAffiche, apercu);
-      const compteur = document.createElement('span');
-      compteur.classList.add('notif-count', 'notif-count--conversation');
-      NotifPrefs.remplirCompteur(
-        compteur,
-        groupe.nonLus ?? 0,
-        NotifPrefs.afficheRonds(state.currentUserId)
+      nom.append(
+        avatar,
+        info,
+        ...ChatUiShared.creerCompteurNonLus({
+          classe: 'notif-count--conversation',
+          nombre: groupe.nonLus ?? 0,
+          visible: NotifPrefs.afficheRonds(state.currentUserId),
+          t,
+        })
       );
-      nom.append(avatar, info, compteur);
       ligne.append(nom);
       conteneur.append(ligne);
     }
@@ -341,7 +343,12 @@
         return puce;
       })
     );
-    select('private-group-help').hidden = Boolean(edition) || membres.size >= 2;
+    const aide = select('private-group-help');
+    aide.hidden = Boolean(edition) || membres.size >= 2;
+    if (aide.hidden)
+      select('private-group-submit').removeAttribute('aria-describedby');
+    else
+      select('private-group-submit').setAttribute('aria-describedby', aide.id);
     afficherPhoto();
   }
 
@@ -352,10 +359,12 @@
       const choisi = membres.has(ligne.dataset.userId);
       ligne.classList.toggle('group-choice-selected', choisi);
       const action = ligne.querySelector('.user-choice-action');
-      if (action)
-        action.textContent = t(
-          choisi ? 'privateGroups.added' : 'privateGroups.add'
-        );
+      if (!action) continue;
+      const libelle = t(choisi ? 'privateGroups.added' : 'privateGroups.add');
+      const nom = ligne.querySelector('.user-choice-identity strong');
+      action.textContent = libelle;
+      action.setAttribute('aria-label', `${libelle} · ${nom?.textContent}`);
+      action.setAttribute('aria-pressed', String(choisi));
     }
     afficherInvites();
   }
@@ -377,6 +386,7 @@
               ? 'privateGroups.added'
               : 'privateGroups.add'
           ),
+          presse: membres.has(personne.id),
         }),
         surChoix: (personne) =>
           basculerPersonne({
@@ -957,6 +967,7 @@
 
   function afficherIdentite(groupe) {
     select('private-group-title').textContent = groupe.nom;
+    select('private-group-title').title = groupe.nom;
     photoTitre.textContent = initiale(groupe.nom);
     ChatUiShared.remplirAvatar(photoTitre, groupe.avatar);
     const nombre = groupe.membres?.length ?? groupe.personnes?.length ?? 0;

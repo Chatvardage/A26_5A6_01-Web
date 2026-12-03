@@ -1,4 +1,4 @@
-Images des accessoires des filtres vidéo (Contrôle 6, tâche V-07)
+Images des accessoires des filtres vidéo
 
 Tous les fichiers SVG de ce dossier ont été dessinés pour Chatvardage
 (formes vectorielles simples écrites à la main), sans reprendre d'image

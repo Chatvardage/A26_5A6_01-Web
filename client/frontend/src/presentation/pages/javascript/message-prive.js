@@ -2,6 +2,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   await I18n.initialiserDepuisElectronAPI(window.electronAPI);
   appliquerTraductionsStatiques();
   await ThemeManager.initialiserDepuisElectronAPI(window.electronAPI);
+  void chargerBloques();
 
   serviceNotifications?.onNotificationRepli?.((message) => {
     notifier(t('notifications.fallbackToast', { texte: message.contenu }));

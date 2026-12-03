@@ -140,7 +140,9 @@
       "newMessageTitle": "Nouveau message",
       "previewTitle": "Afficher le contenu",
       "previewDesc": "Le texte du message apparaît dans la notification système, même sur un écran verrouillé",
-      "hiddenPreview": "Nouveau message reçu"
+      "hiddenPreview": "Nouveau message reçu",
+      "unreadOne": "1 message non lu",
+      "unreadMany": "{n} messages non lus"
     },
     "dm": {
       "showMoreConversations": "Voir plus de conversations",
@@ -171,7 +173,8 @@
       "noConversations": "Aucune conversation pour l’instant. Commence-en une avec le bouton +.",
       "noOneOnline": "Personne n’est en ligne parmi tes conversations.",
       "filterByName": "Rechercher une conversation",
-      "noNameMatch": "Aucune conversation ne correspond."
+      "noNameMatch": "Aucune conversation ne correspond.",
+      "blockedComposer": "Tu as bloqué cette personne. Débloque-la depuis sa fiche."
     },
     "typing": {
       "suffix": " est en train d’écrire…",
@@ -295,7 +298,8 @@
       "stillOffline": "Toujours hors ligne : le message n’a pas pu être envoyé.",
       "encrypted": "Chiffré de bout en bout",
       "unreadable": "🔒 Message chiffré illisible sur cet appareil",
-      "reportReason": "Raison (facultative)"
+      "reportReason": "Raison (facultative)",
+      "fieldLabel": "Message"
     },
     "reactions": {
       "like": "J’aime",
@@ -633,7 +637,10 @@
         "95a5a6": "Gris"
       },
       "moveRoleUp": "Monter",
-      "moveRoleDown": "Descendre"
+      "moveRoleDown": "Descendre",
+      "noMatch": "Aucun serveur ne correspond.",
+      "membersDefaultEmpty": "Sur ce serveur, seuls les membres qui ont un rôle sont listés.",
+      "membersEmpty": "Aucun membre à afficher."
     },
     "titlebar": {
       "minimize": "Réduire",
@@ -681,8 +688,6 @@
       "title": "Profil",
       "view": "Voir le profil de {name}",
       "alias": "Alias",
-      "pseudo": "Pseudo",
-      "noAlias": "Aucun alias",
       "message": "Message privé",
       "close": "Fermer",
       "safetyNumber": "Numéro de sécurité",
@@ -1016,7 +1021,9 @@
       "newMessageTitle": "New message",
       "previewTitle": "Show message content",
       "previewDesc": "The message text appears in the system notification, even on a locked screen",
-      "hiddenPreview": "New message received"
+      "hiddenPreview": "New message received",
+      "unreadOne": "1 unread message",
+      "unreadMany": "{n} unread messages"
     },
     "dm": {
       "showMoreConversations": "See more conversations",
@@ -1047,7 +1054,8 @@
       "noConversations": "No conversations yet. Start one with the + button.",
       "noOneOnline": "Nobody from your conversations is online.",
       "filterByName": "Search a conversation",
-      "noNameMatch": "No conversation matches."
+      "noNameMatch": "No conversation matches.",
+      "blockedComposer": "You blocked this person. Unblock them from their profile card."
     },
     "typing": {
       "suffix": " is typing...",
@@ -1171,7 +1179,8 @@
       "stillOffline": "Still offline: the message could not be sent.",
       "encrypted": "End-to-end encrypted",
       "unreadable": "🔒 Encrypted message unreadable on this device",
-      "reportReason": "Reason (optional)"
+      "reportReason": "Reason (optional)",
+      "fieldLabel": "Message"
     },
     "reactions": {
       "like": "Like",
@@ -1509,7 +1518,10 @@
         "95a5a6": "Gray"
       },
       "moveRoleUp": "Move up",
-      "moveRoleDown": "Move down"
+      "moveRoleDown": "Move down",
+      "noMatch": "No server matches.",
+      "membersDefaultEmpty": "On this server, only members with a role are listed.",
+      "membersEmpty": "No members to show."
     },
     "titlebar": {
       "minimize": "Minimize",
@@ -1557,8 +1569,6 @@
       "title": "Profile",
       "view": "View {name}'s profile",
       "alias": "Alias",
-      "pseudo": "Username",
-      "noAlias": "No alias",
       "message": "Direct message",
       "close": "Close",
       "safetyNumber": "Safety number",
@@ -1892,7 +1902,9 @@
       "newMessageTitle": "Mensaje nuevo",
       "previewTitle": "Mostrar el contenido",
       "previewDesc": "El texto del mensaje aparece en la notificación del sistema, incluso con la pantalla bloqueada",
-      "hiddenPreview": "Has recibido un mensaje nuevo"
+      "hiddenPreview": "Has recibido un mensaje nuevo",
+      "unreadOne": "1 mensaje sin leer",
+      "unreadMany": "{n} mensajes sin leer"
     },
     "dm": {
       "showMoreConversations": "Ver más conversaciones",
@@ -1923,7 +1935,8 @@
       "noConversations": "Todavía no hay conversaciones. Empieza una con el botón +.",
       "noOneOnline": "Nadie de tus conversaciones está conectado.",
       "filterByName": "Buscar una conversación",
-      "noNameMatch": "Ninguna conversación coincide."
+      "noNameMatch": "Ninguna conversación coincide.",
+      "blockedComposer": "Bloqueaste a esta persona. Desbloquéala desde su ficha."
     },
     "typing": {
       "suffix": " está escribiendo…",
@@ -2047,7 +2060,8 @@
       "stillOffline": "Sigues sin conexión: no se ha podido enviar el mensaje.",
       "encrypted": "Cifrado de extremo a extremo",
       "unreadable": "🔒 Mensaje cifrado ilegible en este dispositivo",
-      "reportReason": "Motivo (opcional)"
+      "reportReason": "Motivo (opcional)",
+      "fieldLabel": "Mensaje"
     },
     "reactions": {
       "like": "Me gusta",
@@ -2385,7 +2399,10 @@
         "95a5a6": "Gris claro"
       },
       "moveRoleUp": "Subir",
-      "moveRoleDown": "Bajar"
+      "moveRoleDown": "Bajar",
+      "noMatch": "Ningún servidor coincide.",
+      "membersDefaultEmpty": "En este servidor solo se muestran los miembros con un rol.",
+      "membersEmpty": "No hay miembros para mostrar."
     },
     "titlebar": {
       "minimize": "Minimizar",
@@ -2433,8 +2450,6 @@
       "title": "Perfil",
       "view": "Ver el perfil de {name}",
       "alias": "Apodo",
-      "pseudo": "Nombre de usuario",
-      "noAlias": "Sin apodo",
       "message": "Mensaje privado",
       "close": "Cerrar",
       "safetyNumber": "Número de seguridad",
@@ -2768,7 +2783,9 @@
       "newMessageTitle": "新消息",
       "previewTitle": "显示内容",
       "previewDesc": "消息文字会出现在系统通知中，即使在锁屏状态下",
-      "hiddenPreview": "收到一条新消息"
+      "hiddenPreview": "收到一条新消息",
+      "unreadOne": "1 条未读消息",
+      "unreadMany": "{n} 条未读消息"
     },
     "dm": {
       "showMoreConversations": "查看更多对话",
@@ -2799,7 +2816,8 @@
       "noConversations": "暂时没有对话。点击 + 按钮开始一个吧。",
       "noOneOnline": "你的对话中没有人在线。",
       "filterByName": "搜索对话",
-      "noNameMatch": "没有匹配的对话。"
+      "noNameMatch": "没有匹配的对话。",
+      "blockedComposer": "你已屏蔽此人。可在其资料卡中取消屏蔽。"
     },
     "typing": {
       "suffix": " 正在输入…",
@@ -2923,7 +2941,8 @@
       "stillOffline": "仍然离线：消息未能发送。",
       "encrypted": "端到端加密",
       "unreadable": "🔒 此设备无法读取这条加密消息",
-      "reportReason": "原因（可选）"
+      "reportReason": "原因（可选）",
+      "fieldLabel": "消息"
     },
     "reactions": {
       "like": "赞",
@@ -3261,7 +3280,10 @@
         "95a5a6": "灰色"
       },
       "moveRoleUp": "上移",
-      "moveRoleDown": "下移"
+      "moveRoleDown": "下移",
+      "noMatch": "没有匹配的服务器。",
+      "membersDefaultEmpty": "在此服务器上，只列出有角色的成员。",
+      "membersEmpty": "没有可显示的成员。"
     },
     "titlebar": {
       "minimize": "最小化",
@@ -3309,8 +3331,6 @@
       "title": "个人资料",
       "view": "查看 {name} 的个人资料",
       "alias": "昵称",
-      "pseudo": "用户名",
-      "noAlias": "无昵称",
       "message": "私信",
       "close": "关闭",
       "safetyNumber": "安全码",
@@ -3644,7 +3664,9 @@
       "newMessageTitle": "新着メッセージ",
       "previewTitle": "内容を表示",
       "previewDesc": "画面がロックされていても、メッセージの本文がシステム通知に表示されます",
-      "hiddenPreview": "新着メッセージがあります"
+      "hiddenPreview": "新着メッセージがあります",
+      "unreadOne": "未読メッセージ 1 件",
+      "unreadMany": "未読メッセージ {n} 件"
     },
     "dm": {
       "showMoreConversations": "ほかの会話を見る",
@@ -3675,7 +3697,8 @@
       "noConversations": "まだ会話はありません。＋ボタンから始めましょう。",
       "noOneOnline": "会話相手に、オンラインの人はいません。",
       "filterByName": "会話を検索",
-      "noNameMatch": "一致する会話はありません。"
+      "noNameMatch": "一致する会話はありません。",
+      "blockedComposer": "この人をブロックしています。プロフィールカードからブロックを解除できます。"
     },
     "typing": {
       "suffix": " が入力中…",
@@ -3799,7 +3822,8 @@
       "stillOffline": "まだオフラインです。メッセージを送信できませんでした。",
       "encrypted": "エンドツーエンド暗号化",
       "unreadable": "🔒 この端末では読めない暗号化メッセージ",
-      "reportReason": "理由（任意）"
+      "reportReason": "理由（任意）",
+      "fieldLabel": "メッセージ"
     },
     "reactions": {
       "like": "いいね",
@@ -4137,7 +4161,10 @@
         "95a5a6": "グレー"
       },
       "moveRoleUp": "上へ",
-      "moveRoleDown": "下へ"
+      "moveRoleDown": "下へ",
+      "noMatch": "一致するサーバーはありません。",
+      "membersDefaultEmpty": "このサーバーでは、ロールを持つメンバーだけが表示されます。",
+      "membersEmpty": "表示するメンバーはいません。"
     },
     "titlebar": {
       "minimize": "最小化",
@@ -4185,8 +4212,6 @@
       "title": "プロフィール",
       "view": "{name} さんのプロフィールを見る",
       "alias": "ニックネーム",
-      "pseudo": "ユーザー名",
-      "noAlias": "ニックネームなし",
       "message": "ダイレクトメッセージ",
       "close": "閉じる",
       "safetyNumber": "安全番号",
@@ -4520,7 +4545,9 @@
       "newMessageTitle": "Nova mensagem",
       "previewTitle": "Mostrar o conteúdo",
       "previewDesc": "O texto da mensagem aparece na notificação do sistema, mesmo com a tela bloqueada",
-      "hiddenPreview": "Você recebeu uma nova mensagem"
+      "hiddenPreview": "Você recebeu uma nova mensagem",
+      "unreadOne": "1 mensagem não lida",
+      "unreadMany": "{n} mensagens não lidas"
     },
     "dm": {
       "showMoreConversations": "Ver mais conversas",
@@ -4551,7 +4578,8 @@
       "noConversations": "Ainda não há conversas. Comece uma pelo botão +.",
       "noOneOnline": "Ninguém das suas conversas está online.",
       "filterByName": "Procurar uma conversa",
-      "noNameMatch": "Nenhuma conversa encontrada."
+      "noNameMatch": "Nenhuma conversa encontrada.",
+      "blockedComposer": "Você bloqueou esta pessoa. Desbloqueie pela ficha dela."
     },
     "typing": {
       "suffix": " está digitando…",
@@ -4675,7 +4703,8 @@
       "stillOffline": "Ainda offline: não foi possível enviar a mensagem.",
       "encrypted": "Criptografada de ponta a ponta",
       "unreadable": "🔒 Mensagem criptografada ilegível neste dispositivo",
-      "reportReason": "Motivo (opcional)"
+      "reportReason": "Motivo (opcional)",
+      "fieldLabel": "Mensagem"
     },
     "reactions": {
       "like": "Curtir",
@@ -5013,7 +5042,10 @@
         "95a5a6": "Cinza"
       },
       "moveRoleUp": "Subir",
-      "moveRoleDown": "Descer"
+      "moveRoleDown": "Descer",
+      "noMatch": "Nenhum servidor corresponde.",
+      "membersDefaultEmpty": "Neste servidor, só aparecem os membros que têm um cargo.",
+      "membersEmpty": "Nenhum membro para mostrar."
     },
     "titlebar": {
       "minimize": "Minimizar",
@@ -5061,8 +5093,6 @@
       "title": "Perfil",
       "view": "Ver o perfil de {name}",
       "alias": "Apelido",
-      "pseudo": "Nome de usuário",
-      "noAlias": "Sem apelido",
       "message": "Mensagem privada",
       "close": "Fechar",
       "safetyNumber": "Número de segurança",
@@ -5396,7 +5426,9 @@
       "newMessageTitle": "Neue Nachricht",
       "previewTitle": "Inhalt anzeigen",
       "previewDesc": "Der Text der Nachricht erscheint in der Systembenachrichtigung, auch auf dem Sperrbildschirm",
-      "hiddenPreview": "Neue Nachricht erhalten"
+      "hiddenPreview": "Neue Nachricht erhalten",
+      "unreadOne": "1 ungelesene Nachricht",
+      "unreadMany": "{n} ungelesene Nachrichten"
     },
     "dm": {
       "showMoreConversations": "Weitere Unterhaltungen anzeigen",
@@ -5427,7 +5459,8 @@
       "noConversations": "Noch keine Unterhaltungen. Starte eine mit dem +-Knopf.",
       "noOneOnline": "Niemand aus deinen Unterhaltungen ist online.",
       "filterByName": "Unterhaltung suchen",
-      "noNameMatch": "Keine passende Unterhaltung."
+      "noNameMatch": "Keine passende Unterhaltung.",
+      "blockedComposer": "Du hast diese Person blockiert. Entsperre sie über ihre Profilkarte."
     },
     "typing": {
       "suffix": " schreibt gerade…",
@@ -5551,7 +5584,8 @@
       "stillOffline": "Immer noch offline: Die Nachricht konnte nicht gesendet werden.",
       "encrypted": "Ende-zu-Ende-verschlüsselt",
       "unreadable": "🔒 Verschlüsselte Nachricht auf diesem Gerät unlesbar",
-      "reportReason": "Grund (optional)"
+      "reportReason": "Grund (optional)",
+      "fieldLabel": "Nachricht"
     },
     "reactions": {
       "like": "Gefällt mir",
@@ -5889,7 +5923,10 @@
         "95a5a6": "Grau"
       },
       "moveRoleUp": "Nach oben",
-      "moveRoleDown": "Nach unten"
+      "moveRoleDown": "Nach unten",
+      "noMatch": "Kein Server passt dazu.",
+      "membersDefaultEmpty": "Auf diesem Server werden nur Mitglieder mit einer Rolle angezeigt.",
+      "membersEmpty": "Keine Mitglieder anzuzeigen."
     },
     "titlebar": {
       "minimize": "Minimieren",
@@ -5937,8 +5974,6 @@
       "title": "Profil",
       "view": "Profil von {name} ansehen",
       "alias": "Spitzname",
-      "pseudo": "Benutzername",
-      "noAlias": "Kein Spitzname",
       "message": "Direktnachricht",
       "close": "Schließen",
       "safetyNumber": "Sicherheitsnummer",
@@ -5994,7 +6029,7 @@
       "watchStream": "Stream ansehen",
       "stopWatching": "Zuschauen beenden",
       "live": "Live",
-      "connectedTitle": "Sprache verbunden",
+      "connectedTitle": "Sprachkanal verbunden",
       "shareScreenTitle": "Deinen Bildschirm teilen",
       "goLive": "Live gehen",
       "systemPicker": "Den Bildschirm oder das Fenster wählst du im Systemfenster aus.",
@@ -6016,7 +6051,7 @@
       "stateMutedForMe": "Für dich stumm"
     },
     "voiceSettings": {
-      "title": "Sprache und Video",
+      "title": "Audio und Video",
       "hint": "Diese Einstellungen gelten für dieses Gerät und werden sofort angewendet, auch während eines Anrufs.",
       "voice": "Stimme",
       "inputDevice": "Mikrofon",
@@ -6046,7 +6081,7 @@
       "outputDeviceMenu": "Ausgabegerät",
       "inputVolumeMenu": "Eingangslautstärke",
       "outputVolumeMenu": "Ausgangslautstärke",
-      "openSettings": "Spracheinstellungen",
+      "openSettings": "Audioeinstellungen",
       "systemDefault": "Systemstandard",
       "systemCommunications": "Kommunikation"
     },
@@ -6272,7 +6307,9 @@
       "newMessageTitle": "Nuovo messaggio",
       "previewTitle": "Mostra il contenuto",
       "previewDesc": "Il testo del messaggio compare nella notifica di sistema, anche a schermo bloccato",
-      "hiddenPreview": "Nuovo messaggio ricevuto"
+      "hiddenPreview": "Nuovo messaggio ricevuto",
+      "unreadOne": "1 messaggio non letto",
+      "unreadMany": "{n} messaggi non letti"
     },
     "dm": {
       "showMoreConversations": "Mostra altre conversazioni",
@@ -6303,7 +6340,8 @@
       "noConversations": "Ancora nessuna conversazione. Iniziane una con il pulsante +.",
       "noOneOnline": "Nessuno delle tue conversazioni è online.",
       "filterByName": "Cerca una conversazione",
-      "noNameMatch": "Nessuna conversazione corrisponde."
+      "noNameMatch": "Nessuna conversazione corrisponde.",
+      "blockedComposer": "Hai bloccato questa persona. Sbloccala dalla sua scheda."
     },
     "typing": {
       "suffix": " sta scrivendo…",
@@ -6427,7 +6465,8 @@
       "stillOffline": "Ancora offline: non è stato possibile inviare il messaggio.",
       "encrypted": "Cifrato end-to-end",
       "unreadable": "🔒 Messaggio cifrato illeggibile su questo dispositivo",
-      "reportReason": "Motivo (facoltativo)"
+      "reportReason": "Motivo (facoltativo)",
+      "fieldLabel": "Messaggio"
     },
     "reactions": {
       "like": "Mi piace",
@@ -6765,7 +6804,10 @@
         "95a5a6": "Grigio"
       },
       "moveRoleUp": "Sposta su",
-      "moveRoleDown": "Sposta giù"
+      "moveRoleDown": "Sposta giù",
+      "noMatch": "Nessun server corrisponde.",
+      "membersDefaultEmpty": "Su questo server sono elencati solo i membri con un ruolo.",
+      "membersEmpty": "Nessun membro da mostrare."
     },
     "titlebar": {
       "minimize": "Riduci a icona",
@@ -6813,8 +6855,6 @@
       "title": "Profilo",
       "view": "Vedi il profilo di {name}",
       "alias": "Soprannome",
-      "pseudo": "Nome utente",
-      "noAlias": "Nessun soprannome",
       "message": "Messaggio privato",
       "close": "Chiudi",
       "safetyNumber": "Numero di sicurezza",
@@ -7148,7 +7188,9 @@
       "newMessageTitle": "Nieuw bericht",
       "previewTitle": "Inhoud tonen",
       "previewDesc": "De tekst van het bericht verschijnt in de systeemmelding, ook op een vergrendeld scherm",
-      "hiddenPreview": "Nieuw bericht ontvangen"
+      "hiddenPreview": "Nieuw bericht ontvangen",
+      "unreadOne": "1 ongelezen bericht",
+      "unreadMany": "{n} ongelezen berichten"
     },
     "dm": {
       "showMoreConversations": "Meer gesprekken tonen",
@@ -7179,7 +7221,8 @@
       "noConversations": "Nog geen gesprekken. Begin er een met de knop +.",
       "noOneOnline": "Niemand uit je gesprekken is online.",
       "filterByName": "Gesprek zoeken",
-      "noNameMatch": "Geen gesprek gevonden."
+      "noNameMatch": "Geen gesprek gevonden.",
+      "blockedComposer": "Je hebt deze persoon geblokkeerd. Deblokkeer via de profielkaart."
     },
     "typing": {
       "suffix": " is aan het typen…",
@@ -7303,7 +7346,8 @@
       "stillOffline": "Nog steeds offline: het bericht kon niet worden verstuurd.",
       "encrypted": "End-to-end versleuteld",
       "unreadable": "🔒 Versleuteld bericht onleesbaar op dit apparaat",
-      "reportReason": "Reden (optioneel)"
+      "reportReason": "Reden (optioneel)",
+      "fieldLabel": "Bericht"
     },
     "reactions": {
       "like": "Leuk",
@@ -7641,7 +7685,10 @@
         "95a5a6": "Grijs"
       },
       "moveRoleUp": "Omhoog",
-      "moveRoleDown": "Omlaag"
+      "moveRoleDown": "Omlaag",
+      "noMatch": "Geen server komt overeen.",
+      "membersDefaultEmpty": "Op deze server worden alleen leden met een rol getoond.",
+      "membersEmpty": "Geen leden om te tonen."
     },
     "titlebar": {
       "minimize": "Minimaliseren",
@@ -7689,8 +7736,6 @@
       "title": "Profiel",
       "view": "Profiel van {name} bekijken",
       "alias": "Bijnaam",
-      "pseudo": "Gebruikersnaam",
-      "noAlias": "Geen bijnaam",
       "message": "Privébericht",
       "close": "Sluiten",
       "safetyNumber": "Veiligheidsnummer",
@@ -8024,7 +8069,9 @@
       "newMessageTitle": "새 메시지",
       "previewTitle": "내용 표시",
       "previewDesc": "화면이 잠겨 있어도 메시지 내용이 시스템 알림에 표시돼요",
-      "hiddenPreview": "새 메시지를 받았어요"
+      "hiddenPreview": "새 메시지를 받았어요",
+      "unreadOne": "읽지 않은 메시지 1개",
+      "unreadMany": "읽지 않은 메시지 {n}개"
     },
     "dm": {
       "showMoreConversations": "대화 더 보기",
@@ -8055,7 +8102,8 @@
       "noConversations": "아직 대화가 없어요. + 버튼으로 시작해 보세요.",
       "noOneOnline": "대화 상대 중 온라인인 사람이 없어요.",
       "filterByName": "대화 검색",
-      "noNameMatch": "일치하는 대화가 없어요."
+      "noNameMatch": "일치하는 대화가 없어요.",
+      "blockedComposer": "이 사람을 차단했어요. 프로필 카드에서 차단을 해제할 수 있어요."
     },
     "typing": {
       "suffix": " 님이 입력 중…",
@@ -8179,7 +8227,8 @@
       "stillOffline": "아직 오프라인이에요. 메시지를 보낼 수 없었어요.",
       "encrypted": "종단 간 암호화됨",
       "unreadable": "🔒 이 기기에서 읽을 수 없는 암호화 메시지",
-      "reportReason": "사유(선택)"
+      "reportReason": "사유(선택)",
+      "fieldLabel": "메시지"
     },
     "reactions": {
       "like": "좋아요",
@@ -8517,7 +8566,10 @@
         "95a5a6": "그레이"
       },
       "moveRoleUp": "위로",
-      "moveRoleDown": "아래로"
+      "moveRoleDown": "아래로",
+      "noMatch": "일치하는 서버가 없어요.",
+      "membersDefaultEmpty": "이 서버에서는 역할이 있는 멤버만 표시돼요.",
+      "membersEmpty": "표시할 멤버가 없어요."
     },
     "titlebar": {
       "minimize": "최소화",
@@ -8565,8 +8617,6 @@
       "title": "프로필",
       "view": "{name} 님의 프로필 보기",
       "alias": "닉네임",
-      "pseudo": "사용자 이름",
-      "noAlias": "닉네임 없음",
       "message": "개인 메시지",
       "close": "닫기",
       "safetyNumber": "보안 번호",
@@ -8900,7 +8950,9 @@
       "newMessageTitle": "Новое сообщение",
       "previewTitle": "Показывать содержимое",
       "previewDesc": "Текст сообщения появляется в системном уведомлении, даже на заблокированном экране",
-      "hiddenPreview": "Получено новое сообщение"
+      "hiddenPreview": "Получено новое сообщение",
+      "unreadOne": "Непрочитанных сообщений: 1",
+      "unreadMany": "Непрочитанных сообщений: {n}"
     },
     "dm": {
       "showMoreConversations": "Показать другие беседы",
@@ -8931,7 +8983,8 @@
       "noConversations": "Бесед пока нет. Начни новую кнопкой +.",
       "noOneOnline": "Никого из твоих бесед нет в сети.",
       "filterByName": "Найти беседу",
-      "noNameMatch": "Подходящих бесед нет."
+      "noNameMatch": "Подходящих бесед нет.",
+      "blockedComposer": "Ты заблокировал этого человека. Разблокируй его в карточке профиля."
     },
     "typing": {
       "suffix": " печатает…",
@@ -9055,7 +9108,8 @@
       "stillOffline": "Всё ещё не в сети: сообщение не удалось отправить.",
       "encrypted": "Сквозное шифрование",
       "unreadable": "🔒 Зашифрованное сообщение не читается на этом устройстве",
-      "reportReason": "Причина (необязательно)"
+      "reportReason": "Причина (необязательно)",
+      "fieldLabel": "Сообщение"
     },
     "reactions": {
       "like": "Нравится",
@@ -9393,7 +9447,10 @@
         "95a5a6": "Серый"
       },
       "moveRoleUp": "Выше",
-      "moveRoleDown": "Ниже"
+      "moveRoleDown": "Ниже",
+      "noMatch": "Подходящих серверов нет.",
+      "membersDefaultEmpty": "На этом сервере показаны только участники с ролью.",
+      "membersEmpty": "Нет участников для показа."
     },
     "titlebar": {
       "minimize": "Свернуть",
@@ -9441,8 +9498,6 @@
       "title": "Профиль",
       "view": "Профиль {name}",
       "alias": "Псевдоним",
-      "pseudo": "Имя пользователя",
-      "noAlias": "Без псевдонима",
       "message": "Личное сообщение",
       "close": "Закрыть",
       "safetyNumber": "Код безопасности",
@@ -9776,7 +9831,9 @@
       "newMessageTitle": "नया संदेश",
       "previewTitle": "सामग्री दिखाएँ",
       "previewDesc": "संदेश का टेक्स्ट सिस्टम सूचना में दिखता है, लॉक स्क्रीन पर भी",
-      "hiddenPreview": "नया संदेश आया है"
+      "hiddenPreview": "नया संदेश आया है",
+      "unreadOne": "1 अपठित संदेश",
+      "unreadMany": "{n} अपठित संदेश"
     },
     "dm": {
       "showMoreConversations": "और बातचीत देखें",
@@ -9807,7 +9864,8 @@
       "noConversations": "अभी तक कोई बातचीत नहीं। + बटन से शुरू करो।",
       "noOneOnline": "तुम्हारी बातचीत में से कोई ऑनलाइन नहीं है।",
       "filterByName": "बातचीत खोजें",
-      "noNameMatch": "कोई मिलती-जुलती बातचीत नहीं।"
+      "noNameMatch": "कोई मिलती-जुलती बातचीत नहीं।",
+      "blockedComposer": "तुमने इस व्यक्ति को ब्लॉक किया है। उनके प्रोफ़ाइल कार्ड से अनब्लॉक करो।"
     },
     "typing": {
       "suffix": " लिख रहे हैं…",
@@ -9931,7 +9989,8 @@
       "stillOffline": "अब भी ऑफ़लाइन: संदेश नहीं भेजा जा सका।",
       "encrypted": "एंड-टू-एंड एन्क्रिप्टेड",
       "unreadable": "🔒 इस डिवाइस पर न पढ़ा जा सकने वाला एन्क्रिप्टेड संदेश",
-      "reportReason": "कारण (वैकल्पिक)"
+      "reportReason": "कारण (वैकल्पिक)",
+      "fieldLabel": "संदेश"
     },
     "reactions": {
       "like": "पसंद",
@@ -10269,7 +10328,10 @@
         "95a5a6": "स्लेटी"
       },
       "moveRoleUp": "ऊपर करें",
-      "moveRoleDown": "नीचे करें"
+      "moveRoleDown": "नीचे करें",
+      "noMatch": "कोई सर्वर मेल नहीं खाता।",
+      "membersDefaultEmpty": "इस सर्वर पर सिर्फ़ भूमिका वाले सदस्य दिखाए जाते हैं।",
+      "membersEmpty": "दिखाने के लिए कोई सदस्य नहीं।"
     },
     "titlebar": {
       "minimize": "छोटा करें",
@@ -10317,8 +10379,6 @@
       "title": "प्रोफ़ाइल",
       "view": "{name} की प्रोफ़ाइल देखें",
       "alias": "उपनाम",
-      "pseudo": "यूज़रनेम",
-      "noAlias": "कोई उपनाम नहीं",
       "message": "निजी संदेश",
       "close": "बंद करें",
       "safetyNumber": "सुरक्षा नंबर",
@@ -10652,7 +10712,9 @@
       "newMessageTitle": "Yeni mesaj",
       "previewTitle": "İçeriği göster",
       "previewDesc": "Mesajın metni, ekran kilitliyken bile sistem bildiriminde görünür",
-      "hiddenPreview": "Yeni bir mesaj geldi"
+      "hiddenPreview": "Yeni bir mesaj geldi",
+      "unreadOne": "1 okunmamış mesaj",
+      "unreadMany": "{n} okunmamış mesaj"
     },
     "dm": {
       "showMoreConversations": "Daha fazla sohbet gör",
@@ -10683,7 +10745,8 @@
       "noConversations": "Henüz sohbet yok. + düğmesiyle bir tane başlat.",
       "noOneOnline": "Sohbetlerinden kimse çevrimiçi değil.",
       "filterByName": "Sohbet ara",
-      "noNameMatch": "Eşleşen sohbet yok."
+      "noNameMatch": "Eşleşen sohbet yok.",
+      "blockedComposer": "Bu kişiyi engelledin. Engeli profil kartından kaldırabilirsin."
     },
     "typing": {
       "suffix": " yazıyor…",
@@ -10807,7 +10870,8 @@
       "stillOffline": "Hâlâ çevrimdışı: mesaj gönderilemedi.",
       "encrypted": "Uçtan uca şifreli",
       "unreadable": "🔒 Bu cihazda okunamayan şifreli mesaj",
-      "reportReason": "Neden (isteğe bağlı)"
+      "reportReason": "Neden (isteğe bağlı)",
+      "fieldLabel": "Mesaj"
     },
     "reactions": {
       "like": "Beğen",
@@ -11145,7 +11209,10 @@
         "95a5a6": "Gri"
       },
       "moveRoleUp": "Yukarı taşı",
-      "moveRoleDown": "Aşağı taşı"
+      "moveRoleDown": "Aşağı taşı",
+      "noMatch": "Eşleşen sunucu yok.",
+      "membersDefaultEmpty": "Bu sunucuda yalnızca rolü olan üyeler listelenir.",
+      "membersEmpty": "Gösterilecek üye yok."
     },
     "titlebar": {
       "minimize": "Simge durumuna küçült",
@@ -11193,8 +11260,6 @@
       "title": "Profil",
       "view": "{name} profilini gör",
       "alias": "Takma ad",
-      "pseudo": "Kullanıcı adı",
-      "noAlias": "Takma ad yok",
       "message": "Özel mesaj",
       "close": "Kapat",
       "safetyNumber": "Güvenlik numarası",
@@ -11528,7 +11593,9 @@
       "newMessageTitle": "Nowa wiadomość",
       "previewTitle": "Pokazuj treść",
       "previewDesc": "Tekst wiadomości pojawia się w powiadomieniu systemowym, nawet na zablokowanym ekranie",
-      "hiddenPreview": "Otrzymano nową wiadomość"
+      "hiddenPreview": "Otrzymano nową wiadomość",
+      "unreadOne": "1 nieprzeczytana wiadomość",
+      "unreadMany": "Nieprzeczytane wiadomości: {n}"
     },
     "dm": {
       "showMoreConversations": "Pokaż więcej rozmów",
@@ -11559,7 +11626,8 @@
       "noConversations": "Na razie brak rozmów. Rozpocznij nową przyciskiem +.",
       "noOneOnline": "Nikt z twoich rozmów nie jest dostępny.",
       "filterByName": "Szukaj rozmowy",
-      "noNameMatch": "Żadna rozmowa nie pasuje."
+      "noNameMatch": "Żadna rozmowa nie pasuje.",
+      "blockedComposer": "Ta osoba jest przez ciebie zablokowana. Odblokuj ją na jej karcie profilu."
     },
     "typing": {
       "suffix": " pisze…",
@@ -11683,7 +11751,8 @@
       "stillOffline": "Nadal offline: nie udało się wysłać wiadomości.",
       "encrypted": "Szyfrowane end-to-end",
       "unreadable": "🔒 Zaszyfrowana wiadomość nieczytelna na tym urządzeniu",
-      "reportReason": "Powód (opcjonalnie)"
+      "reportReason": "Powód (opcjonalnie)",
+      "fieldLabel": "Wiadomość"
     },
     "reactions": {
       "like": "Lubię to",
@@ -12021,7 +12090,10 @@
         "95a5a6": "Szary"
       },
       "moveRoleUp": "W górę",
-      "moveRoleDown": "W dół"
+      "moveRoleDown": "W dół",
+      "noMatch": "Żaden serwer nie pasuje.",
+      "membersDefaultEmpty": "Na tym serwerze widać tylko członków, którzy mają rolę.",
+      "membersEmpty": "Brak członków do wyświetlenia."
     },
     "titlebar": {
       "minimize": "Minimalizuj",
@@ -12069,8 +12141,6 @@
       "title": "Profil",
       "view": "Pokaż profil: {name}",
       "alias": "Pseudonim",
-      "pseudo": "Nazwa użytkownika",
-      "noAlias": "Brak pseudonimu",
       "message": "Wiadomość prywatna",
       "close": "Zamknij",
       "safetyNumber": "Numer bezpieczeństwa",
@@ -12404,7 +12474,9 @@
       "newMessageTitle": "Tin nhắn mới",
       "previewTitle": "Hiển thị nội dung",
       "previewDesc": "Nội dung tin nhắn hiện trong thông báo hệ thống, kể cả khi màn hình đã khóa",
-      "hiddenPreview": "Bạn có tin nhắn mới"
+      "hiddenPreview": "Bạn có tin nhắn mới",
+      "unreadOne": "1 tin nhắn chưa đọc",
+      "unreadMany": "{n} tin nhắn chưa đọc"
     },
     "dm": {
       "showMoreConversations": "Xem thêm cuộc trò chuyện",
@@ -12435,7 +12507,8 @@
       "noConversations": "Chưa có cuộc trò chuyện nào. Bắt đầu bằng nút +.",
       "noOneOnline": "Không ai trong các cuộc trò chuyện của bạn đang trực tuyến.",
       "filterByName": "Tìm cuộc trò chuyện",
-      "noNameMatch": "Không có cuộc trò chuyện nào khớp."
+      "noNameMatch": "Không có cuộc trò chuyện nào khớp.",
+      "blockedComposer": "Bạn đã chặn người này. Hãy bỏ chặn từ thẻ hồ sơ của họ."
     },
     "typing": {
       "suffix": " đang nhập…",
@@ -12559,7 +12632,8 @@
       "stillOffline": "Vẫn ngoại tuyến: không gửi được tin nhắn.",
       "encrypted": "Mã hóa đầu cuối",
       "unreadable": "🔒 Tin nhắn mã hóa không đọc được trên thiết bị này",
-      "reportReason": "Lý do (không bắt buộc)"
+      "reportReason": "Lý do (không bắt buộc)",
+      "fieldLabel": "Tin nhắn"
     },
     "reactions": {
       "like": "Thích",
@@ -12897,7 +12971,10 @@
         "95a5a6": "Xám"
       },
       "moveRoleUp": "Lên",
-      "moveRoleDown": "Xuống"
+      "moveRoleDown": "Xuống",
+      "noMatch": "Không có máy chủ nào phù hợp.",
+      "membersDefaultEmpty": "Trên máy chủ này, chỉ những thành viên có vai trò mới được liệt kê.",
+      "membersEmpty": "Không có thành viên nào để hiển thị."
     },
     "titlebar": {
       "minimize": "Thu nhỏ",
@@ -12945,8 +13022,6 @@
       "title": "Hồ sơ",
       "view": "Xem hồ sơ của {name}",
       "alias": "Biệt danh",
-      "pseudo": "Tên người dùng",
-      "noAlias": "Không có biệt danh",
       "message": "Tin nhắn riêng",
       "close": "Đóng",
       "safetyNumber": "Mã an toàn",

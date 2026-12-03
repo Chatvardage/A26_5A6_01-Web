@@ -53,9 +53,6 @@ const NotifPrefs =
       ajouterNonLu: () => {},
       marquerLu: () => {},
       totalNonLus: () => 0,
-      remplirCompteur: (element) => {
-        if (element) element.hidden = true;
-      },
       genererIconeBadge: () => null,
       appliquerBadge: () => {},
       traiterMessageRecu: async () => {},
@@ -142,6 +139,8 @@ function afficherEtatReseau(nouvelEtat = etatReseau) {
   etatReseau = nouvelEtat ?? etatReseau;
   controleurVocalSalon.actualiserDisponibilite();
   el.lectureSeule.hidden = !salonActif() || salonActif().peutEcrire;
+  if (el.lectureSeule.hidden) el.message.removeAttribute('aria-describedby');
+  else el.message.setAttribute('aria-describedby', el.lectureSeule.id);
   ChatUiShared.afficherEtatReseau({
     etat: etatReseau,
     elements: {

@@ -148,7 +148,11 @@
   flex-wrap: wrap;
   width: max-content;
   max-width: 100%;
+  max-height: none;
   margin-top: 6px;
+  padding: 3px;
+  border-width: 1px;
+  overflow: visible;
 }
 
 :root.web .message-row.own-message.web-actions-visibles .message-actions:not(.confirming-delete) {
