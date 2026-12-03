@@ -27,11 +27,6 @@ function createWindow(element) {
   cadre = element;
   const fenetre = {
     isDestroyed: () => false,
-    isFocused: fenetreEstFocusee,
-    isMinimized: () => document.visibilityState !== 'visible',
-    focus: () => window.focus(),
-    show: () => window.focus(),
-    flashFrame() {},
     setBackgroundColor(couleur) {
       document.documentElement.style.backgroundColor = couleur;
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', couleur);

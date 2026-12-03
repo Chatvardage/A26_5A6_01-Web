@@ -163,6 +163,23 @@ describe('coffre de clés sans IndexedDB', () => {
   });
 });
 
+describe('fenêtre du navigateur', () => {
+  it('n’imite de BrowserWindow que ce que le processus principal emploie', () => {
+    const { createWindow } = exiger('../client/web/principal/fenetre.js');
+    const { etat } = exiger('../client/frontend/src/main/contexte');
+    const cadre = {
+      addEventListener: vi.fn(),
+      contentWindow: { location: { replace: vi.fn() } },
+    };
+    createWindow(cadre);
+    expect(Object.keys(etat.mainWindow).sort()).toEqual([
+      'isDestroyed',
+      'setBackgroundColor',
+      'webContents',
+    ]);
+  });
+});
+
 describe('assistant IA', () => {
   it('ne lance aucun serveur MCP dans le navigateur', async () => {
     const assistant = exiger('../client/web/principal/assistant-mcp-canaux.js');
