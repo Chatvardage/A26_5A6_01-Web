@@ -2,8 +2,6 @@ export const PLATFORMS = ['android', 'windows', 'macos', 'linux', 'ios'] as cons
 
 export type Platform = (typeof PLATFORMS)[number];
 
-export type ReleaseStatus = 'available' | 'coming_soon';
-
 interface ReleaseBase {
   platform: Platform;
   architecture?: string;

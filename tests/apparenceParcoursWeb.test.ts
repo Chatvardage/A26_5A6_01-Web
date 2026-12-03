@@ -29,7 +29,6 @@ const MODULES_REMPLACES = [
   'telemetrie-electron',
   'notifications',
   'menu',
-  'reseau',
   'assistant-mcp-canaux',
 ];
 const MODULES_VIDES = ['fs', 'path', 'node:fs', 'node:path', 'node:crypto'];
@@ -181,8 +180,11 @@ describe('régression : parcours de l’apparence sur le web', () => {
     );
     expect(page.envois.some(([canal]) => canal === 'preferences:change')).toBe(true);
     expect(memoire()).toEqual({ theme: 'personnalise', couleursPerso: COULEURS, langue: 'de' });
+    expect(document.documentElement.lang).toBe('de');
 
+    document.documentElement.lang = 'fr';
     const rechargee = demarrerPage();
+    expect(document.documentElement.lang).toBe('de');
     expect(rechargee.etat).toMatchObject({
       themeActuel: 'personnalise',
       couleursPersoActuelles: COULEURS,

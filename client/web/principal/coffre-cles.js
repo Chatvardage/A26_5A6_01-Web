@@ -218,7 +218,6 @@ function oublierClesEnMemoire(idUtilisateur) {
 }
 
 module.exports = {
-  coffreClesAppareil,
   memoireAppareils,
   creerFabriqueChiffrement,
   oublierClesEnMemoire,

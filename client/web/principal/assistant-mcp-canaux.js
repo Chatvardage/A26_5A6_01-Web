@@ -16,12 +16,8 @@ exposerCanal('mcp:connecter', () => REFUS);
 exposerCanal('mcp:deconnecter', () => REFUS);
 exposerCanal('mcp:configurer-claude-desktop', () => REFUS);
 
-function installerAssistantMcp() {
-  return undefined;
-}
-
 function deconnecterAssistantMcp() {
   return Promise.resolve();
 }
 
-module.exports = { installerAssistantMcp, deconnecterAssistantMcp };
+module.exports = { deconnecterAssistantMcp };

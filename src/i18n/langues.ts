@@ -43,13 +43,18 @@ export function langueDuNavigateur(langues: readonly string[]): CodeLangue {
   return LANGUE_PAR_DEFAUT;
 }
 
-export function langueInitiale(fenetre: Window = window): CodeLangue {
+function langueMemorisee(fenetre: Window): CodeLangue | null {
   try {
     const choisie = fenetre.localStorage.getItem(CLE_LANGUE);
-    if (estLangue(choisie)) return choisie;
+    return estLangue(choisie) ? choisie : null;
   } catch {
-    return LANGUE_PAR_DEFAUT;
+    return null;
   }
+}
+
+export function langueInitiale(fenetre: Window = window): CodeLangue {
+  const memorisee = langueMemorisee(fenetre);
+  if (memorisee) return memorisee;
   const navigateur = fenetre.navigator.languages?.length
     ? fenetre.navigator.languages
     : [fenetre.navigator.language];

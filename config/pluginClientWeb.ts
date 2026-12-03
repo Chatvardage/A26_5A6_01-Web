@@ -16,7 +16,6 @@ const MODULES_REMPLACES = [
   'telemetrie-electron',
   'notifications',
   'menu',
-  'reseau',
   'assistant-mcp-canaux',
 ];
 const LIVEKIT = ['livekit-client.umd.js', 'livekit-client.e2ee.worker.js'];

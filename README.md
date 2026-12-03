@@ -57,7 +57,7 @@ Le client web reprend **tel quel** le client Electron du [Frontend](https://gith
 
 ### Salons vocaux
 
-`client/web/principal/vocal.js` relaie les canaux `vocal:*` vers la passerelle, comme le processus principal d'Electron. LiveKit (`livekit-client` et son worker de chiffrement) est servi sous `/app/node_modules/livekit-client/dist/` depuis les dépendances du site : garder sa version alignée sur celle du Frontend. De même, MediaPipe (`@mediapipe/tasks-vision`, filtres vidéo du profil) est servi sous `/app/assets/mediapipe/` à la version exacte du Frontend ; la synchronisation refuse un écart. Le partage d'écran passe par le sélecteur du navigateur. Pendant un appel, les messages privés s'ouvrent dans une superposition (`#superposition`) au lieu de quitter la page, pour garder l'appel : `config/pluginClientWeb.ts` (`ADAPTATIONS`) adapte la détection de la superposition dans `preload.js` au cadre imbriqué, et le build échoue si le Frontend change ce code. Le cadre autorise micro, caméra et partage d'écran (`allow` de l'`iframe`, `Permissions-Policy`), et `connect-src` autorise `wss://voice.chatvardage.xyz`.
+`client/web/principal/vocal.js` relaie les canaux `vocal:*` vers la passerelle, comme le processus principal d'Electron. LiveKit (`livekit-client` et son worker de chiffrement) est servi sous `/app/node_modules/livekit-client/dist/` depuis les dépendances du site : garder sa version alignée sur celle du Frontend. De même, MediaPipe (`@mediapipe/tasks-vision`, filtres vidéo des appels) est servi sous `/app/assets/mediapipe/` à la version exacte du Frontend ; la synchronisation refuse un écart. Le partage d'écran passe par le sélecteur du navigateur. Pendant un appel, les messages privés s'ouvrent dans une superposition (`#superposition`) au lieu de quitter la page, pour garder l'appel : `config/pluginClientWeb.ts` (`ADAPTATIONS`) adapte la détection de la superposition dans `preload.js` au cadre imbriqué, et le build échoue si le Frontend change ce code. Le cadre autorise micro, caméra et partage d'écran (`allow` de l'`iframe`, `Permissions-Policy`), et `connect-src` autorise `wss://voice.chatvardage.xyz`.
 
 En local, il faut un serveur LiveKit joignable (`LIVEKIT_URL` de la pile Compose, par exemple `ws://127.0.0.1:7880`).
 
@@ -100,7 +100,7 @@ Les versions, les dates et la disponibilité figurent dans le [manifeste de tél
 
 ## Prérequis
 
-- Node.js ≥ 20
+- Node.js ≥ 22
 - npm
 
 ## Démarrage rapide
@@ -129,7 +129,7 @@ Le site est alors accessible sur http://localhost:5173.
 | `npm test`                    | Lance les tests                                                         |
 | `npm run test:coverage`       | Tests avec couverture, seuil de 100 %                                   |
 
-Régression de la personnalisation (Contrôle 6) : `npm ci && npm run test:coverage` lance aussi `tests/apparenceParcoursWeb.test.ts`, la version web du parcours du Frontend (`src/main/apparence-parcours.test.ts`) : préréglage, couleurs, langue, rechargement de la page, changement venu d’un autre appareil, valeurs inconnues ou couleurs trop grandes dans le stockage local. Le test charge `principal.js` et le vrai `preferences.js` du Frontend avec les mêmes redirections que le paquet web (`electron`, `./gateway`, `./securite`… vers `client/web/principal/`, `fs` et `path` vides) ; seuls le serveur et quelques voisins sont simulés, et la synchronisation entre deux appareils réels reste un essai manuel.
+Régression de la personnalisation : `npm ci && npm run test:coverage` lance aussi `tests/apparenceParcoursWeb.test.ts`, la version web du parcours du Frontend (`src/main/apparence-parcours.test.ts`) : préréglage, couleurs, langue, rechargement de la page, changement venu d’un autre appareil, valeurs inconnues ou couleurs trop grandes dans le stockage local. Le test charge `principal.js` et le vrai `preferences.js` du Frontend avec les mêmes redirections que le paquet web (`electron`, `./gateway`, `./securite`… vers `client/web/principal/`, `fs` et `path` vides) ; seuls le serveur et quelques voisins sont simulés, et la synchronisation entre deux appareils réels reste un essai manuel.
 
 ---
 
@@ -144,13 +144,14 @@ Régression de la personnalisation (Contrôle 6) : `npm ci && npm run test:cover
 │   ├── frontend/            # Copie du client Electron (ne pas modifier, voir « Client web »)
 │   └── web/                 # Équivalents navigateur : principal/ (processus principal), cadre/ (pont)
 ├── demo/                    # releases.demo.json : données fictives, mode démo (dev seulement)
-├── doc/                     # guide-beta.md : guide pour les testeurs
+├── doc/                     # Guide des testeurs, distribution BETA, personnalisation du client web
 ├── public/
 │   ├── releases.json        # Source unique des versions et liens de téléchargement
 │   └── icons/               # Logo, favicon, icônes des plateformes
 ├── src/
 │   ├── components/          # Composants UI (Hero, PlatformCard, InstallSteps, Badge…)
 │   ├── hooks/               # useReleases, useDetectedPlatform…
+│   ├── i18n/                # Textes du site en 15 langues (français en source)
 │   ├── lib/                 # Détection d'OS, formatage des dates et tailles
 │   ├── styles/              # Design tokens et styles globaux (repris de l'app)
 │   ├── types/               # Types TypeScript (Release, Platform…)
