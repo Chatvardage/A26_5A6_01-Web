@@ -155,6 +155,21 @@ describe('coffre de clés sans IndexedDB', () => {
     expect(await memoire.lire('bruno')).toBeNull();
   });
 
+  it('transmet l’annuaire tel quel : aucune ancienne clé à retirer dans le navigateur', () => {
+    const { creerFabriqueChiffrement } = exiger('../client/web/principal/coffre-cles.js');
+    const creer = vi.fn(() => 'service');
+    const annuaire = { lister: vi.fn(), publier: vi.fn(), retirer: vi.fn() };
+    expect(creerFabriqueChiffrement(creer)('ana', annuaire)).toBe('service');
+    const [coffre, transmis, id] = creer.mock.calls[0] as unknown as [
+      Record<string, unknown>,
+      Record<string, unknown>,
+      string,
+    ];
+    expect(coffre).not.toHaveProperty('cleARetirer');
+    expect(transmis).toEqual({ lister: annuaire.lister, publier: annuaire.publier });
+    expect(id).toBe('ana');
+  });
+
   it('signale des clés gardées en mémoire seulement, pour annoncer une restauration temporaire', async () => {
     const { memoireAppareils } = exiger('../client/web/principal/coffre-cles.js');
     await memoireAppareils('ana').lire('bruno');
