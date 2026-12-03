@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import mascotLogo from '../../../../assets/icon.png';
 import type {
   AuthGateway,
@@ -52,6 +58,10 @@ export function InscriptionPage({
   const [courrielAVerifier, setCourrielAVerifier] = useState<string | null>(
     null
   );
+  const titreVerificationRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (courrielAVerifier) titreVerificationRef.current?.focus();
+  }, [courrielAVerifier]);
   const [lienRenvoye, setLienRenvoye] = useState(false);
   const [courriel, setCourriel] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
@@ -116,7 +126,13 @@ export function InscriptionPage({
       <div className="screen-login">
         <div className="login-brand">Chatvardage</div>
         <div className="login-card">
-          <h1 className="login-card-title">{t(langue, 'auth.verifyTitle')}</h1>
+          <h1
+            className="login-card-title"
+            ref={titreVerificationRef}
+            tabIndex={-1}
+          >
+            {t(langue, 'auth.verifyTitle')}
+          </h1>
           <p className="field-message" role="status" data-kind="info">
             {t(langue, 'auth.verifySent', { courriel: courrielAVerifier })}
           </p>

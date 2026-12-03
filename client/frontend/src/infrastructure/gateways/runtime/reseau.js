@@ -6,6 +6,7 @@ const {
   DELAI_BATTEMENT_COEUR_MS,
   DELAI_RECONNEXION_INITIAL_MS,
   DELAI_RECONNEXION_MAX_MS,
+  DUREE_VALIDITE_SAISIE_MS,
   INTERVALLE_BATTEMENT_COEUR_MS,
 } = require('./constantes');
 
@@ -161,8 +162,12 @@ module.exports = {
   obtenirEtatsSaisie(param) {
     const id = typeof param === 'string' ? param : param?.conversationId;
     if (!id) return [];
+    const limite = Date.now() - DUREE_VALIDITE_SAISIE_MS;
     return this.etatsSaisie
       .filter((item) => item.conversationId === id)
-      .map((item) => ({ ...item }));
+      .map(({ recuLe, ...item }) => ({
+        ...item,
+        est_saisie: item.est_saisie && recuLe > limite,
+      }));
   },
 };

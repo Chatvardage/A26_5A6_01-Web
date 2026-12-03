@@ -510,10 +510,11 @@ module.exports = {
     const serveursBruts = (Array.isArray(brut?.servers) ? brut.servers : [])
       .filter((entree) => typeof entree?.serverId === 'string')
       .filter((entree) => total(entree) > 0);
-    await this.resoudrePseudos(prives.map(({ autreId }) => autreId));
-    if (serveursBruts.some(({ serverId }) => !this.serveurs.has(serverId))) {
-      await this.chargerServeurs().catch(() => undefined);
-    }
+    await Promise.all([
+      this.resoudrePseudos(prives.map(({ autreId }) => autreId)),
+      serveursBruts.some(({ serverId }) => !this.serveurs.has(serverId)) &&
+        this.chargerServeurs().catch(() => undefined),
+    ]);
     this.verifierGenerationSession(generation);
     const nom = (id) =>
       this.profilsPublics.get(id)?.alias ??

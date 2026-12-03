@@ -44,12 +44,13 @@ module.exports = {
       this.cleSuiviPresence = null;
       this.suivrePresence();
       this.roomsSocketRejointes.clear();
+      this.etatsSaisie = [];
       for (const salonId of this.salonsRejoints) {
         this.rejoindreSocketSalon(salonId);
       }
     };
     ecouter('connexion.prete', () => {
-      marquerPret();
+      if (!this.socketPret) marquerPret();
     });
 
     ecouter('private-message.created', (m) => this.traiterMessageDmEntrant(m));
@@ -206,6 +207,7 @@ module.exports = {
       conversationId,
       utilisateurId: evt.userId,
       est_saisie: Boolean(evt.isTyping),
+      recuLe: Date.now(),
     };
     const index = this.etatsSaisie.findIndex(
       (item) =>

@@ -136,7 +136,15 @@ window.addEventListener('DOMContentLoaded', async () => {
     minuteurRail = window.setTimeout(() => actualiserBadgeSalons(), 150);
   });
 
-  window.electronAPI.onProfilsPublicsChange?.(async () => {
+  window.electronAPI.onProfilsPublicsChange?.(async (ids) => {
+    if (
+      Array.isArray(ids) &&
+      !state.conversations.some((conversation) =>
+        ids.includes(conversation.otherUser?.id)
+      )
+    ) {
+      return;
+    }
     await refreshConversations({ conserverPositionScroll: true });
   });
 

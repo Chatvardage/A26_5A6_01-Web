@@ -503,18 +503,29 @@
       dureeMs <= 30_000
     );
     let enCours = false;
+    let echec = false;
 
     const actualiserBouton = () => {
-      bouton.disabled = invalide || enCours;
+      bouton.disabled = invalide;
+      if (enCours) bouton.setAttribute('aria-disabled', 'true');
+      else bouton.removeAttribute('aria-disabled');
+      zone.setAttribute('aria-busy', String(enCours));
+    };
+    const nommerBouton = (cle) => {
+      bouton.textContent = t(cle);
+      bouton.dataset.i18n = cle;
     };
     const afficherTexte = (texte) => {
       const paragraphe = document.createElement('p');
       paragraphe.className = 'vocal-transcription-texte';
+      paragraphe.tabIndex = -1;
       paragraphe.textContent = texte || t('audio.transcriptionEmpty');
       paragraphe.setAttribute('aria-label', t('audio.transcription'));
       zone.replaceChildren(paragraphe);
       zone.hidden = false;
+      const avaitFocus = document.activeElement === bouton;
       bouton.hidden = true;
+      if (avaitFocus) paragraphe.focus();
     };
     const afficherChargement = () => {
       const statut = document.createElement('p');
@@ -523,20 +534,15 @@
       zone.replaceChildren(statut);
       zone.hidden = false;
     };
-    const afficherErreur = (erreur, reessayer) => {
+    const afficherErreur = (erreur) => {
       const texte = document.createElement('p');
       texte.className = 'vocal-transcription-erreur';
       texte.textContent = messageErreur(erreur);
-      const relancer = document.createElement('button');
-      relancer.type = 'button';
-      relancer.className = 'vocal-transcription-reessayer';
-      relancer.textContent = t('audio.retry');
-      relancer.addEventListener('click', reessayer);
-      zone.replaceChildren(texte, relancer);
+      zone.replaceChildren(texte);
       zone.hidden = false;
+      nommerBouton('audio.retry');
     };
     const transcrire = async () => {
-      if (enCours) return;
       enCours = true;
       actualiserBouton();
       afficherChargement();
@@ -548,7 +554,8 @@
         memoriserTranscription(message.id, text);
         afficherTexte(text);
       } catch (erreur) {
-        afficherErreur(erreur, transcrire);
+        echec = true;
+        afficherErreur(erreur);
       } finally {
         enCours = false;
         actualiserBouton();
@@ -557,7 +564,7 @@
     bouton.addEventListener('click', async () => {
       if (
         enCours ||
-        (message.vocal.chiffre && !(await confirmerTranscription(t)))
+        (message.vocal.chiffre && !echec && !(await confirmerTranscription(t)))
       ) {
         return;
       }

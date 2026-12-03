@@ -58,6 +58,7 @@
   let relireApres = false;
   let numeroListe = 0;
   let marquageEnCours = false;
+  let retraitEnCours = false;
 
   const reseau = () => etatReseau;
   const controleurVocal = window.AudioMessages.initialiser({
@@ -239,6 +240,10 @@
 
   function rendreGroupes() {
     const conteneur = select('conversation-list');
+    ChatUiShared.garderFocus(conteneur, () => rendreLignesGroupes(conteneur));
+  }
+
+  function rendreLignesGroupes(conteneur) {
     conteneur
       .querySelectorAll('[data-groupe-prive]')
       .forEach((ligne) => ligne.remove());
@@ -257,6 +262,8 @@
       const nom = document.createElement('button');
       nom.type = 'button';
       nom.className = 'group-conversation-name';
+      nom.dataset.cleFocus = `groupe:${groupe.id}`;
+      if (selection?.id === groupe.id) nom.setAttribute('aria-current', 'true');
       nom.addEventListener('click', () => ouvrirGroupe(groupe));
       const info = document.createElement('span');
       info.className = 'conversation-info';
@@ -445,6 +452,10 @@
   }
 
   async function retirerMembre(groupe, personne) {
+    if (retraitEnCours) return;
+    retraitEnCours = true;
+    const boutons = vueMembres.querySelectorAll('.member-action');
+    for (const bouton of boutons) bouton.disabled = true;
     try {
       await api.modifierGroupePrive({
         id: groupe.id,
@@ -456,9 +467,12 @@
         ),
       });
       notifier(t('servers.memberRemoved'));
+      retraitEnCours = false;
       await afficherMembres();
       void actualiserGroupes();
     } catch (erreur) {
+      retraitEnCours = false;
+      for (const bouton of boutons) bouton.disabled = false;
       statutDialogue.textContent = messageErreur(erreur);
     }
   }
@@ -596,6 +610,8 @@
     if (!selection) return;
     ++generation;
     selection = null;
+    controleurVocal.actualiserDisponibilite();
+    controleurVocalDm?.actualiserDisponibilite();
     details = null;
     messages = [];
     signature = '';
@@ -706,6 +722,8 @@
 
   function ouvrirGroupe(groupe) {
     selection = groupe;
+    controleurVocal.actualiserDisponibilite();
+    controleurVocalDm?.actualiserDisponibilite();
     details = null;
     dernierMarque = null;
     ++generation;
@@ -818,7 +836,12 @@
         utilisateurId: message.auteurId,
         nom: nomAuteur(message.auteurId),
         t,
-        ouvrir: ouvrirProfilDm,
+        ouvrir: (id) =>
+          ouvrirProfilDm(id, {
+            id,
+            pseudo: nomAuteur(id),
+            avatar: message.avatar,
+          }),
       });
     }
     const corps = document.createElement('div');
@@ -928,6 +951,7 @@
     const position = liste.scrollTop;
     const hauteur = liste.scrollHeight;
     const enBas = hauteur - position - liste.clientHeight < 60;
+    const focus = ChatUiShared.sauverFocus();
     if (messages.length) liste.replaceChildren(...messages.map(creerLigne));
     else
       liste.replaceChildren(
@@ -936,6 +960,7 @@
           textContent: t('privateGroups.noMessages'),
         })
       );
+    ChatUiShared.restaurerFocus(focus);
     if (conserverPosition)
       liste.scrollTop = position + liste.scrollHeight - hauteur;
     else if (suivre && (enBas || hauteur <= liste.clientHeight))

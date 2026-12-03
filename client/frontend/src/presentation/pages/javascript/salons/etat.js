@@ -35,29 +35,7 @@ const ThemeManager =
     };
   })();
 
-const NotifPrefs =
-  window.NotifPrefs ??
-  (() => {
-    console.error(
-      '[renderer] window.NotifPrefs est introuvable : notif-prefs.js doit être chargé avant renderer.js (voir index.html). Notifications et badges désactivés pour cette session.'
-    );
-    return {
-      MODE_SYSTEME: 'systeme',
-      MODE_DISCRET: 'discret',
-      MODE_AUCUNE: 'aucune',
-      obtenirMode: () => 'aucune',
-      definirMode: () => {},
-      afficheRonds: () => false,
-      chargerNonLus: async () => {},
-      nombreNonLus: () => 0,
-      ajouterNonLu: () => {},
-      marquerLu: () => {},
-      totalNonLus: () => 0,
-      genererIconeBadge: () => null,
-      appliquerBadge: () => {},
-      traiterMessageRecu: async () => {},
-    };
-  })();
+const NotifPrefs = window.NotifPrefs;
 let utilisateurActuelId = null;
 let utilisateurActuel = null;
 let preferences = null;

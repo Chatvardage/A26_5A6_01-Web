@@ -736,7 +736,6 @@
     ajouterMessage,
     remplacerMessage,
     retirerMessage,
-    LONGUEUR_EXTRAIT_REPONSE,
     extraitReponse,
     creerReponseEnCours,
     etatReponse,

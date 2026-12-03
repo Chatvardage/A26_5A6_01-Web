@@ -32,9 +32,7 @@ async function actualiserIndicateurSaisie() {
   const etats = await window.electronAPI.obtenirEtatsSaisie(
     state.activeConversationId
   );
-  state.etatsSaisie = Array.isArray(etats) ? etats : [];
-
-  const autreUtilisateurEcrit = (state.etatsSaisie || []).some(
+  const autreUtilisateurEcrit = (Array.isArray(etats) ? etats : []).some(
     (item) =>
       item.utilisateurId !== state.currentUserId && item.est_saisie === true
   );
@@ -50,17 +48,24 @@ async function actualiserIndicateurSaisie() {
   }
 }
 
+let numeroConversations = 0;
+
 async function refreshConversations({ avantAffichage, ...options } = {}) {
+  const numero = ++numeroConversations;
+  let conversations;
   try {
-    [state.conversations] = await Promise.all([
-      window.electronAPI.obtenirConversationsPrivees(state.currentUserId),
+    [conversations] = await Promise.all([
+      window.electronAPI.obtenirConversationsPrivees(),
       Promise.resolve(avantAffichage).catch(() => undefined),
     ]);
   } catch (erreur) {
+    if (numero !== numeroConversations) return;
     notifier(messageErreur(erreur), true);
     planifierNouvelEssaiConversations();
     return;
   }
+  if (numero !== numeroConversations) return;
+  state.conversations = conversations;
   if (state.conversations.some((c) => c.otherUser?.pseudoInconnu)) {
     planifierNouvelEssaiConversations();
   }
@@ -257,11 +262,13 @@ async function appliquerMessageSupprime(messageId) {
 }
 
 async function initialiserUtilisateurCourant() {
-  state.utilisateurs = await window.electronAPI.obtenirUtilisateurs();
-  state.utilisateurActuel =
-    await window.electronAPI.obtenirUtilisateurConnecte();
-  state.currentUserId = state.utilisateurActuel?.id ?? '';
-  await appliquerPreferences(await window.electronAPI.obtenirPreferences());
+  const [utilisateurActuel, preferences] = await Promise.all([
+    window.electronAPI.obtenirUtilisateurConnecte(),
+    window.electronAPI.obtenirPreferences(),
+  ]);
+  state.utilisateurActuel = utilisateurActuel;
+  state.currentUserId = utilisateurActuel?.id ?? '';
+  await appliquerPreferences(preferences);
   appliquerTraductionsStatiques();
   afficherUtilisateurCourant();
 }

@@ -135,29 +135,7 @@ async function chargerEtatReseauEtPresences() {
   afficherPresenceCourante();
 }
 
-const NotifPrefs =
-  window.NotifPrefs ??
-  (() => {
-    console.error(
-      '[message-prive] window.NotifPrefs est introuvable : notif-prefs.js doit être chargé avant ce script (voir message-prive.html). Notifications et badges désactivés pour cette session.'
-    );
-    return {
-      MODE_SYSTEME: 'systeme',
-      MODE_DISCRET: 'discret',
-      MODE_AUCUNE: 'aucune',
-      obtenirMode: () => 'aucune',
-      definirMode: () => {},
-      afficheRonds: () => false,
-      chargerNonLus: async () => {},
-      nombreNonLus: () => 0,
-      ajouterNonLu: () => {},
-      marquerLu: () => {},
-      totalNonLus: () => 0,
-      genererIconeBadge: () => null,
-      appliquerBadge: () => {},
-      traiterMessageRecu: async () => {},
-    };
-  })();
+const NotifPrefs = window.NotifPrefs;
 const serviceNotifications = window.notifications;
 
 let fenetreEstFocusee = true;
@@ -185,8 +163,6 @@ const state = {
   preferences: null,
   currentUserId: null,
   utilisateurActuel: null,
-  utilisateurs: [],
-  etatsSaisie: {},
   bloques: new Set(),
 };
 

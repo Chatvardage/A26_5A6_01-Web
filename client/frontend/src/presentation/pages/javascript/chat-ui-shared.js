@@ -359,6 +359,7 @@
   const TAILLE_PAGE_RAIL = 10;
   let limiteRail = TAILLE_PAGE_RAIL;
   let dernieresOptionsRail = null;
+  let serveursMemorises = null;
 
   async function idUtilisateurConnecte() {
     try {
@@ -409,6 +410,7 @@
   }
 
   function oublierRailEnCache() {
+    serveursMemorises = null;
     try {
       localStorage.removeItem(CLEF_RAIL_EN_CACHE);
     } catch {}
@@ -428,7 +430,10 @@
     if (!conteneur) return;
     if (memoriser) {
       railReelAffiche = true;
-      void memoriserRail(serveurs);
+      if (serveurs !== serveursMemorises) {
+        serveursMemorises = serveurs;
+        void memoriserRail(serveurs);
+      }
     }
     dernieresOptionsRail = {
       conteneur,
@@ -440,6 +445,30 @@
       libelleVoirPlus,
       t,
     };
+    garderFocus(conteneur, () =>
+      remplirRail({
+        conteneur,
+        avant,
+        serveurs,
+        serveurActifId,
+        nonLus,
+        surChoix,
+        libelleVoirPlus,
+        t,
+      })
+    );
+  }
+
+  function remplirRail({
+    conteneur,
+    avant,
+    serveurs,
+    serveurActifId,
+    nonLus,
+    surChoix,
+    libelleVoirPlus,
+    t,
+  }) {
     conteneur
       .querySelectorAll('.server-icon[data-serveur-id], .server-icon--more')
       .forEach((icone) => icone.remove());
@@ -456,6 +485,7 @@
       bouton.classList.toggle('active', actif);
       if (actif) bouton.setAttribute('aria-current', 'true');
       bouton.dataset.serveurId = serveur.id;
+      bouton.dataset.cleFocus = `serveur:${serveur.id}`;
       bouton.title = serveur.nom;
       const nombre = nonLus?.get(serveur.id) ?? 0;
       bouton.setAttribute(
@@ -494,9 +524,11 @@
       plus.addEventListener('click', () => {
         limiteRail = limite + TAILLE_PAGE_RAIL;
         afficherRailServeurs({ ...dernieresOptionsRail, memoriser: false });
-        conteneur
-          .querySelectorAll('.server-icon[data-serveur-id]')
-          [limite]?.scrollIntoView?.({ block: 'nearest' });
+        const suivant = conteneur.querySelectorAll(
+          '.server-icon[data-serveur-id]'
+        )[limite];
+        suivant?.focus();
+        suivant?.scrollIntoView?.({ block: 'nearest' });
       });
       conteneur.insertBefore(plus, avant ?? null);
     }
@@ -2813,6 +2845,19 @@
     return [compteur, annonce];
   }
 
+  function garderFocus(conteneur, rendre) {
+    const actif = document.activeElement;
+    const cle = conteneur?.contains(actif) ? actif.dataset.cleFocus : undefined;
+    const resultat = rendre();
+    if (cle) {
+      const cible = [...conteneur.querySelectorAll('[data-cle-focus]')].find(
+        (element) => element.dataset.cleFocus === cle
+      );
+      if (cible && cible !== document.activeElement) cible.focus();
+    }
+    return resultat;
+  }
+
   function mettreAuPremierPlan(element) {
     if (!element.showPopover) return;
     if (element.matches(':popover-open')) element.hidePopover();
@@ -2824,6 +2869,9 @@
     indexClavier,
     annoncerMessage,
     creerCompteurNonLus,
+    garderFocus,
+    sauverFocus,
+    restaurerFocus,
     mettreAuPremierPlan,
     remplirTexteMessage,
     afficherChargementRecherche,
@@ -2850,13 +2898,11 @@
     creerActionsMessage,
     creerActionsReponse,
     creerBoutonSignalement,
-    localeApp,
     heureMessage,
     actualiserPresenceChoix,
     creerBarreReactions,
     creerControleurReactions,
     brancherDoubleClic,
-    fermerSelecteurEmojis,
     creerCitationReponse,
     afficherApercuReponse,
     oublierEtatActionMessage,

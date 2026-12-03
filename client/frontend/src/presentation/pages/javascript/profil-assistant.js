@@ -21,10 +21,21 @@
   const traduire = (cle) => (typeof t === 'function' ? t(cle) : cle);
   let extraits = {};
 
-  function annoncer(cle, genre, detail = '') {
+  function annoncer(cle, genre, detail = '', surChamp = false) {
     el.message.textContent = [traduire(cle), detail].filter(Boolean).join(' ');
     el.message.dataset.kind = genre;
     el.message.hidden = false;
+    lierErreurChamp(surChamp);
+  }
+
+  function lierErreurChamp(lie) {
+    if (lie) {
+      el.motDePasse.setAttribute('aria-invalid', 'true');
+      el.motDePasse.setAttribute('aria-describedby', el.message.id);
+    } else {
+      el.motDePasse.removeAttribute('aria-invalid');
+      el.motDePasse.removeAttribute('aria-describedby');
+    }
   }
 
   function ecrireStatut(element, cle) {
@@ -90,11 +101,13 @@
     lancement: 'assistantMcp.launchFailed',
   };
 
+  el.motDePasse.addEventListener('input', () => lierErreurChamp(false));
+
   el.connexion.addEventListener('submit', (event) => {
     event.preventDefault();
     const motDePasse = el.motDePasse.value;
     if (!motDePasse) {
-      annoncer('assistantMcp.passwordRequired', 'error');
+      annoncer('assistantMcp.passwordRequired', 'error', '', true);
       el.motDePasse.focus();
       return;
     }
@@ -109,7 +122,8 @@
       annoncer(
         RAISONS_CONNEXION[resultat?.raison] ?? 'assistantMcp.connectFailed',
         'error',
-        resultat?.raison === 'refus' ? resultat.detail : ''
+        resultat?.raison === 'refus' ? resultat.detail : '',
+        resultat?.raison === 'refus' || resultat?.raison === 'identifiants'
       );
     });
   });

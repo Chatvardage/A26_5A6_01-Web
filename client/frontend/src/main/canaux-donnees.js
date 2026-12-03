@@ -29,7 +29,6 @@ exposerCanal('salons:etat', ({ serveurId, salonId } = {}) =>
 exposerCanal('salons:messages-avant', (donnees) =>
   chatGateway.obtenirMessagesSalonAvant(donnees)
 );
-exposerCanal('utilisateurs:lister', () => chatGateway.obtenirUtilisateurs());
 exposerCanal('serveurs:lister', () => chatGateway.obtenirServeurs());
 exposerCanal('serveurs:creer', (donnees) => chatGateway.creerServeur(donnees));
 exposerCanal('serveurs:modifier', (donnees) =>
