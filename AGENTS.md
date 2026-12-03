@@ -85,6 +85,7 @@ Le tableau « Problèmes connus et points ouverts » du `README.md` liste ce qui
 src/
 ├── components/   # Composants présentationnels, un par fichier (PascalCase.tsx)
 ├── hooks/        # Hooks React (useReleases, useDetectedPlatform)
+├── i18n/         # Textes du site en 15 langues, langue du visiteur, formats de date et de taille
 ├── lib/          # Fonctions pures : détection d'OS, formatage dates/tailles, validation du manifeste
 ├── styles/       # Design tokens et styles globaux
 └── types/        # Types partagés (Platform, Release, Manifest)
