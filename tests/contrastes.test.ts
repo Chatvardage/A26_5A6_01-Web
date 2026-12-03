@@ -74,3 +74,42 @@ describe('contrastes du site', () => {
     }
   });
 });
+
+const adaptation = readFileSync(
+  path.resolve(__dirname, '../client/web/cadre/adaptation-web.css'),
+  'utf8',
+);
+const personnalisation = JSON.parse(
+  readFileSync(
+    path.resolve(__dirname, '../client/frontend/src/partage/personnalisation.json'),
+    'utf8',
+  ),
+) as { palettes: Array<{ id: string } & Record<'sombre' | 'clair', Record<string, string>>> };
+
+describe('contrastes du client web', () => {
+  it('le texte de la pastille « En appel » atteint 4,5:1 dans chaque palette', () => {
+    const regle = /^\.app-titlebar-appel \{([^}]*)\}/m.exec(adaptation)?.[1] ?? '';
+    const variable = /(?:^|;|\s)color:\s*var\((--[\w-]+)/.exec(regle)?.[1];
+    const jeton = { '--titlebar-text-strong': 'texte', '--accent-start': 'accent' }[
+      variable as string
+    ];
+    const teinte = /background:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(regle);
+    expect(jeton).toBeDefined();
+    expect(teinte).not.toBeNull();
+    const [, r, v, b, opacite] = teinte as RegExpExecArray;
+    for (const palette of personnalisation.palettes) {
+      for (const mode of ['sombre', 'clair'] as const) {
+        const couleurs = palette[mode];
+        const fond = melange(
+          [Number(r), Number(v), Number(b)],
+          rvb(couleurs.titlebar as string),
+          Number(opacite),
+        );
+        expect(
+          contraste(rvb(couleurs[jeton as string] as string), fond),
+          `${palette.id}-${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+});

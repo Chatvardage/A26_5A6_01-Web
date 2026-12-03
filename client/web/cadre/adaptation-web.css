@@ -119,7 +119,7 @@
   border: 0;
   border-radius: 999px;
   background: rgba(61, 220, 151, 0.16);
-  color: var(--accent-start, #3ddc97);
+  color: var(--titlebar-text-strong, #eef5f2);
   font: inherit;
   font-size: 0.72rem;
   font-weight: 700;
@@ -131,7 +131,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--accent-start, #3ddc97);
   animation: web-appel-pulsation 1.6s ease-in-out infinite;
 }
 
