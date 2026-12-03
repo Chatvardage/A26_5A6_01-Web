@@ -18,11 +18,31 @@
     pl: { telecharger: 'Pobierz', menu: 'Menu', appel: 'W rozmowie' },
     vi: { telecharger: 'Tải xuống', menu: 'Menu', appel: 'Đang gọi' },
   };
+  const NON_LUS = {
+    fr: 'messages non lus',
+    en: 'unread messages',
+    es: 'mensajes no leídos',
+    zh: '有未读消息',
+    ja: '未読メッセージあり',
+    'pt-BR': 'mensagens não lidas',
+    de: 'ungelesene Nachrichten',
+    it: 'messaggi non letti',
+    nl: 'ongelezen berichten',
+    ko: '읽지 않은 메시지',
+    ru: 'непрочитанные сообщения',
+    hi: 'अपठित संदेश',
+    tr: 'okunmamış mesajlar',
+    pl: 'nieprzeczytane wiadomości',
+    vi: 'tin nhắn chưa đọc',
+  };
   const CLASSE_TIROIR = 'web-tiroir-ouvert';
   const CLE_TIROIR = 'chatvardage.tiroir';
   const EVENEMENT_TIROIR = 'chatvardage:tiroir';
   const DELAI_RESTAURATION_MS = 1500;
+  const SELECTEUR_NON_LUS =
+    '#message-prive-btn .notif-dot:not([hidden]), #server-rail .notif-count:not([hidden])';
   let restaurationJusqua = 0;
+  let langueActuelle = 'fr';
   const MOBILE = window.matchMedia('(max-width: 768px)');
   const TACTILE = window.matchMedia('(hover: none)');
   const racine = document.documentElement;
@@ -114,12 +134,41 @@
     return lien;
   }
 
+  function etiqueterMenu(menu) {
+    if (!menu) return;
+    const libelles = LIBELLES[langueActuelle] ?? LIBELLES.fr;
+    const nonLus = menu.classList.contains('web-non-lus');
+    menu.setAttribute(
+      'aria-label',
+      nonLus ? `${libelles.menu}, ${NON_LUS[langueActuelle] ?? NON_LUS.fr}` : libelles.menu,
+    );
+    menu.title = libelles.menu;
+  }
+
+  function suivreLesNonLus(menu) {
+    const rail = document.getElementById('server-rail');
+    if (!menu || !rail) return;
+    const actualiser = () => {
+      const nonLus = Boolean(document.querySelector(SELECTEUR_NON_LUS));
+      if (nonLus === menu.classList.contains('web-non-lus')) return;
+      menu.classList.toggle('web-non-lus', nonLus);
+      etiqueterMenu(menu);
+    };
+    new MutationObserver(actualiser).observe(rail, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    actualiser();
+  }
+
   function traduire(langue, menu, lien, appel) {
-    const libelles = LIBELLES[langue] ?? LIBELLES.fr;
+    langueActuelle = LIBELLES[langue] ? langue : 'fr';
+    const libelles = LIBELLES[langueActuelle];
     lien.textContent = libelles.telecharger;
     if (appel) appel.lastChild.textContent = libelles.appel;
-    menu?.setAttribute('aria-label', libelles.menu);
-    if (menu) menu.title = libelles.menu;
+    etiqueterMenu(menu);
   }
 
   function surveillerSelection() {
@@ -335,6 +384,7 @@
     if (menu) {
       barre.prepend(menu);
       basculerTiroir(tiroirOuvert());
+      suivreLesNonLus(menu);
     }
     const appel = creerPastilleAppel();
     if (appel) barre.querySelector('.app-titlebar-title')?.after(appel);

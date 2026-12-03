@@ -283,6 +283,45 @@ describe('adaptation web des pages du client', () => {
     expect(vus.size).toBe(Object.keys(dictionnaires).length - 1);
   });
 
+  it('signale sur le menu les non-lus du rail caché et les annonce dans chaque langue', async () => {
+    preparerPage(
+      '<nav id="server-rail"><button id="message-prive-btn"><span class="notif-dot notif-dot--rail" hidden></span></button><button class="server-icon"><span class="notif-count notif-count--rail" hidden></span></button></nav><aside id="channel-sidebar"></aside>',
+    );
+    await attendre();
+    const menu = document.querySelector('.app-titlebar-menu');
+    const point = document.querySelector<HTMLElement>('#message-prive-btn .notif-dot');
+    const compteur = document.querySelector<HTMLElement>('.server-icon .notif-count');
+    expect(menu).not.toHaveClass('web-non-lus');
+    expect(menu).toHaveAttribute('aria-label', 'Menu');
+    if (point) point.hidden = false;
+    await attendre();
+    expect(menu).toHaveClass('web-non-lus');
+    expect(menu).toHaveAttribute('aria-label', 'Menu, unread messages');
+    surPreferences?.({ langue: 'fr' });
+    expect(menu).toHaveAttribute('aria-label', 'Menu, messages non lus');
+    if (point) point.hidden = true;
+    await attendre();
+    expect(menu).not.toHaveClass('web-non-lus');
+    if (compteur) compteur.hidden = false;
+    await attendre();
+    expect(menu).toHaveClass('web-non-lus');
+    document.querySelector('.server-icon')?.remove();
+    await attendre();
+    expect(menu).not.toHaveClass('web-non-lus');
+    expect(menu).toHaveAttribute('aria-label', 'Menu');
+    const dictionnaires = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'client/frontend/src/i18n/translations.json'), 'utf8'),
+    ) as Record<string, unknown>;
+    if (point) point.hidden = false;
+    await attendre();
+    const annonces = new Set<string>();
+    for (const langue of Object.keys(dictionnaires)) {
+      surPreferences?.({ langue });
+      annonces.add(menu?.getAttribute('aria-label') ?? '');
+    }
+    expect(annonces.size).toBe(Object.keys(dictionnaires).length);
+  });
+
   it('rouvre le tiroir sur la page suivante s’il était ouvert', async () => {
     const page =
       '<nav id="server-rail"></nav><aside id="channel-sidebar"><ul id="channel-list"></ul></aside><main id="main"><span id="active-channel-name">annonces</span></main>';
