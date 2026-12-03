@@ -4,7 +4,7 @@ Ce guide s'adresse à toute personne qui veut essayer Chatvardage, sans connaiss
 
 > **BETA** : l'application est en cours de test. Des bogues sont possibles. Lisez la section [Limites et avertissements](#limites-et-avertissements) avant de commencer.
 
-Ce guide est aussi accessible depuis le site : [Guide d’utilisation](https://chatvardage.xyz/guide-beta.html), après publication de la branche feature. La page web lit les versions et les instructions d'installation dans le manifeste, afin de suivre les fichiers réellement distribués.
+Ce guide est aussi accessible depuis le site : [Guide d’utilisation](https://chatvardage.xyz/guide-beta.html). La page web lit les versions et les instructions d'installation dans le manifeste, afin de suivre les fichiers réellement distribués.
 
 ## Sommaire
 
@@ -35,10 +35,10 @@ Ce guide correspond aux versions suivantes :
 
 | Plateforme                       | Fichier                                 | Version |
 | -------------------------------- | --------------------------------------- | ------- |
-| Android                          | Application `.apk`                      | 1.1.0   |
-| Windows                          | Installateur `.exe`                     | 2.2.0   |
-| macOS (Apple Silicon uniquement) | Image disque `.dmg`                     | 2.2.0   |
-| Linux                            | Fichier `AppImage`                      | 2.2.0   |
+| Android                          | Application `.apk`                      | 1.3.0   |
+| Windows                          | Installateur `.exe`                     | 2.4.0   |
+| macOS (Apple Silicon uniquement) | Image disque `.dmg`                     | 2.4.0   |
+| Linux                            | Fichier `AppImage`                      | 2.4.0   |
 | iOS                              | Non disponible (« Bientôt disponible ») | —       |
 
 Une carte qui affiche « Bientôt disponible » n'a pas encore de fichier à télécharger.

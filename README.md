@@ -147,7 +147,7 @@ Régression de la personnalisation : `npm ci && npm run test:coverage` lance aus
 ├── doc/                     # Guide des testeurs, distribution BETA, personnalisation du client web
 ├── public/
 │   ├── releases.json        # Source unique des versions et liens de téléchargement
-│   └── icons/               # Logo, favicon, icônes des plateformes
+│   └── icons/               # Logo et favicon (icônes des plateformes en SVG dans src/components)
 ├── src/
 │   ├── components/          # Composants UI (Hero, PlatformCard, InstallSteps, Badge…)
 │   ├── hooks/               # useReleases, useDetectedPlatform…
@@ -160,7 +160,7 @@ Régression de la personnalisation : `npm ci && npm run test:coverage` lance aus
 ├── config/                  # allowed-hosts.json, plugin Vite du client web
 ├── deploy/                  # Configuration nginx du serveur OVH (voir RELEASING.md)
 ├── SECURITY.md              # Mesures de sécurité et durcissement du serveur
-├── scripts/                 # ajouter-release.mjs : mise à jour du manifeste
+├── scripts/                 # ajouter-release.mjs (manifeste), synchroniser-client.mjs (copie du Frontend), deployer.sh
 ├── tests/
 ├── AGENTS.md                # Consignes pour les agents de code
 ├── RELEASING.md             # Procédure de publication des builds
