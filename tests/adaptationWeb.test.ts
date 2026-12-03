@@ -127,6 +127,28 @@ describe('adaptation web des pages du client', () => {
     expect(ouvert()).toBe(true);
   });
 
+  it('laisse Échap fermer d’abord la fenêtre modale ouverte par-dessus le tiroir', () => {
+    preparerPage(
+      '<nav id="server-rail"><button id="ajouter">+</button></nav><aside id="channel-sidebar"></aside>',
+    );
+    const menu = document.querySelector<HTMLButtonElement>('.app-titlebar-menu');
+    menu?.click();
+    const dialogue = document.createElement('dialog');
+    dialogue.setAttribute('open', '');
+    dialogue.matches = (selecteur: string) => selecteur === ':modal';
+    document.body.append(dialogue);
+    const champ = document.createElement('input');
+    dialogue.append(champ);
+    champ.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(ouvert()).toBe(true);
+    dialogue.remove();
+    document
+      .getElementById('ajouter')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(ouvert()).toBe(false);
+    expect(document.activeElement).toBe(menu);
+  });
+
   it('remet le menu du cadre parent à jour quand la superposition change de page', () => {
     const parent = document.implementation.createHTMLDocument('');
     parent.body.innerHTML = '<button class="app-titlebar-menu" aria-expanded="true"></button>';
