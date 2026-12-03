@@ -283,9 +283,15 @@
     voile.className = 'web-voile';
     voile.addEventListener('click', () => basculerTiroir(false));
     document.body.appendChild(voile);
-    document.addEventListener('keydown', (evenement) => {
-      if (evenement.key === 'Escape' && tiroirOuvert()) basculerTiroir(false);
-    });
+    document.addEventListener(
+      'keydown',
+      (evenement) => {
+        if (evenement.key !== 'Escape' || !tiroirOuvert() || dialogueModalOuvert()) return;
+        basculerTiroir(false);
+        boutonMenu()?.focus();
+      },
+      true,
+    );
     MOBILE.addEventListener('change', () => basculerTiroir(false));
     window.addEventListener('pagehide', () => {
       if (window.parent !== window.top) return;
