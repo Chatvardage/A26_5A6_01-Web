@@ -25,15 +25,15 @@ function interlocuteur(utilisateurId) {
     ?.otherUser;
 }
 
-function ouvrirProfilDm(utilisateurId) {
-  const autre = interlocuteur(utilisateurId);
+function ouvrirProfilDm(utilisateurId, repli) {
+  const autre = interlocuteur(utilisateurId) ?? repli;
   if (!autre) return;
   const active = state.conversations.find(
     (c) => c.id === state.activeConversationId
   );
   ChatUiShared.ouvrirFicheProfil({
     utilisateur: autre,
-    enLigne: Boolean(autre.present),
+    enLigne: autre.present ?? presences[utilisateurId] === 'en-ligne',
     t,
     utilisateurActuelId: state.currentUserId,
     conversationAvecId: active?.otherUser?.id,
@@ -105,6 +105,8 @@ function renderNewDmChoices() {
 }
 
 const timersArretSaisieDm = {};
+const saisieSignaleeDmA = {};
+const RENOUVELLEMENT_SAISIE_DM_MS = 5000;
 let controleurVocalDm = null;
 
 function signalerSaisie(conversationId, utilisateurId, enCours) {
@@ -152,7 +154,10 @@ function brancherFormulaireMessage() {
     const choix = document.getElementById('dm-encrypt');
     brancherCadenasMessage(choix);
     const controleurVocal = window.AudioMessages.initialiser({
-      cible: () => !conversationBloquee() && state.activeConversationId,
+      cible: () =>
+        !conversationBloquee() &&
+        !window.groupesPrivesDm?.estOuvert() &&
+        state.activeConversationId,
     });
     controleurVocalDm = controleurVocal;
     let envoiVocal = false;
@@ -275,15 +280,22 @@ function brancherFormulaireMessage() {
       }
 
       if (aDuTexte) {
-        await signalerSaisie(conversationId, auteurId, true);
-
         timersArretSaisieDm[conversationId] = setTimeout(async () => {
           delete timersArretSaisieDm[conversationId];
+          delete saisieSignaleeDmA[conversationId];
           if (etatReseau.statut !== 'connecte') return;
           await signalerSaisie(conversationId, auteurId, false);
           await actualiserIndicateurSaisie();
         }, 10000);
+        if (
+          Date.now() - (saisieSignaleeDmA[conversationId] ?? 0) <
+          RENOUVELLEMENT_SAISIE_DM_MS
+        )
+          return;
+        saisieSignaleeDmA[conversationId] = Date.now();
+        await signalerSaisie(conversationId, auteurId, true);
       } else {
+        delete saisieSignaleeDmA[conversationId];
         await signalerSaisie(conversationId, auteurId, false);
         await actualiserIndicateurSaisie();
       }

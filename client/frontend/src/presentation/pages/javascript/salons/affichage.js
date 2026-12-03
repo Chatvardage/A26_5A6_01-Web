@@ -92,8 +92,8 @@ function ouvrirDialogue(titre, contenu) {
   el.contenuDialogue.replaceChildren(
     ...(Array.isArray(contenu) ? contenu : [contenu])
   );
-  if (el.dialogue.open) return;
-  el.dialogue.showModal();
+  if (!el.dialogue.open) el.dialogue.showModal();
+  else if (el.dialogue.contains(document.activeElement)) return;
   (
     el.contenuDialogue.querySelector(
       'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(:disabled), textarea:not(:disabled), select:not(:disabled)'
@@ -221,6 +221,23 @@ function serveursAvecNonLus() {
 }
 
 function afficherSalons() {
+  ChatUiShared.garderFocus(el.salons, afficherListeSalons);
+  if (el.nomServeur) el.nomServeur.textContent = etat.serveurActif?.nom ?? '';
+  if (!etatCharge) return;
+  const pastilles = serveursAvecNonLus();
+  ChatUiShared.afficherRailServeurs({
+    conteneur: el.rail,
+    avant: el.creerRail,
+    serveurs: etat.serveurs,
+    serveurActifId,
+    nonLus: pastilles,
+    libelleVoirPlus: t('servers.showMoreRail'),
+    t,
+    surChoix: (serveur) => changerServeur(serveur.id),
+  });
+}
+
+function afficherListeSalons() {
   el.salons.replaceChildren(
     creerEl('li', { classe: 'category', texte: t('channels.categorySalons') })
   );
@@ -229,6 +246,7 @@ function afficherSalons() {
   etat.salons.forEach((salon) => {
     const item = document.createElement('li');
     const bouton = document.createElement('button');
+    bouton.dataset.cleFocus = `salon:${salon.id}`;
     bouton.className = salon.id === salonActifId ? 'active' : '';
     if (salon.id === salonActifId) bouton.setAttribute('aria-current', 'true');
     remplirLabelSalon(bouton, salon, { annoncerPrive: true });
@@ -259,19 +277,6 @@ function afficherSalons() {
   });
 
   afficherParticipantsBarreLaterale();
-  if (el.nomServeur) el.nomServeur.textContent = etat.serveurActif?.nom ?? '';
-  if (!etatCharge) return;
-  const pastilles = serveursAvecNonLus();
-  ChatUiShared.afficherRailServeurs({
-    conteneur: el.rail,
-    avant: el.creerRail,
-    serveurs: etat.serveurs,
-    serveurActifId,
-    nonLus: pastilles,
-    libelleVoirPlus: t('servers.showMoreRail'),
-    t,
-    surChoix: (serveur) => changerServeur(serveur.id),
-  });
 }
 
 function creerActionsMessage(
@@ -385,6 +390,12 @@ async function allerAuMessageCiteSalon(messageId) {
 }
 
 function afficherMessages(options = {}) {
+  const focus = ChatUiShared.sauverFocus();
+  rendreMessagesSalon(options);
+  ChatUiShared.restaurerFocus(focus);
+}
+
+function rendreMessagesSalon(options) {
   const { conserverPositionScroll = false, garderScroll = false } = options;
   actualiserApercuReponseSalon();
   const salon = salonActif();

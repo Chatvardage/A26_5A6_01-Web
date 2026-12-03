@@ -424,8 +424,6 @@ document.addEventListener('keydown', (event) => {
   elNotifBtn?.focus();
 });
 
-let etatsSaisieSalon = [];
-
 const elTypingIndicator = document.getElementById('typing-indicator');
 const elIsTypingNom = document.getElementById('is-typing-nom');
 
@@ -437,9 +435,7 @@ async function actualiserIndicateurSaisie() {
 
   try {
     const etats = await window.electronAPI.obtenirEtatsSaisie(salonActifId);
-    etatsSaisieSalon = Array.isArray(etats) ? etats : [];
-
-    const autresQuiEcrivent = etatsSaisieSalon.filter(
+    const autresQuiEcrivent = (Array.isArray(etats) ? etats : []).filter(
       (item) =>
         item.utilisateurId !== utilisateurActuelId && item.est_saisie === true
     );
@@ -481,6 +477,8 @@ setInterval(async () => {
 }, 1500);
 
 const timersArretSaisie = {};
+const saisieSignaleeA = {};
+const RENOUVELLEMENT_SAISIE_MS = 5000;
 
 function signalerSaisie(conversationId, utilisateurId, enCours) {
   return window.electronAPI
@@ -502,15 +500,19 @@ el.message.addEventListener('input', async (event) => {
   }
 
   if (aDuTexte) {
-    await signalerSaisie(salonId, auteurId, true);
-
     timersArretSaisie[salonId] = setTimeout(async () => {
       delete timersArretSaisie[salonId];
+      delete saisieSignaleeA[salonId];
       if (etatReseau.statut !== 'connecte') return;
       await signalerSaisie(salonId, auteurId, false);
       await actualiserIndicateurSaisie();
     }, 10000);
+    if (Date.now() - (saisieSignaleeA[salonId] ?? 0) < RENOUVELLEMENT_SAISIE_MS)
+      return;
+    saisieSignaleeA[salonId] = Date.now();
+    await signalerSaisie(salonId, auteurId, true);
   } else {
+    delete saisieSignaleeA[salonId];
     await signalerSaisie(salonId, auteurId, false);
     await actualiserIndicateurSaisie();
   }
@@ -567,7 +569,11 @@ window.electronAPI.onServeurChange?.((evenement) => {
       modifies.has(membresServeur) &&
       etat.serveurActif?.id === membresServeur
     ) {
-      el.membres.click();
+      if (el.contenuDialogue.querySelector('.member-confirm')) {
+        membresARafraichir = true;
+      } else {
+        el.membres.click();
+      }
     }
     const rolesServeur = el.dialogue.dataset.rolesServeur;
     if (

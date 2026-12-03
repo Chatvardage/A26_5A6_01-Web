@@ -4,6 +4,7 @@
   let themeActuel = 'sombre';
   let numeroDemande = 0;
   let variablesPosees = [];
+  let cleAppliquee = null;
 
   const MODES = ['sombre', 'clair'];
   const THEME_PERSONNALISE = 'personnalise';
@@ -42,7 +43,12 @@
     );
   }
 
+  function cleTheme(theme, couleursPerso) {
+    return JSON.stringify([theme, couleursPerso ?? null]);
+  }
+
   function appliquerApparence(apparence) {
+    cleAppliquee = cleTheme(apparence.theme, apparence.couleursPerso);
     poserBase(apparence.base);
     poserVariables(apparence.variables);
     try {
@@ -71,6 +77,10 @@
     if (typeof theme !== 'string' || theme === '') return Promise.resolve();
     themeActuel = theme;
     poserBase(modeDuTheme(theme, couleursPerso));
+    if (cleTheme(theme, couleursPerso) === cleAppliquee) {
+      numeroDemande += 1;
+      return Promise.resolve();
+    }
     return chargerThemeComplet(theme);
   }
 
@@ -110,6 +120,7 @@
   function apercu(complet) {
     if (!estApparenceValide(complet)) return false;
     numeroDemande += 1;
+    cleAppliquee = null;
     poserBase(complet.base);
     poserVariables(complet.variables);
     return true;

@@ -5,7 +5,10 @@ function renderConversationList() {
   if (!listElement) {
     return;
   }
+  ChatUiShared.garderFocus(listElement, rendreListeConversations);
+}
 
+function rendreListeConversations() {
   const filtered = getFilteredConversations();
   listElement.innerHTML = '';
   listElement.dataset.vide = t(
@@ -57,6 +60,7 @@ function renderConversationList() {
       t,
       ouvrir: ouvrirProfilDm,
     });
+    avatar.dataset.cleFocus = `avatar:${conversation.id}`;
 
     const info = document.createElement('div');
     info.classList.add('conversation-info');
@@ -74,6 +78,7 @@ function renderConversationList() {
     const ouvrir = document.createElement('button');
     ouvrir.type = 'button';
     ouvrir.classList.add('conversation-ouvrir');
+    ouvrir.dataset.cleFocus = `conversation:${conversation.id}`;
     if (isActive) ouvrir.setAttribute('aria-current', 'true');
     ouvrir.append(
       info,
@@ -109,9 +114,11 @@ function renderConversationList() {
     plus.addEventListener('click', () => {
       limiteConversations = limite + TAILLE_PAGE_CONVERSATIONS;
       renderConversationList();
-      listElement
-        .querySelectorAll('.conversation[data-conversation-id]')
-        [limite]?.scrollIntoView?.({ block: 'nearest' });
+      const suivante = listElement.querySelectorAll(
+        '.conversation[data-conversation-id]'
+      )[limite];
+      suivante?.querySelector('.conversation-ouvrir')?.focus();
+      suivante?.scrollIntoView?.({ block: 'nearest' });
     });
     item.appendChild(plus);
     listElement.appendChild(item);
@@ -279,6 +286,12 @@ function brancherAlerteAppareils() {
 }
 
 async function renderActiveConversation(options = {}) {
+  const focus = ChatUiShared.sauverFocus();
+  rendreConversationActive(options);
+  ChatUiShared.restaurerFocus(focus);
+}
+
+function rendreConversationActive(options) {
   const { conserverPositionScroll = false, garderScroll = false } = options;
   void window.themeConversationPage?.actualiser();
   const choix = document.getElementById('dm-encrypt');

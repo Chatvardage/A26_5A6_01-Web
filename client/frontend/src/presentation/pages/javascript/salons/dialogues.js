@@ -1,3 +1,4 @@
+let membresARafraichir = false;
 let cleFocusEnAttente = null;
 
 function restaurerFocusEnAttente() {
@@ -514,6 +515,7 @@ const CLES_ROLE = {
 el.membres.addEventListener('click', () => {
   const serveur = etat.serveurActif;
   if (!serveur) return;
+  membresARafraichir = false;
   const cleCourante =
     el.dialogue.open && el.contenuDialogue.contains(document.activeElement)
       ? (document.activeElement.closest('[data-cle-focus]')?.dataset.cleFocus ??
@@ -702,6 +704,10 @@ el.membres.addEventListener('click', () => {
               () => {
                 confirmation.replaceWith(ligneActions);
                 bouton.focus();
+                if (membresARafraichir) {
+                  membresARafraichir = false;
+                  el.membres.click();
+                }
               }
             );
             const confirmation = creerEl('div', {

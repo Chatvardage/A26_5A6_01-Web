@@ -396,12 +396,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('navigation:definir-cible', cible),
   prendreCibleNavigation: (types) =>
     ipcRenderer.invoke('navigation:prendre-cible', { types }),
-  obtenirUtilisateurs: () => ipcRenderer.invoke('utilisateurs:lister'),
   obtenirSuggestionsDm: () => ipcRenderer.invoke('utilisateurs:suggestions-dm'),
   rechercherUtilisateurs: (texte) =>
     ipcRenderer.invoke('utilisateurs:rechercher', { texte }),
-  obtenirConversationsPrivees: (utilisateurId) =>
-    ipcRenderer.invoke('obtenir-conversations-privees', { utilisateurId }),
+  obtenirConversationsPrivees: () =>
+    ipcRenderer.invoke('obtenir-conversations-privees'),
   obtenirMessagesPriveesAvant: (donnees) =>
     ipcRenderer.invoke('obtenir-messages-prive-avant', donnees),
   envoyerMessagePrive: (donnees) =>

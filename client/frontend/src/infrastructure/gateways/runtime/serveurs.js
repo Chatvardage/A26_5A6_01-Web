@@ -119,6 +119,10 @@ module.exports = {
         this.salonVersServeur.set(salon.id, serveur.id);
       }
     }
+    for (const salonId of this.salonsRejoints) {
+      if (!this.salonVersServeur.has(salonId))
+        this.salonsRejoints.delete(salonId);
+    }
     return serveurs;
   },
 
@@ -189,17 +193,18 @@ module.exports = {
       }
     }
 
-    const salons = actif
-      ? await Promise.all(
-          actif.salons.map((brut) =>
-            this.hydraterSalonAvecMessages(this.mapperSalon(brut))
+    const [salons] = await Promise.all([
+      actif
+        ? Promise.all(
+            actif.salons.map((brut) =>
+              this.hydraterSalonAvecMessages(this.mapperSalon(brut))
+            )
           )
-        )
-      : [];
-
-    await this.resoudrePseudos(
-      invitationsBrutes.map((invitation) => invitation.invitePar)
-    );
+        : [],
+      this.resoudrePseudos(
+        invitationsBrutes.map((invitation) => invitation.invitePar)
+      ),
+    ]);
 
     return {
       utilisateurs: this.obtenirUtilisateurs(),

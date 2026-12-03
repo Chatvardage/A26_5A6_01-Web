@@ -286,6 +286,7 @@
     });
     groupeMode.prepend(legendeMode);
     const grille = creer(document, 'div', 'theme-grid theme-conv-grille');
+    grille.setAttribute('role', 'group');
     const carteTransparent = creer(
       document,
       'label',
@@ -325,6 +326,8 @@
     cadre.tabIndex = 0;
     cadre.setAttribute('role', 'group');
     const aide = creer(document, 'p', 'theme-conv-aide');
+    aide.id = 'theme-conv-aide';
+    cadre.setAttribute('aria-describedby', aide.id);
     const choisirPhoto = creer(document, 'button', 'secondary-button');
     choisirPhoto.type = 'button';
     const retirerPhoto = creer(document, 'button', 'secondary-button');
@@ -394,6 +397,7 @@
       intro.textContent = t('conversationTheme.intro');
       titrePerso.textContent = t('conversationTheme.personal');
       legendeMode.textContent = t('theme.modeLabel');
+      grille.setAttribute('aria-label', t('profile.themeLabel'));
       for (const { texte, mode } of choixMode) {
         texte.textContent = t(mode === 'clair' ? 'theme.light' : 'theme.dark');
       }

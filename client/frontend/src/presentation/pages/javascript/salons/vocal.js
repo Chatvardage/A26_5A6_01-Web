@@ -921,6 +921,7 @@ function creerItemPresence(salonId, present) {
       classe: 'vocal-live',
       texte: t('voice.live'),
       attrs: { type: 'button', title: t('voice.watchStream') },
+      dataset: { cleFocus: `live:${salonId}:${present.utilisateurId}` },
     });
     live.addEventListener('click', async () => {
       const salon = etat.salons.find((candidat) => candidat.id === salonId);
@@ -938,6 +939,10 @@ function creerItemPresence(salonId, present) {
 }
 
 function afficherParticipantsBarreLaterale() {
+  ChatUiShared.garderFocus(el.salons, remplirParticipantsBarreLaterale);
+}
+
+function remplirParticipantsBarreLaterale() {
   for (const liste of document.querySelectorAll('.vocal-participants')) {
     const salonId = liste.dataset.salonId;
     if (!vocal.salle || salonId !== vocal.salonId) {
@@ -966,6 +971,7 @@ function afficherParticipantsBarreLaterale() {
             classe: 'vocal-live',
             texte: t('voice.live'),
             attrs: { type: 'button', title: t('voice.watchStream') },
+            dataset: { cleFocus: `live:${salonId}:${participant.identity}` },
           });
           live.addEventListener('click', () => {
             salonActifId = vocal.salonId;
@@ -976,6 +982,7 @@ function afficherParticipantsBarreLaterale() {
         }
         if (!estLocal(participant)) {
           item.tabIndex = 0;
+          item.dataset.cleFocus = `participant:${salonId}:${participant.identity}`;
           item.setAttribute('aria-label', nomParticipantVocal(participant));
         }
         item.addEventListener('contextmenu', (evenement) =>
@@ -1359,6 +1366,9 @@ async function ouvrirMenuAudio(bouton, type) {
   });
   menu.addEventListener('click', (e) => e.stopPropagation());
   document.body.append(menu);
+  vocal.menuOrigine = bouton;
+  bouton.setAttribute('aria-expanded', 'true');
+  menu.querySelector('button, input')?.focus();
   const cadre = bouton.getBoundingClientRect();
   const hauteur = menu.offsetHeight || 220;
   const largeur = menu.offsetWidth || 240;
@@ -1387,6 +1397,9 @@ function fermerMenuVocal({ rendreFocus = false } = {}) {
   vocal.menu?.remove();
   vocal.menu = null;
   vocal.menuOrigine = null;
+  if (origine?.hasAttribute('aria-expanded')) {
+    origine.setAttribute('aria-expanded', 'false');
+  }
   if (rendreFocus && origine?.isConnected) origine.focus();
 }
 
@@ -1874,6 +1887,7 @@ async function ouvrirPartageEcran() {
               title: source.nom,
               'aria-pressed': String(source.id === choix.source),
             },
+            dataset: { cleFocus: `source:${source.id}` },
             enfants: [
               source.vignette
                 ? creerEl('img', { attrs: { src: source.vignette, alt: '' } })
@@ -1884,7 +1898,7 @@ async function ouvrirPartageEcran() {
           bouton.addEventListener('click', () => {
             choix.source = source.id;
             demarrer.disabled = false;
-            remplirGrille();
+            ChatUiShared.garderFocus(grille, remplirGrille);
           });
           return bouton;
         })
@@ -1993,9 +2007,27 @@ async function allerAuSalonVocal() {
   afficherTout();
 }
 
-elVocal.rejoindre?.addEventListener('click', () => {
+function focusPerduVers(element) {
+  const actif = document.activeElement;
+  if (
+    actif &&
+    actif !== document.body &&
+    !actif.disabled &&
+    !actif.closest('[hidden]')
+  ) {
+    return;
+  }
+  element?.focus();
+}
+
+elVocal.rejoindre?.addEventListener('click', async () => {
   const salon = salonActif();
-  if (salon?.vocal) rejoindreVocal(salon);
+  if (!salon?.vocal) return;
+  await rejoindreVocal(salon);
+  if (elVocal.controles.hidden) return;
+  focusPerduVers(
+    [elVocal.micro, elVocal.quitter].find((bouton) => !bouton.disabled)
+  );
 });
 for (const bouton of [
   elVocal.micro,
@@ -2018,7 +2050,14 @@ for (const bouton of [elVocal.ecran, elVocal.barreEcran]) {
   bouton?.addEventListener('click', basculerEcranVocal);
 }
 for (const bouton of [elVocal.quitter, elVocal.barreQuitter]) {
-  bouton?.addEventListener('click', quitterVocal);
+  bouton?.addEventListener('click', async () => {
+    await quitterVocal();
+    focusPerduVers(
+      elVocal.panneau.hidden
+        ? el.salons.querySelector(`[data-cle-focus="salon:${salonActifId}"]`)
+        : elVocal.rejoindre
+    );
+  });
 }
 elVocal.chat?.addEventListener('click', () => {
   vocal.chatOuvert = !vocal.chatOuvert;

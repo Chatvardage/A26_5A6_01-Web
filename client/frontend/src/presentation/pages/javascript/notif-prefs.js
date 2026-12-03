@@ -244,10 +244,6 @@
   }
 
   global.NotifPrefs = {
-    MODE_SYSTEME,
-    MODE_DISCRET,
-    MODE_AUCUNE,
-    MODES,
     obtenirMode,
     definirMode,
     afficheRonds,
@@ -258,7 +254,6 @@
     ajouterNonLu,
     marquerLu,
     totalNonLus,
-    genererIconeBadge,
     appliquerBadge,
     traiterMessageRecu,
   };

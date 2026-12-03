@@ -263,10 +263,13 @@ module.exports = {
   },
 
   async obtenirGroupePrive({ id }) {
-    const groupe = await this.avecPhotoGroupe(
-      await this.appelHttp(`/api/messages/groupes/${encodeURIComponent(id)}`)
+    const brut = await this.appelHttp(
+      `/api/messages/groupes/${encodeURIComponent(id)}`
     );
-    await this.resoudrePseudos(groupe.membres);
+    const [groupe] = await Promise.all([
+      this.avecPhotoGroupe(brut),
+      this.resoudrePseudos(brut.membres),
+    ]);
     return {
       ...groupe,
       personnes: groupe.membres.map((idMembre) => ({

@@ -188,7 +188,7 @@ module.exports = {
     this.verifierReseauConnecte();
     await this.appelHttp('/api/auth/logout-all', { methode: 'POST' });
     this.verifierGenerationSession(generation);
-    await this.deconnexion();
+    await this.deconnexion({ revoquer: false });
   },
 
   async deconnexionAutres() {
@@ -221,8 +221,8 @@ module.exports = {
     }
   },
 
-  async deconnexion() {
-    const refreshToken = this.refreshToken;
+  async deconnexion({ revoquer = true } = {}) {
+    const refreshToken = revoquer ? this.refreshToken : null;
     this.generationSession += 1;
     this.renouvellementEnCours = null;
     this.refreshToken = null;
@@ -371,6 +371,6 @@ module.exports = {
       throw erreur;
     }
     this.verifierGenerationSession(generation);
-    await this.deconnexion();
+    await this.deconnexion({ revoquer: false });
   },
 };

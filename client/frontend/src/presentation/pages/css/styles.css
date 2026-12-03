@@ -3774,8 +3774,7 @@ input[type='search']::-webkit-search-cancel-button:hover {
   color: var(--text-primary);
 }
 
-.vocal-transcrire,
-.vocal-transcription-reessayer {
+.vocal-transcrire {
   flex: 0 0 auto;
   padding: 4px 10px;
   border: 1px solid currentColor;
@@ -3786,7 +3785,8 @@ input[type='search']::-webkit-search-cancel-button:hover {
   font-size: 0.75rem;
 }
 
-.vocal-transcrire:disabled {
+.vocal-transcrire:disabled,
+.vocal-transcrire[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
 }
