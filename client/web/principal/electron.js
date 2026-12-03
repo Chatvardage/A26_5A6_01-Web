@@ -3,7 +3,6 @@
 module.exports = {
   app: {
     getPath: () => '',
-    isPackaged: true,
     on(evenement, rappel) {
       if (evenement !== 'browser-window-focus') return;
       window.addEventListener('focus', () => rappel());

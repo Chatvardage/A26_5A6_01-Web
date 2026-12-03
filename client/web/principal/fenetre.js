@@ -63,7 +63,6 @@ function createWindow(element) {
   });
 
   afficherPageConnexion();
-  return fenetre;
 }
 
 function afficherPageConnexion() {
@@ -128,8 +127,6 @@ exposerCanal('fenetre:fermer', () => undefined);
 exposerCanal('fenetre:est-maximisee', () => false);
 
 module.exports = {
-  PAGE_CONNEXION,
-  RACINE_PAGES,
   couleurFondFenetre,
   createWindow,
   afficherPageConnexion,

@@ -91,6 +91,5 @@ exposerCanal('notifications:set-badge-count', (donnees) => {
 
 module.exports = {
   demanderPermissionNotifications,
-  mettreAJourBadge,
   retirerNotificationMessage,
 };

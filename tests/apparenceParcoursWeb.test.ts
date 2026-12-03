@@ -29,7 +29,6 @@ const MODULES_REMPLACES = [
   'telemetrie-electron',
   'notifications',
   'menu',
-  'reseau',
   'assistant-mcp-canaux',
 ];
 const MODULES_VIDES = ['fs', 'path', 'node:fs', 'node:path', 'node:crypto'];
