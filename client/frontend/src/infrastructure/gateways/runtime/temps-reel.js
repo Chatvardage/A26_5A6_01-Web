@@ -214,6 +214,5 @@ module.exports = {
     );
     if (index !== -1) this.etatsSaisie[index] = etat;
     else this.etatsSaisie.push(etat);
-    this.emettre('saisie', etat);
   },
 };

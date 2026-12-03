@@ -418,10 +418,6 @@ html.dans-superposition #profile-main {
   gap: 10px;
 }
 
-.choice-grid--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .choice-card {
   position: relative;
   display: flex;

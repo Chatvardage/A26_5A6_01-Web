@@ -74,12 +74,4 @@ module.exports = {
     }
     return this.avecFondConversation(cible, resultat);
   },
-
-  async effacerThemeConversation({ type, id }) {
-    const cible = { type, id };
-    const resultat = await this.appelHttp(cheminTheme(cible), {
-      methode: 'DELETE',
-    });
-    return this.avecFondConversation(cible, resultat);
-  },
 };

@@ -191,12 +191,16 @@ module.exports = {
     );
   },
 
-  async construireConversationPrivee(autreUtilisateurId, dernierMessageConnu) {
+  async construireConversationPrivee(
+    autreUtilisateurId,
+    dernierMessageConnu,
+    pseudosResolus = null
+  ) {
     const { messages, finHistorique } =
       await this.obtenirMessagesPriveesAvantParUtilisateur(
         autreUtilisateurId
       ).catch(() => ({ messages: [], finHistorique: false }));
-    await this.resoudrePseudos([autreUtilisateurId]);
+    await (pseudosResolus ?? this.resoudrePseudos([autreUtilisateurId]));
     const autre = this.utilisateursConnus.get(autreUtilisateurId);
     const dernier =
       messages[messages.length - 1] ??
@@ -230,9 +234,10 @@ module.exports = {
     for (const id of this.partenairesDmConnus) {
       if (!partenaireIds.has(id)) partenaireIds.set(id, null);
     }
+    const pseudosResolus = this.resoudrePseudos([...partenaireIds.keys()]);
     const conversations = await Promise.all(
       [...partenaireIds.entries()].map(([id, dernier]) =>
-        this.construireConversationPrivee(id, dernier)
+        this.construireConversationPrivee(id, dernier, pseudosResolus)
       )
     );
     return conversations.sort(

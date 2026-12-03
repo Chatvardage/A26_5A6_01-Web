@@ -87,10 +87,6 @@ async function afficherConversations(options = {}) {
     state.activeConversationId = state.conversations[0].id;
   }
 
-  state.etatsSaisie = await window.electronAPI.obtenirEtatsSaisie(
-    state.activeConversationId
-  );
-
   if (
     state.currentFilter === 'online' &&
     !state.conversations.some(
@@ -147,6 +143,18 @@ async function integrerMessagePrive(message, options = {}) {
   conversation.lastMessage =
     conversation.messages[conversation.messages.length - 1];
   await afficherConversations(options);
+  if (
+    conversation.id === state.activeConversationId &&
+    message.auteurId !== state.currentUserId &&
+    !window.groupesPrivesDm?.estOuvert()
+  ) {
+    ChatUiShared.annoncerMessage({
+      nom:
+        ChatUiShared.nomAffiche(conversation.otherUser) || t('dm.defaultUser'),
+      message,
+      t,
+    });
+  }
 }
 
 const remplacerMessage = LogiqueInterface.remplacerMessage;

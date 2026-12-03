@@ -297,7 +297,7 @@
           type="button"
           title="Notifications"
           aria-label="Paramètres de notifications"
-          aria-haspopup="true"
+          aria-haspopup="dialog"
           aria-expanded="false"
           data-i18n-title="notifications.title"
           data-i18n-aria-label="notifications.settingsAriaLabel"
@@ -320,7 +320,7 @@
           id="notif-menu"
           class="notif-menu"
           hidden
-          role="menu"
+          role="dialog"
           aria-label="Préférences de notification"
           data-i18n-aria-label="notifications.menuAriaLabel"
         >
@@ -559,7 +559,7 @@
         <div id="vocal-audio" hidden></div>
       </section>
 
-      <div id="message-list" aria-live="polite"></div>
+      <div id="message-list"></div>
 
       <div
         id="typing-indicator"
@@ -754,6 +754,7 @@
       </div>
     </dialog>
 
+    <div id="annonce-messages" class="visually-hidden" role="status"></div>
     <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
     <iframe

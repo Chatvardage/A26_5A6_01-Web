@@ -162,6 +162,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     openNewDmBtn.addEventListener('click', () => {
       renderConversationCreationChoices();
       dmDialog.showModal();
+      dmDialogContent?.querySelector('button:not(:disabled)')?.focus();
     });
   }
 
@@ -190,7 +191,9 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   document.addEventListener('click', fermerMenuNotif);
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') fermerMenuNotif();
+    if (event.key !== 'Escape' || notifMenu?.hidden !== false) return;
+    fermerMenuNotif();
+    notifBtn?.focus();
   });
 
   brancherMessagesRecus();

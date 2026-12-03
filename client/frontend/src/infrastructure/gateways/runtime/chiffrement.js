@@ -301,44 +301,46 @@ module.exports = {
     const page = await this.appelHttp(
       avant ? `${chemin}?avant=${encodeURIComponent(avant)}` : chemin
     );
-    await this.resoudrePseudos([
-      ...new Set(page.messages.map((message) => message.senderId)),
+    const [, groupe, clairs] = await Promise.all([
+      this.resoudrePseudos([
+        ...new Set(page.messages.map((message) => message.senderId)),
+      ]),
+      page.groupe ? this.avecPhotoGroupe(page.groupe) : null,
+      Promise.all(
+        page.messages.map((message) => this.dechiffrerBrutDm(message))
+      ),
     ]);
     return {
       ...page,
-      ...(page.groupe
-        ? { groupe: await this.avecPhotoGroupe(page.groupe) }
-        : {}),
-      messages: await Promise.all(
-        page.messages.map(async (message) => {
-          const clair = await this.dechiffrerBrutDm(message);
-          this.indexMessages.set(message.id, { type: 'groupe', groupeId: id });
-          return {
-            id: clair.id,
-            senderId: clair.senderId,
-            content: clair.vocalDureeMs != null ? '[Vocal]' : clair.content,
-            ...(clair.vocalDureeMs != null
-              ? {
-                  vocal: {
-                    dureeMs: clair.vocalDureeMs,
-                    chiffre: message.chiffre === true,
-                  },
-                }
-              : {}),
-            chiffre: message.chiffre === true,
-            createdAt: clair.createdAt,
-            modifie: Boolean(message.modifieLe),
-            illisible: clair.illisible === true,
-            pseudo:
-              clair.senderId === this.utilisateurConnecte?.id
-                ? this.utilisateurConnecte?.pseudo
-                : this.nomLecteur(clair.senderId),
-            avatar: this.profilsPublics.get(clair.senderId)?.avatar ?? null,
-            ...this.reponseDm(message),
-            ...mapperReactions(message),
-          };
-        })
-      ),
+      ...(groupe ? { groupe } : {}),
+      messages: page.messages.map((message, index) => {
+        const clair = clairs[index];
+        this.indexMessages.set(message.id, { type: 'groupe', groupeId: id });
+        return {
+          id: clair.id,
+          senderId: clair.senderId,
+          content: clair.vocalDureeMs != null ? '[Vocal]' : clair.content,
+          ...(clair.vocalDureeMs != null
+            ? {
+                vocal: {
+                  dureeMs: clair.vocalDureeMs,
+                  chiffre: message.chiffre === true,
+                },
+              }
+            : {}),
+          chiffre: message.chiffre === true,
+          createdAt: clair.createdAt,
+          modifie: Boolean(message.modifieLe),
+          illisible: clair.illisible === true,
+          pseudo:
+            clair.senderId === this.utilisateurConnecte?.id
+              ? this.utilisateurConnecte?.pseudo
+              : this.nomLecteur(clair.senderId),
+          avatar: this.profilsPublics.get(clair.senderId)?.avatar ?? null,
+          ...this.reponseDm(message),
+          ...mapperReactions(message),
+        };
+      }),
     };
   },
 

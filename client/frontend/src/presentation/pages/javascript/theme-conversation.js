@@ -255,6 +255,7 @@
     let depart = etatDepuis(null);
     let etat = depart;
     let numero = 0;
+    let demonte = false;
     let occupe = false;
     let photoEnCours = false;
     let mesure = { url: null, taille: null };
@@ -711,7 +712,7 @@
           : t('conversationTheme.saveError');
       } finally {
         occupe = false;
-        await actualiserApercu();
+        if (!demonte) await actualiserApercu();
       }
     });
 
@@ -746,6 +747,7 @@
     }
 
     function demonter() {
+      demonte = true;
       numero += 1;
       retirer(apercu);
       conteneur.replaceChildren();

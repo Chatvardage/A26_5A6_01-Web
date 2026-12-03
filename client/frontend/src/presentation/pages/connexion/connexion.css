@@ -277,32 +277,6 @@ body {
   border: 0;
 }
 
-.login-card-header {
-  display: flex;
-  align-items: baseline;
-
-  gap: 8px;
-
-  margin-bottom: 4px;
-}
-
-.login-card-header span:first-child {
-  font-family: 'Baloo 2', var(--police-ui, sans-serif);
-  font-weight: 700;
-
-  font-size: clamp(15px, 1.1vw, 19px);
-}
-
-.login-card-header span:last-child {
-  font-size: clamp(11px, 0.8vw, 13px);
-
-  color: var(--muted);
-
-  text-transform: uppercase;
-
-  letter-spacing: 1px;
-}
-
 .login-card input {
   background: var(--input-bg);
 

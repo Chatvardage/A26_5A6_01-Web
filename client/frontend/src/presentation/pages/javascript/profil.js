@@ -108,11 +108,34 @@ window.addEventListener('DOMContentLoaded', async () => {
     );
   }
 
-  function afficherMessageChamp(element, texte, genre) {
+  function delierErreur(champ, id) {
+    const restants = (champ.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/)
+      .filter((jeton) => jeton && jeton !== id);
+    if (restants.length) {
+      champ.setAttribute('aria-describedby', restants.join(' '));
+    } else {
+      champ.removeAttribute('aria-describedby');
+    }
+    champ.removeAttribute('aria-invalid');
+    delete champ.dataset.erreur;
+  }
+
+  function afficherMessageChamp(element, texte, genre, champ = null) {
     if (!element) return;
     element.textContent = texte;
     element.hidden = !texte;
     element.dataset.kind = genre;
+    document
+      .querySelectorAll(`[data-erreur="${element.id}"]`)
+      .forEach((lie) => delierErreur(lie, element.id));
+    if (!champ || genre !== 'error' || !texte) return;
+    const jetons = (champ.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/)
+      .filter(Boolean);
+    champ.setAttribute('aria-describedby', [...jetons, element.id].join(' '));
+    champ.setAttribute('aria-invalid', 'true');
+    champ.dataset.erreur = element.id;
   }
 
   async function avecChargement(bouton, action) {
@@ -755,7 +778,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       afficherMessageChamp(
         el.identityMessage,
         t('auth.invalidFormat'),
-        'error'
+        'error',
+        el.pseudoInput
       );
       el.pseudoInput.focus();
       return;
@@ -775,7 +799,12 @@ window.addEventListener('DOMContentLoaded', async () => {
       });
       afficherMessageChamp(el.identityMessage, t('profile.saved'), 'ok');
     } catch (erreur) {
-      afficherMessageChamp(el.identityMessage, messageErreur(erreur), 'error');
+      afficherMessageChamp(
+        el.identityMessage,
+        messageErreur(erreur),
+        'error',
+        el.pseudoInput
+      );
       el.pseudoInput.focus();
     }
     majEtatFormulaireIdentite();
@@ -818,7 +847,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       afficherMessageChamp(
         el.accountMessage,
         t('auth.invalidPassword'),
-        'error'
+        'error',
+        el.newPasswordInput
       );
       el.newPasswordInput.focus();
       return;
@@ -827,7 +857,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       afficherMessageChamp(
         el.accountMessage,
         t('profile.currentPasswordRequiredHint'),
-        'error'
+        'error',
+        el.currentPasswordInput
       );
       el.currentPasswordInput.focus();
       return;
@@ -847,14 +878,15 @@ window.addEventListener('DOMContentLoaded', async () => {
       );
       afficherEntete();
     } catch (erreur) {
-      afficherMessageChamp(
-        el.accountMessage,
-        messageErreurMotDePasse(erreur),
-        'error'
-      );
       const champ = String(erreur?.message ?? '').includes('ERR_HTTP_401')
         ? el.currentPasswordInput
         : el.newPasswordInput;
+      afficherMessageChamp(
+        el.accountMessage,
+        messageErreurMotDePasse(erreur),
+        'error',
+        champ
+      );
       champ.focus();
       champ.select();
     }
@@ -881,7 +913,8 @@ window.addEventListener('DOMContentLoaded', async () => {
     afficherMessageChamp(
       el.deleteMessage,
       t('profile.currentPasswordRequiredHint'),
-      'error'
+      'error',
+      el.deletePasswordInput
     );
     el.deletePasswordInput.focus();
     return false;
@@ -919,7 +952,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         afficherMessageChamp(
           el.deleteMessage,
           messageErreurMotDePasse(erreur),
-          'error'
+          'error',
+          el.deletePasswordInput
         );
         boutonAnnuler.disabled = false;
         boutonConfirmer.disabled = false;
@@ -947,16 +981,18 @@ window.addEventListener('DOMContentLoaded', async () => {
     const agirSurHistorique = async (operation) => {
       boutonSauvegarder.disabled = true;
       boutonRestaurer.disabled = true;
-      messageRecuperation.hidden = true;
+      afficherMessageChamp(messageRecuperation, '', 'ok');
       try {
         await operation();
       } catch (erreur) {
+        const codeRefuse = /RECOVERY_CODE_INVALID|ERR_HTTP_404/.test(
+          String(erreur?.message)
+        );
         afficherMessageChamp(
           messageRecuperation,
-          /RECOVERY_CODE_INVALID|ERR_HTTP_404/.test(String(erreur?.message))
-            ? t('recovery.wrongCode')
-            : t('recovery.failed'),
-          'error'
+          codeRefuse ? t('recovery.wrongCode') : t('recovery.failed'),
+          'error',
+          codeRefuse ? $('recovery-code') : null
         );
       } finally {
         boutonSauvegarder.disabled = false;
@@ -986,7 +1022,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         afficherMessageChamp(
           messageRecuperation,
           t('recovery.codeRequired'),
-          'error'
+          'error',
+          $('recovery-code')
         );
         $('recovery-code').focus();
         return;

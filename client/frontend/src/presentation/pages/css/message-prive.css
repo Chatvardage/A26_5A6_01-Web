@@ -561,12 +561,29 @@ body {
   border-radius: inherit;
 }
 
-.group-conversation-name .conversation-info {
+.conversation-ouvrir {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: -10px -10px -10px 0;
+  padding: 10px 10px 10px 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+:is(.group-conversation-name, .conversation-ouvrir) .conversation-info {
   flex: 1;
 }
 
-.group-conversation-name .username,
-.group-conversation-name .last-message {
+:is(.group-conversation-name, .conversation-ouvrir) .username,
+:is(.group-conversation-name, .conversation-ouvrir) .last-message {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -815,10 +832,6 @@ body {
 
 .member-row .avatar.member-avatar.group-member-avatar::after {
   content: none;
-}
-
-.group-members-manage {
-  margin-top: 14px;
 }
 
 #devices-changed {

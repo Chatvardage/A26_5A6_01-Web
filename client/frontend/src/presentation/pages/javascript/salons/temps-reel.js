@@ -179,6 +179,7 @@ async function integrerMessageSalonRecu(payload) {
     )
   ) {
     await actualiser(optionsAffichage);
+    annoncerMessageSalon(salon, message);
     return;
   }
   salon.messages = LogiqueInterface.ajouterMessage(
@@ -186,7 +187,25 @@ async function integrerMessageSalonRecu(payload) {
     message,
     'date'
   );
-  afficherTout(optionsAffichage);
+  const affiche = salon.id === salonActifId;
+  if (affiche) afficherMessages(optionsAffichage);
+  afficherSalons();
+  mettreAJourBadgeApplication();
+  if (affiche) actualiserIndicateurSaisie();
+  annoncerMessageSalon(salon, message);
+}
+
+function annoncerMessageSalon(salon, message) {
+  if (salon.id !== salonActifId || message.auteurId === utilisateurActuelId) {
+    return;
+  }
+  ChatUiShared.annoncerMessage({
+    nom:
+      ChatUiShared.nomAffiche(utilisateur(message.auteurId)) ||
+      t('channels.system'),
+    message,
+    t,
+  });
 }
 
 function salonContenantMessage(messageId) {
@@ -344,7 +363,18 @@ function ouvrirMenuNotif() {
     caseApercu.checked = NotifPrefs.afficheApercu(utilisateurActuelId);
   elNotifMenu.hidden = false;
   elNotifBtn?.setAttribute('aria-expanded', 'true');
+  elNotifMenu
+    .querySelector('input[name="notif-mode"]:checked, input[name="notif-mode"]')
+    ?.focus();
 }
+
+let choixNotifAuPointeur = false;
+elNotifMenu?.addEventListener('pointerdown', () => {
+  choixNotifAuPointeur = true;
+});
+elNotifMenu?.addEventListener('keydown', () => {
+  choixNotifAuPointeur = false;
+});
 
 elNotifMenu
   ?.querySelector('#notif-apercu')
@@ -367,7 +397,10 @@ elNotifMenu?.querySelectorAll('input[name="notif-mode"]').forEach((radio) => {
   radio.addEventListener('change', async () => {
     const precedent = NotifPrefs.obtenirMode(utilisateurActuelId);
     NotifPrefs.definirMode(utilisateurActuelId, radio.value);
-    fermerMenuNotif();
+    if (choixNotifAuPointeur) {
+      fermerMenuNotif();
+      elNotifBtn?.focus();
+    }
     afficherTout();
     actualiserBadgeMessagesPrives();
     try {
@@ -386,7 +419,9 @@ elNotifMenu?.querySelectorAll('input[name="notif-mode"]').forEach((radio) => {
 
 document.addEventListener('click', fermerMenuNotif);
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') fermerMenuNotif();
+  if (event.key !== 'Escape' || elNotifMenu?.hidden !== false) return;
+  fermerMenuNotif();
+  elNotifBtn?.focus();
 });
 
 let etatsSaisieSalon = [];

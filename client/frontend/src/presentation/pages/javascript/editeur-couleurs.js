@@ -20,12 +20,6 @@
     'texte',
     'self',
   ]);
-  const GROUPES = Object.freeze([
-    { id: 'backgrounds', jetons: ['main', 'rail', 'surface'] },
-    { id: 'texts', jetons: ['texte', 'muted'] },
-    { id: 'states', jetons: ['accent', 'accentStrong', 'self', 'neutral'] },
-    { id: 'titlebar', jetons: ['titlebar'] },
-  ]);
   const TAILLE_MAX_IMPORT = 4096;
   const BASES = ['sombre', 'clair'];
   const FORMAT_COULEUR = /^#[0-9a-f]{6}$/i;
@@ -104,7 +98,6 @@
   global.EditeurCouleurs = Object.freeze({
     JETONS_MODIFIABLES,
     JETONS_SIMPLES,
-    GROUPES,
     TAILLE_MAX_IMPORT,
     etatDepart,
     modifierJeton,

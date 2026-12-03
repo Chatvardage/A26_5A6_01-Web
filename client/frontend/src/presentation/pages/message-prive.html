@@ -213,7 +213,7 @@
           type="button"
           title="Notifications"
           aria-label="Paramètres de notifications"
-          aria-haspopup="true"
+          aria-haspopup="dialog"
           aria-expanded="false"
           data-i18n-title="notifications.title"
           data-i18n-aria-label="notifications.settingsAriaLabel"
@@ -236,7 +236,7 @@
           id="notif-menu"
           class="notif-menu"
           hidden
-          role="menu"
+          role="dialog"
           aria-label="Préférences de notification"
           data-i18n-aria-label="notifications.menuAriaLabel"
         >
@@ -419,7 +419,7 @@
         </button>
       </div>
 
-      <div id="message-list" aria-live="polite"></div>
+      <div id="message-list"></div>
 
       <div
         id="typing-indicator"
@@ -622,7 +622,7 @@
             </button>
           </div>
         </header>
-        <div id="private-group-messages" aria-live="polite"></div>
+        <div id="private-group-messages"></div>
         <p id="private-group-chat-status" role="status"></p>
         <div id="private-group-composer">
           <div
@@ -958,6 +958,7 @@
       </div>
     </dialog>
 
+    <div id="annonce-messages" class="visually-hidden" role="status"></div>
     <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
     <script src="javascript/notif-prefs.js"></script>
