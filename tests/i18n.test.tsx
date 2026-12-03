@@ -102,7 +102,7 @@ describe('langues du site', () => {
     expect(LANGUES).toHaveLength(15);
   });
 
-  it('reprend le choix mémorisé, sinon le navigateur, et résiste à un stockage indisponible', () => {
+  it('reprend le choix mémorisé, sinon le navigateur, même quand le stockage est indisponible', () => {
     const choix = fenetre(['en'], 'en', { getItem: () => 'ja', setItem: () => undefined });
     expect(langueInitiale(choix)).toBe('ja');
     const invalide = fenetre(['en'], 'en', { getItem: () => 'xx', setItem: () => undefined });
@@ -116,7 +116,7 @@ describe('langues du site', () => {
         throw new Error('bloqué');
       },
     });
-    expect(langueInitiale(bloque)).toBe('fr');
+    expect(langueInitiale(bloque)).toBe('en');
     expect(() => memoriserLangue('de', bloque)).not.toThrow();
     memoriserLangue('it');
     expect(localStorage.getItem(CLE_LANGUE)).toBe('it');
