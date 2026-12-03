@@ -9,6 +9,7 @@ const enMemoire = new Map();
 const archivesEnMemoire = new Map();
 const contactsEnMemoire = new Map();
 let baseOuverte = null;
+let coffreActif = true;
 
 function estPaire(valeur) {
   return (
@@ -106,10 +107,15 @@ async function dechiffrer(enveloppe) {
 async function coffreDisponible() {
   try {
     await ouvrirBase();
-    return true;
+    coffreActif = true;
   } catch {
-    return false;
+    coffreActif = false;
   }
+  return coffreActif;
+}
+
+function coffrePersistant() {
+  return coffreActif;
 }
 
 function nomCle(prefixe, idUtilisateur) {
@@ -218,6 +224,7 @@ function oublierClesEnMemoire(idUtilisateur) {
 }
 
 module.exports = {
+  coffrePersistant,
   memoireAppareils,
   creerFabriqueChiffrement,
   oublierClesEnMemoire,

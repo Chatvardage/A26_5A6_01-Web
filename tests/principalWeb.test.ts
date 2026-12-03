@@ -154,6 +154,13 @@ describe('coffre de clés sans IndexedDB', () => {
     oublierClesEnMemoire('ana');
     expect(await memoire.lire('bruno')).toBeNull();
   });
+
+  it('signale des clés gardées en mémoire seulement, pour annoncer une restauration temporaire', async () => {
+    const { memoireAppareils } = exiger('../client/web/principal/coffre-cles.js');
+    await memoireAppareils('ana').lire('bruno');
+    const { safeStorage } = exiger('../client/web/principal/electron.js');
+    expect(safeStorage.isEncryptionAvailable()).toBe(false);
+  });
 });
 
 describe('assistant IA', () => {
