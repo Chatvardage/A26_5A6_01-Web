@@ -213,7 +213,7 @@ main {
   border-radius: var(--radius-lg);
   background: linear-gradient(
     160deg,
-    color-mix(in srgb, var(--accent-start) 14%, var(--bg-panel-alt)),
+    color-mix(in srgb, var(--accent-start) 8%, var(--bg-panel-alt)),
     var(--bg-panel-alt)
   );
   border: 1px solid var(--border);
