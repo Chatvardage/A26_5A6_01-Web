@@ -68,6 +68,22 @@
   cursor: pointer;
 }
 
+.app-titlebar-menu.web-non-lus {
+  position: relative;
+}
+
+.app-titlebar-menu.web-non-lus::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--titlebar-text-strong, #eef5f2);
+  box-shadow: 0 0 0 2px var(--titlebar-bg, #082e2a);
+}
+
 .app-titlebar-menu span {
   display: block;
   height: 2px;
