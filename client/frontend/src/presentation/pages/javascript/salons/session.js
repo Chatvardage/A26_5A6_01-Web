@@ -2,12 +2,52 @@ const controleurVocalSalon = window.AudioMessages.initialiser({
   cible: () => (salonActif()?.peutEcrire ? salonActifId : null),
 });
 let envoiVocalSalon = false;
+const piecesSalon = window.PiecesJointes.initialiserSaisie({
+  cible: () => (salonActif()?.peutEcrire ? salonActifId : null),
+});
+window.PiecesJointes.brancherDepot({
+  zone: document.getElementById('main'),
+  controleur: () => (salonActif()?.peutEcrire ? piecesSalon : null),
+});
+
+function envoyerPiecesSalon(contenu) {
+  const salonId = salonActifId;
+  const auteurId = utilisateurActuelId;
+  const reponse = reponsesEnCoursSalon.get(salonId) ?? null;
+  const message = window.PiecesJointes.creerMessageEnAttente({
+    conversationId: salonId,
+    auteurId,
+    contenu,
+    reponse,
+    pieces: piecesSalon.prendre(),
+  });
+  el.message.value = '';
+  reponsesEnCoursSalon.delete(salonId);
+  actualiserApercuReponseSalon();
+  ajouterMessageEnAttenteSalon(salonId, message);
+  if (etatReseau.statut !== 'connecte') {
+    afficherMessages({ conserverPositionScroll: true });
+    return;
+  }
+  if (timersArretSaisie[salonId]) {
+    clearTimeout(timersArretSaisie[salonId]);
+    delete timersArretSaisie[salonId];
+  }
+  void signalerSaisie(salonId, auteurId, false);
+  void reessayerMessageEnAttenteSalon(message);
+}
 
 el.formulaire.addEventListener('submit', async (event) => {
   event.preventDefault();
   const contenu = el.message.value.trim();
   const vocal = controleurVocalSalon.obtenir();
-  if (!salonActifId || envoiVocalSalon || (!contenu && !vocal)) return;
+  const pieces = piecesSalon.obtenir();
+  if (
+    !salonActifId ||
+    envoiVocalSalon ||
+    (!contenu && !vocal && !pieces.length)
+  )
+    return;
 
   if (vocal) {
     if (vocal.destination !== salonActifId) {
@@ -38,6 +78,11 @@ el.formulaire.addEventListener('submit', async (event) => {
       envoiVocalSalon = false;
       controleurVocalSalon.verrouiller(false);
     }
+    return;
+  }
+
+  if (pieces.length) {
+    envoyerPiecesSalon(contenu);
     return;
   }
 

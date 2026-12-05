@@ -101,6 +101,7 @@ function demarrerPage() {
     etat: Etat & { mainWindow: unknown };
   };
   remplacer(path.join(dossierPrincipal, 'telemetrie-electron.js'), {});
+  remplacer(path.join(dossierPrincipal, 'fichiers.js'), {});
   remplacer(path.join(dossierPrincipal, 'gateway.js'), {
     chatGateway: gateway,
     configurationApi: { baseUrlHttp: 'http://127.0.0.1:23000' },

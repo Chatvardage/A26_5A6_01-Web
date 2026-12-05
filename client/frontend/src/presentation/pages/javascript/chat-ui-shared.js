@@ -652,7 +652,11 @@
       const sauvegarder = async () => {
         if (!reseauConnecte()) return;
         const nouveauContenu = champ.value.trim();
-        if (!nouveauContenu || nouveauContenu === contenuInitial) {
+        const avecFichiers = Boolean(message.fichiers?.length);
+        if (
+          (!nouveauContenu && !avecFichiers) ||
+          nouveauContenu === contenuInitial
+        ) {
           restaurerEdition();
           return;
         }
@@ -669,6 +673,7 @@
             ...(typeof message.chiffreDemande === 'boolean'
               ? { chiffrer: message.chiffreDemande }
               : {}),
+            ...(avecFichiers ? { avecFichiers: true } : {}),
           });
           notifier(t('messages.updated'));
         } catch (erreur) {
@@ -1783,7 +1788,8 @@
       window.LogiqueInterface.texteApercu(
         message.reponseA.extrait,
         t,
-        message.reponseA.vocal
+        message.reponseA.vocal,
+        message.reponseA.fichiers
       ) ?? t('messages.unreadable');
     citation.append(auteur, extrait);
     citation.addEventListener('click', () => surAller(message.reponseA.id));
@@ -1811,8 +1817,12 @@
     const extrait = document.createElement('span');
     extrait.classList.add('reply-preview-extrait');
     extrait.textContent =
-      window.LogiqueInterface.texteApercu(reponse.extrait, t, reponse.vocal) ??
-      '';
+      window.LogiqueInterface.texteApercu(
+        reponse.extrait,
+        t,
+        reponse.vocal,
+        reponse.fichiers
+      ) ?? '';
     const annuler = document.createElement('button');
     annuler.type = 'button';
     annuler.classList.add('reply-preview-annuler');
@@ -2795,7 +2805,8 @@
       : (window.LogiqueInterface.texteApercu(
           message.contenu,
           t,
-          message.vocal
+          message.vocal,
+          message.fichiers
         ) ?? '');
     const ligne = document.createElement('p');
     ligne.textContent = t('messages.announceNew', { nom, texte });

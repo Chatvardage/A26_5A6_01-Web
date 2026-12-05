@@ -368,11 +368,22 @@
     return creerBoutonMenu();
   }
 
+  function ignorerDeposesHorsZone() {
+    for (const type of ['dragover', 'drop']) {
+      window.addEventListener(type, (evenement) => {
+        if (evenement.defaultPrevented || !evenement.dataTransfer?.types.includes('Files')) return;
+        evenement.preventDefault();
+        evenement.dataTransfer.dropEffect = 'none';
+      });
+    }
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     delete window.require;
     delete window.process;
     surveillerActionsTactiles();
     surveillerConfirmations();
+    ignorerDeposesHorsZone();
     for (const liste of document.querySelectorAll('#message-list, #private-group-messages')) {
       garderLeBas(liste);
     }

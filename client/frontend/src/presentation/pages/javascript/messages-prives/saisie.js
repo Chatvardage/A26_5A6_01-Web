@@ -108,6 +108,35 @@ const timersArretSaisieDm = {};
 const saisieSignaleeDmA = {};
 const RENOUVELLEMENT_SAISIE_DM_MS = 5000;
 let controleurVocalDm = null;
+let piecesDm = null;
+
+function envoyerPiecesDm(contenu, chiffrer) {
+  const auteurId = state.currentUserId;
+  const conversationId = state.activeConversationId;
+  const reponse = reponsesEnCoursDm.get(conversationId) ?? null;
+  const message = window.PiecesJointes.creerMessageEnAttente({
+    conversationId,
+    auteurId,
+    contenu,
+    reponse,
+    chiffrer,
+    pieces: piecesDm.prendre(),
+  });
+  messageInput.value = '';
+  reponsesEnCoursDm.delete(conversationId);
+  actualiserApercuReponseDm();
+  ajouterMessageEnAttenteDm(conversationId, message);
+  if (etatReseau.statut !== 'connecte') {
+    void renderActiveConversation({ conserverPositionScroll: true });
+    return;
+  }
+  if (timersArretSaisieDm[conversationId]) {
+    clearTimeout(timersArretSaisieDm[conversationId]);
+    delete timersArretSaisieDm[conversationId];
+  }
+  void signalerSaisie(conversationId, auteurId, false);
+  void reessayerMessageEnAttenteDm(message);
+}
 
 function signalerSaisie(conversationId, utilisateurId, enCours) {
   return window.electronAPI
@@ -160,12 +189,34 @@ function brancherFormulaireMessage() {
         state.activeConversationId,
     });
     controleurVocalDm = controleurVocal;
+    piecesDm = window.PiecesJointes.initialiserSaisie({
+      cible: () =>
+        !conversationBloquee() &&
+        !window.groupesPrivesDm?.estOuvert() &&
+        state.activeConversationId,
+    });
+    window.PiecesJointes.brancherDepot({
+      zone: document.getElementById('main'),
+      controleur: () => {
+        if (window.groupesPrivesDm?.estOuvert()) {
+          return window.groupesPrivesDm.piecesJointes();
+        }
+        return !conversationBloquee() && state.activeConversationId
+          ? piecesDm
+          : null;
+      },
+    });
     let envoiVocal = false;
     messageForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       const content = messageInput.value.trim();
       const vocal = controleurVocal.obtenir();
-      if ((!content && !vocal) || !state.activeConversationId || envoiVocal) {
+      const pieces = piecesDm.obtenir();
+      if (
+        (!content && !vocal && !pieces.length) ||
+        !state.activeConversationId ||
+        envoiVocal
+      ) {
         return;
       }
 
@@ -205,6 +256,10 @@ function brancherFormulaireMessage() {
         return;
       }
       choix?.setAttribute('aria-pressed', 'false');
+      if (pieces.length) {
+        envoyerPiecesDm(content, chiffrer);
+        return;
+      }
       const auteurId = state.currentUserId;
       const conversationId = state.activeConversationId;
       const reponse = reponsesEnCoursDm.get(conversationId) ?? null;

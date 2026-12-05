@@ -379,6 +379,33 @@ describe('adaptation web des pages du client', () => {
     expect(document.querySelector('.message-row')).not.toHaveClass('web-actions-visibles');
   });
 
+  it('n’ouvre pas dans l’onglet un fichier lâché hors de la zone de dépôt', () => {
+    preparerPage('<main id="zone"></main><aside id="ailleurs"></aside>');
+    const zone = document.getElementById('zone')!;
+    zone.addEventListener('dragover', (evenement) => evenement.preventDefault());
+    zone.addEventListener('drop', (evenement) => evenement.preventDefault());
+    const glisser = (cible: Element, type: string, types: string[]) => {
+      const evenement = Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+        dataTransfer: { types, dropEffect: 'copy' },
+      });
+      cible.dispatchEvent(evenement);
+      return evenement;
+    };
+    const ailleurs = document.getElementById('ailleurs')!;
+    for (const type of ['dragover', 'drop']) {
+      const hors = glisser(ailleurs, type, ['Files']);
+      expect(hors.defaultPrevented).toBe(true);
+      expect(hors.dataTransfer.dropEffect).toBe('none');
+      const dedans = glisser(zone, type, ['Files']);
+      expect(dedans.dataTransfer.dropEffect).toBe('copy');
+      const texte = glisser(ailleurs, type, ['text/plain']);
+      expect(texte.defaultPrevented).toBe(false);
+    }
+    const sansDonnees = new Event('drop', { bubbles: true, cancelable: true });
+    ailleurs.dispatchEvent(sansDonnees);
+    expect(sansDonnees.defaultPrevented).toBe(false);
+  });
+
   it('reste en bas de la liste quand le dernier message grandit, sans gêner un saut', async () => {
     preparerPage(
       '<div id="message-list"><div class="message-row" data-message-id="a"></div><div class="message-row" data-message-id="b"><span class="contenu"></span></div></div>',

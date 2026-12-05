@@ -83,6 +83,9 @@
       auteurId: message.auteurId,
       extrait: extraitReponse(message.contenu),
       ...(message.vocal ? { vocal: true } : {}),
+      ...(message.fichiers?.length
+        ? { fichiers: message.fichiers.map(({ type }) => ({ type })) }
+        : {}),
     };
   }
 
@@ -413,8 +416,26 @@
     return parDefaut?.cle ?? null;
   }
 
-  function texteApercu(texte, t, vocal) {
-    return vocal ? t('audio.message') : texte;
+  const TYPES_IMAGES_APERCU = [
+    'image/png',
+    'image/jpeg',
+    'image/gif',
+    'image/webp',
+  ];
+
+  function etiquetteFichiers(fichiers, t) {
+    const nombre = Array.isArray(fichiers) ? fichiers.length : 0;
+    if (!nombre) return null;
+    if (nombre > 1) return t('attachments.previewFiles', { count: nombre });
+    return TYPES_IMAGES_APERCU.includes(fichiers[0]?.type)
+      ? t('attachments.previewImage')
+      : t('attachments.previewFile');
+  }
+
+  function texteApercu(texte, t, vocal, fichiers) {
+    if (vocal) return t('audio.message');
+    if (typeof texte === 'string' && texte.trim()) return texte;
+    return etiquetteFichiers(fichiers, t) ?? texte;
   }
 
   function cleContenuMessage(message) {
@@ -765,6 +786,7 @@
     MESSAGE_BIENVENUE_ID,
     cleNomSalon,
     cleContenuMessage,
+    etiquetteFichiers,
     texteApercu,
     LONGUEUR_MIN_RECHERCHE,
     LONGUEUR_MAX_RECHERCHE,

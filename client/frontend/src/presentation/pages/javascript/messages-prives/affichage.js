@@ -36,7 +36,8 @@ function rendreListeConversations() {
       : (LogiqueInterface.texteApercu(
           conversation.lastMessage?.contenu,
           t,
-          conversation.lastMessage?.vocal
+          conversation.lastMessage?.vocal,
+          conversation.lastMessage?.fichiers
         ) ?? t('dm.noMessage'));
     const statusLabel = otherUser?.present ? t('dm.online') : t('dm.offline');
     const subtitle = conversation.lastMessage ? lastMessage : statusLabel;
@@ -516,6 +517,9 @@ function rendreConversationActive(options) {
 
     const text = document.createElement('p');
     text.classList.add('text');
+    const pieces = message.vocal
+      ? null
+      : window.PiecesJointes.creerPieces(message, { notifier, messageErreur });
     if (message.vocal && !message.illisible) {
       text.appendChild(
         window.AudioMessages.creerLecteur(message, t, notifier, messageErreur)
@@ -525,6 +529,7 @@ function rendreConversationActive(options) {
         text,
         message.illisible ? t('messages.unreadable') : message.contenu
       );
+      text.hidden = Boolean(pieces) && !message.contenu;
     }
 
     meta.append(authorEl, timeEl);
@@ -557,7 +562,9 @@ function rendreConversationActive(options) {
     });
     body.append(meta);
     if (citation) body.appendChild(citation);
-    body.appendChild(text);
+    body.appendChild(
+      pieces ? window.PiecesJointes.envelopper(pieces, text) : text
+    );
     const barreReactions = ChatUiShared.creerBarreReactions({
       message,
       t,
@@ -660,6 +667,9 @@ function creerActionsMessage(message, texteEl) {
 }
 
 function creerActionsMessageNonLivre(message) {
+  if (message.piecesLocales && messagesEnAttenteEnCoursDm.has(message.id)) {
+    return window.PiecesJointes.creerProgression(message);
+  }
   return ChatUiShared.creerActionsMessageNonLivre({
     message,
     t,

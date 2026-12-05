@@ -72,23 +72,32 @@ async function reessayerMessageEnAttenteDm(message) {
 
   let envoye;
   try {
-    envoye = await window.electronAPI.envoyerMessagePrive({
-      conversationId: message.conversationId,
-      contenu: message.contenu,
-      utilisateurId: message.auteurId,
-      reponseAId: message.reponseA?.id,
-      chiffrer: message.chiffrer,
-    });
+    envoye = message.piecesLocales
+      ? await window.PiecesJointes.envoyer({
+          type: 'dm',
+          cibleId: message.conversationId,
+          message,
+        })
+      : await window.electronAPI.envoyerMessagePrive({
+          conversationId: message.conversationId,
+          contenu: message.contenu,
+          utilisateurId: message.auteurId,
+          reponseAId: message.reponseA?.id,
+          chiffrer: message.chiffrer,
+        });
   } catch (erreur) {
-    if (LogiqueInterface.estErreurCiteInvalide(erreur)) {
-      messagesEnAttenteDm.set(
-        message.conversationId,
-        LogiqueInterface.retirerReponseDuMessage(
-          messagesEnAttenteDm.get(message.conversationId),
-          message.id
-        )
-      );
-    }
+    const liste = messagesEnAttenteDm.get(message.conversationId) ?? [];
+    const sansReponse = LogiqueInterface.estErreurCiteInvalide(erreur)
+      ? LogiqueInterface.retirerReponseDuMessage(liste, message.id)
+      : liste;
+    messagesEnAttenteDm.set(
+      message.conversationId,
+      sansReponse.map((enAttente) =>
+        enAttente.id === message.id && enAttente.piecesLocales
+          ? { ...enAttente, raison: messageErreur(erreur) }
+          : enAttente
+      )
+    );
     messagesEnAttenteEnCoursDm.delete(message.id);
     notifier(messageErreur(erreur), true);
     void renderActiveConversation({ conserverPositionScroll: true });
@@ -97,6 +106,9 @@ async function reessayerMessageEnAttenteDm(message) {
 
   retirerMessageEnAttenteDm(message.conversationId, message.id);
   messagesEnAttenteEnCoursDm.delete(message.id);
+  if (message.piecesLocales) {
+    window.PiecesJointes.adopter(message.piecesLocales, envoye.fichiers);
+  }
   try {
     await integrerMessagePrive(envoye);
   } catch (erreur) {
@@ -107,6 +119,7 @@ async function reessayerMessageEnAttenteDm(message) {
 
 function supprimerMessageEnAttenteDm(message) {
   if (messagesEnAttenteEnCoursDm.has(message.id)) return;
+  window.PiecesJointes.liberer(message.piecesLocales);
   retirerMessageEnAttenteDm(message.conversationId, message.id);
   void renderActiveConversation({ conserverPositionScroll: true });
 }

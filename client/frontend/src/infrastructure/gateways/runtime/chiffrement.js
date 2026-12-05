@@ -84,6 +84,7 @@ module.exports = {
     this.chiffrementCourant = null;
     this.textesDm.clear();
     this.secretsVocaux.clear();
+    this.secretsFichiers.clear();
   },
 
   memoriserTexteDm(id, texte) {
@@ -98,10 +99,16 @@ module.exports = {
     if (brut?.chiffre !== true) return brut;
     if (brut.vocalDureeMs != null) {
       this.memoriserSecretVocal(brut.id, contenu);
-    } else {
-      this.memoriserTexteDm(brut.id, contenu);
+      return { ...brut, content: contenu };
     }
-    return { ...brut, content: contenu };
+    const ouvert = this.ouvrirFichiersChiffres(brut, contenu);
+    const texte = ouvert ? ouvert.texte : contenu;
+    this.memoriserTexteDm(brut.id, texte);
+    return {
+      ...brut,
+      content: texte,
+      ...(ouvert ? { fichiers: ouvert.fichiers } : {}),
+    };
   },
 
   extraitReponseDm(reference) {
@@ -173,6 +180,7 @@ module.exports = {
       throw new Error('RECOVERY_SESSION_REQUIRED');
     this.textesDm.clear();
     this.secretsVocaux.clear();
+    this.secretsFichiers.clear();
     return { persistant: Boolean(coffreJeton()) };
   },
 
@@ -342,6 +350,7 @@ module.exports = {
           avatar: this.profilsPublics.get(clair.senderId)?.avatar ?? null,
           ...this.reponseDm(message),
           ...mapperReactions(message),
+          ...this.mapperFichiers(clair),
         };
       }),
     };
@@ -401,15 +410,26 @@ module.exports = {
           })
           .catch(() => null)
       : null;
-    if (texte === null) {
+    const ouvert =
+      texte !== null && brut.vocalDureeMs == null
+        ? this.ouvrirFichiersChiffres(brut, texte)
+        : null;
+    if (texte === null || ouvert === false) {
       return { ...brut, content: '', chiffre: false, illisible: true };
     }
     if (brut.vocalDureeMs != null) {
       this.memoriserSecretVocal(brut.id, texte);
-    } else {
-      this.memoriserTexteDm(brut.id, texte);
+      return { ...brut, content: texte, chiffre: false, dechiffre: true };
     }
-    return { ...brut, content: texte, chiffre: false, dechiffre: true };
+    const clair = ouvert ? ouvert.texte : texte;
+    this.memoriserTexteDm(brut.id, clair);
+    return {
+      ...brut,
+      content: clair,
+      chiffre: false,
+      dechiffre: true,
+      ...(ouvert ? { fichiers: ouvert.fichiers } : {}),
+    };
   },
 
   avecBrutDmClair(brut, suite) {
