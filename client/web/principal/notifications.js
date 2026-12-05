@@ -42,6 +42,7 @@ function showMessageNotification(message) {
       type,
       conversationId,
       contenu: body,
+      apercuMasque: Boolean(message?.apercuMasque),
     });
     return true;
   }
