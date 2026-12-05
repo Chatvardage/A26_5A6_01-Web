@@ -10,6 +10,7 @@ describe('processus principal web', () => {
     const securite = exiger('../client/web/principal/securite.js');
     securite.exposerCanal('essai:doubler', ({ n }: { n: number }) => n * 2);
     expect(await securite.invoquer('essai:doubler', { n: 4 })).toBe(8);
+    sessionStorage.setItem('chatvardage:rechargement-version', 'essai:inconnu');
     await expect(securite.invoquer('essai:inconnu')).rejects.toThrow('Canal inconnu');
 
     const recus: unknown[] = [];
@@ -21,6 +22,25 @@ describe('processus principal web', () => {
     securite.oublierEcouteurs();
     securite.envoyer('essai:evenement', 3);
     expect(recus).toEqual([1]);
+  });
+
+  it('recharge l’onglet une seule fois quand une page appelle un canal que cet onglet ne connaît pas', () => {
+    const { doitRecharger } = exiger('../client/web/principal/securite.js');
+    const valeurs = new Map<string, string>();
+    const stockage = {
+      getItem: (cle: string) => valeurs.get(cle) ?? null,
+      setItem: (cle: string, valeur: string) => void valeurs.set(cle, valeur),
+    };
+    expect(doitRecharger('messages:nouveau-canal', stockage)).toBe(true);
+    expect(doitRecharger('messages:nouveau-canal', stockage)).toBe(false);
+    expect(doitRecharger('messages:autre-canal', stockage)).toBe(true);
+    expect(
+      doitRecharger('x', {
+        getItem: () => {
+          throw new Error('stockage bloqué');
+        },
+      }),
+    ).toBe(false);
   });
 
   it('copie les données reçues des pages', async () => {
