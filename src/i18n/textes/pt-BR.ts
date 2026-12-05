@@ -61,30 +61,30 @@ const ptBR: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'Baixe o arquivo APK nesta página.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       'Abra o arquivo baixado. Se o Android pedir, permita que o seu navegador instale apps de fontes desconhecidas (Configurações > Apps > Acesso especial a apps > Instalar apps desconhecidos).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Se o Play Protect mostrar um aviso, escolha “Mais detalhes” e depois “Instalar mesmo assim”.',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       'Confirme a instalação, abra o Chatvardage e entre na sua conta.',
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       'Este APK é distribuído fora da Play Store: o Play Protect pode mostrar um aviso durante a instalação.',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       'As atualizações não são automáticas: volte a esta página para obter uma nova versão.',
-    "Télécharger l'installateur (.exe).": 'Baixe o instalador (.exe).',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': 'Baixe o instalador (.exe).',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       'Clique duas vezes no arquivo e siga o assistente de instalação.',
     'Lancer Chatvardage depuis le menu Démarrer.': 'Abra o Chatvardage pelo menu Iniciar.',
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       'Se o instalador não for assinado, o Windows SmartScreen pode mostrar “O Windows protegeu o computador”: clique em “Mais informações” e depois em “Executar assim mesmo”.',
-    "Télécharger l'image disque (.dmg).": 'Baixe a imagem de disco (.dmg).',
+    'Télécharger l’image disque (.dmg).': 'Baixe a imagem de disco (.dmg).',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       'Abra o arquivo e arraste o Chatvardage para a pasta Aplicativos.',
     'Lancer Chatvardage depuis le dossier Applications.':
       'Abra o Chatvardage pela pasta Aplicativos.',
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       'Se o app não for notarizado, o Gatekeeper bloqueia a primeira abertura: clique com o botão direito no app, escolha “Abrir” e confirme em “Abrir”. Outra opção: Ajustes do Sistema > Privacidade e Segurança > “Abrir Mesmo Assim”.',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       'Esta build arm64 exige um Mac com Apple Silicon (chip M). Nenhuma build para Mac Intel é distribuída.',
     'Télécharger le fichier AppImage.': 'Baixe o arquivo AppImage.',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -92,17 +92,17 @@ const ptBR: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': 'Execute-o: ./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       'Algumas distribuições exigem FUSE para executar um AppImage (pacote libfuse2 no Ubuntu 22.04 ou mais recente).',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       'O Chatvardage não pode ser instalado diretamente a partir de um arquivo no iPhone e no iPad: será preciso usar a App Store ou o TestFlight.',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       'Para o TestFlight: instale o app TestFlight pela App Store.',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       'Depois abra o link de convite do Chatvardage no seu dispositivo e toque em “Aceitar” e “Instalar” no TestFlight.',
-    "Aucune version iOS n'est publiée pour le moment.":
+    'Aucune version iOS n’est publiée pour le moment.':
       'Nenhuma versão para iOS foi publicada até o momento.',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'Uma versão de teste do TestFlight expira após 90 dias: será preciso atualizá-la pelo TestFlight.',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       'Verifique a arquitetura (Apple Silicon ou Intel) indicada no cartão antes de baixar.',
   },
   guide: {

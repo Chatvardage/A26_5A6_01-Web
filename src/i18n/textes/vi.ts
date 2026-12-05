@@ -59,29 +59,29 @@ const vi: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'Tải tệp APK từ trang này.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       'Mở tệp đã tải. Nếu Android yêu cầu, hãy cho phép trình duyệt của bạn cài đặt từ nguồn không xác định (Cài đặt > Ứng dụng > Quyền truy cập đặc biệt > Cài đặt ứng dụng không rõ nguồn gốc).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Nếu Play Protect hiện cảnh báo, hãy chọn “Thông tin chi tiết khác” rồi “Vẫn cài đặt”.',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       'Xác nhận cài đặt, rồi mở Chatvardage và đăng nhập.',
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       'APK này được phát hành ngoài Play Store: Play Protect có thể hiện cảnh báo khi cài đặt.',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       'Ứng dụng không tự động cập nhật: hãy quay lại trang này để tải phiên bản mới.',
-    "Télécharger l'installateur (.exe).": 'Tải trình cài đặt (.exe).',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': 'Tải trình cài đặt (.exe).',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       'Nhấp đúp vào tệp và làm theo trình hướng dẫn cài đặt.',
     'Lancer Chatvardage depuis le menu Démarrer.': 'Mở Chatvardage từ menu Start.',
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       'Nếu trình cài đặt chưa được ký, Windows SmartScreen có thể hiện “Windows đã bảo vệ PC của bạn”: nhấp vào “Thêm thông tin” rồi “Vẫn chạy”.',
-    "Télécharger l'image disque (.dmg).": 'Tải tệp ảnh đĩa (.dmg).',
+    'Télécharger l’image disque (.dmg).': 'Tải tệp ảnh đĩa (.dmg).',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       'Mở tệp và kéo Chatvardage vào thư mục Ứng dụng.',
     'Lancer Chatvardage depuis le dossier Applications.': 'Mở Chatvardage từ thư mục Ứng dụng.',
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       'Nếu ứng dụng chưa được công chứng, Gatekeeper sẽ chặn lần mở đầu tiên: nhấp chuột phải vào ứng dụng, chọn “Mở”, rồi xác nhận “Mở”. Cách khác: Cài đặt hệ thống > Quyền riêng tư & Bảo mật > “Vẫn mở”.',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       'Bản dựng arm64 này yêu cầu máy Mac dùng Apple Silicon (chip M). Không có bản dựng nào cho máy Mac dùng chip Intel.',
     'Télécharger le fichier AppImage.': 'Tải tệp AppImage.',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -89,16 +89,16 @@ const vi: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': 'Chạy tệp: ./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       'Một số bản phân phối cần FUSE để chạy AppImage (gói libfuse2 trên Ubuntu 22.04 trở lên).',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       'Trên iPhone và iPad, không thể cài Chatvardage trực tiếp từ tệp: bạn sẽ cần dùng App Store hoặc TestFlight.',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       'Với TestFlight: cài ứng dụng TestFlight từ App Store.',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       'Sau đó mở liên kết mời tham gia Chatvardage trên thiết bị của bạn, rồi chạm vào “Chấp nhận” và “Cài đặt” trong TestFlight.',
-    "Aucune version iOS n'est publiée pour le moment.": 'Hiện chưa phát hành phiên bản iOS nào.',
+    'Aucune version iOS n’est publiée pour le moment.': 'Hiện chưa phát hành phiên bản iOS nào.',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'Bản thử nghiệm TestFlight hết hạn sau 90 ngày: bạn sẽ cần cập nhật bản này qua TestFlight.',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       'Kiểm tra kiến trúc (Apple Silicon hoặc Intel) ghi trên thẻ trước khi tải.',
   },
   guide: {

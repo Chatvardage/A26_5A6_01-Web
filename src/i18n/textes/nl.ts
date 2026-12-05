@@ -61,30 +61,30 @@ const nl: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'Download het APK-bestand via deze pagina.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       'Open het gedownloade bestand. Als Android erom vraagt, sta dan installatie uit onbekende bronnen toe voor je browser (Instellingen > Apps > Speciale app-toegang > Onbekende apps installeren).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Als Play Protect een waarschuwing toont, kies dan “Meer details” en daarna “Toch installeren”.',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       'Bevestig de installatie, open daarna Chatvardage en log in.',
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       'Deze APK wordt buiten de Play Store verspreid: Play Protect kan tijdens de installatie een waarschuwing tonen.',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       'Updates gaan niet automatisch: kom terug naar deze pagina voor een nieuwe versie.',
-    "Télécharger l'installateur (.exe).": 'Download het installatieprogramma (.exe).',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': 'Download het installatieprogramma (.exe).',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       'Dubbelklik op het bestand en volg de installatiewizard.',
     'Lancer Chatvardage depuis le menu Démarrer.': 'Start Chatvardage via het menu Start.',
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       'Als het installatieprogramma niet ondertekend is, kan Windows SmartScreen “Uw pc is door Windows beveiligd” tonen: klik op “Meer informatie” en daarna op “Toch uitvoeren”.',
-    "Télécharger l'image disque (.dmg).": 'Download de schijfkopie (.dmg).',
+    'Télécharger l’image disque (.dmg).': 'Download de schijfkopie (.dmg).',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       'Open het bestand en sleep Chatvardage naar de map Programma’s.',
     'Lancer Chatvardage depuis le dossier Applications.':
       'Start Chatvardage vanuit de map Programma’s.',
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       'Als de app niet genotariseerd is, blokkeert Gatekeeper de eerste start: klik met de rechtermuisknop op de app, kies “Open” en bevestig met “Open”. Andere mogelijkheid: Systeeminstellingen > Privacy en beveiliging > “Open toch”.',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       'Deze arm64-build vereist een Mac met Apple Silicon (M-chip). Er wordt geen build voor Intel-Macs verspreid.',
     'Télécharger le fichier AppImage.': 'Download het AppImage-bestand.',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -92,17 +92,17 @@ const nl: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': 'Start het: ./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       'Sommige distributies hebben FUSE nodig om een AppImage uit te voeren (pakket libfuse2 op Ubuntu 22.04 en nieuwer).',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       'Chatvardage kan op iPhone en iPad niet rechtstreeks vanuit een bestand worden geïnstalleerd: dat gaat via de App Store of via TestFlight.',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       'Voor TestFlight: installeer de TestFlight-app uit de App Store.',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       'Open daarna de Chatvardage-uitnodigingslink op je apparaat en tik in TestFlight op “Accepteer” en “Installeer”.',
-    "Aucune version iOS n'est publiée pour le moment.":
+    'Aucune version iOS n’est publiée pour le moment.':
       'Er is op dit moment geen iOS-versie gepubliceerd.',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'Een TestFlight-testversie verloopt na 90 dagen: je moet hem dan bijwerken via TestFlight.',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       'Controleer vóór het downloaden de architectuur (Apple Silicon of Intel) die op de kaart staat.',
   },
   guide: {

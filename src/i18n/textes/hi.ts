@@ -58,30 +58,30 @@ const hi: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'इस पेज से APK फ़ाइल डाउनलोड करो।',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       'डाउनलोड की गई फ़ाइल खोलो। अगर Android पूछे, तो अपने ब्राउज़र को अनजान स्रोतों से इंस्टॉल करने की अनुमति दो (सेटिंग > ऐप्लिकेशन > खास ऐक्सेस > अनजान ऐप्लिकेशन इंस्टॉल करें)।',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'अगर Play Protect कोई चेतावनी दिखाए, तो “ज़्यादा जानकारी” और फिर “फिर भी इंस्टॉल करें” चुनो।',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       'इंस्टॉल करने की पुष्टि करो, फिर Chatvardage खोलकर लॉग इन करो।',
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       'यह APK Play Store से बाहर दिया जाता है: इंस्टॉल करते समय Play Protect चेतावनी दिखा सकता है।',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       'अपडेट अपने आप नहीं होते: नया वर्शन पाने के लिए इस पेज पर वापस आओ।',
-    "Télécharger l'installateur (.exe).": 'इंस्टॉलर (.exe) डाउनलोड करो।',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': 'इंस्टॉलर (.exe) डाउनलोड करो।',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       'फ़ाइल पर डबल-क्लिक करो और इंस्टॉलेशन विज़ार्ड के निर्देशों का पालन करो।',
     'Lancer Chatvardage depuis le menu Démarrer.': 'स्टार्ट मेन्यू से Chatvardage शुरू करो।',
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       'अगर इंस्टॉलर साइन नहीं किया गया है, तो Windows SmartScreen “Windows ने आपके PC की सुरक्षा की” दिखा सकता है: “अधिक जानकारी” पर क्लिक करो, फिर “फिर भी चलाएँ” पर।',
-    "Télécharger l'image disque (.dmg).": 'डिस्क इमेज (.dmg) डाउनलोड करो।',
+    'Télécharger l’image disque (.dmg).': 'डिस्क इमेज (.dmg) डाउनलोड करो।',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       'फ़ाइल खोलो और Chatvardage को Applications फ़ोल्डर में खींचकर छोड़ दो।',
     'Lancer Chatvardage depuis le dossier Applications.':
       'Applications फ़ोल्डर से Chatvardage शुरू करो।',
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       'अगर ऐप नोटराइज़ नहीं किया गया है, तो Gatekeeper पहली बार खुलने से रोकता है: ऐप पर राइट-क्लिक करो, “खोलें” चुनो, फिर “खोलें” से पुष्टि करो। दूसरा तरीका: सिस्टम सेटिंग्ज़ > गोपनीयता और सुरक्षा > “फिर भी खोलें”।',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       'यह arm64 बिल्ड Apple Silicon (M चिप) वाला Mac माँगता है। Intel Mac के लिए कोई बिल्ड नहीं दिया जाता।',
     'Télécharger le fichier AppImage.': 'AppImage फ़ाइल डाउनलोड करो।',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -89,16 +89,16 @@ const hi: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': 'इसे चलाओ: ./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       'कुछ डिस्ट्रीब्यूशन में AppImage चलाने के लिए FUSE ज़रूरी है (Ubuntu 22.04 और उसके बाद के वर्शन पर libfuse2 पैकेज)।',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       'iPhone और iPad पर Chatvardage किसी फ़ाइल से सीधे इंस्टॉल नहीं होता: इसके लिए App Store या TestFlight से होकर जाना होगा।',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       'TestFlight के लिए: App Store से TestFlight ऐप इंस्टॉल करो।',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       'फिर अपने डिवाइस पर Chatvardage का न्योता लिंक खोलो, और TestFlight में “स्वीकार करें” और “इंस्टॉल करें” पर टैप करो।',
-    "Aucune version iOS n'est publiée pour le moment.": 'अभी कोई iOS वर्शन जारी नहीं किया गया है।',
+    'Aucune version iOS n’est publiée pour le moment.': 'अभी कोई iOS वर्शन जारी नहीं किया गया है।',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'TestFlight का टेस्ट वर्शन 90 दिनों बाद खत्म हो जाता है: इसे TestFlight से अपडेट करना होगा।',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       'डाउनलोड करने से पहले कार्ड पर दिया गया आर्किटेक्चर (Apple Silicon या Intel) जाँच लो।',
   },
   guide: {
