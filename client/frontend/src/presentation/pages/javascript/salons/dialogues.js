@@ -3,9 +3,12 @@ let cleFocusEnAttente = null;
 
 function restaurerFocusEnAttente() {
   if (!cleFocusEnAttente) return;
-  const cible = [
+  const candidats = [
     ...el.contenuDialogue.querySelectorAll('[data-cle-focus]'),
-  ].find((element) => element.dataset.cleFocus === cleFocusEnAttente);
+  ];
+  const cible =
+    candidats.find((e) => e.dataset.cleFocus === cleFocusEnAttente) ??
+    candidats.find((e) => e.dataset.cleRepli === cleFocusEnAttente);
   if (!cible) return;
   cleFocusEnAttente = null;
   cible.focus();
@@ -15,8 +18,9 @@ el.dialogue.addEventListener('close', () => {
   cleFocusEnAttente = null;
 });
 
-function avecCleFocus(bouton, cle) {
+function avecCleFocus(bouton, cle, repli) {
   bouton.dataset.cleFocus = cle;
+  if (repli) bouton.dataset.cleRepli = repli;
   return bouton;
 }
 
@@ -280,12 +284,6 @@ el.creerRail.addEventListener('click', () => {
   recherche.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') event.preventDefault();
   });
-  champNom.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      creer.click();
-    }
-  });
 
   ouvrirDialogue(t('servers.addTitle'), [
     creerEl('p', {
@@ -404,6 +402,7 @@ el.invitations.addEventListener('click', () => {
         texte: t('channels.noInvitationsPending'),
       })
     );
+    el.dialogue.dataset.invitations = 'oui';
     return;
   }
 
@@ -440,6 +439,7 @@ el.invitations.addEventListener('click', () => {
   });
 
   ouvrirDialogue(t('channels.myInvitations'), liste);
+  el.dialogue.dataset.invitations = 'oui';
 });
 
 function repondreInvitation(serveurId, accepter) {
@@ -1321,7 +1321,8 @@ function ouvrirGestionRoles(serveurInitial) {
             nommer(
               avecCleFocus(
                 creerBouton('↑', 'member-action', () => deplacer(r.id, 1)),
-                `monter:${r.id}`
+                `monter:${r.id}`,
+                `descendre:${r.id}`
               ),
               'servers.moveRoleUp'
             )
@@ -1332,7 +1333,8 @@ function ouvrirGestionRoles(serveurInitial) {
             nommer(
               avecCleFocus(
                 creerBouton('↓', 'member-action', () => deplacer(r.id, -1)),
-                `descendre:${r.id}`
+                `descendre:${r.id}`,
+                `monter:${r.id}`
               ),
               'servers.moveRoleDown'
             )

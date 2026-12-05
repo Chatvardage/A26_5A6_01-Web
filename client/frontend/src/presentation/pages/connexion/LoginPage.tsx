@@ -106,7 +106,7 @@ export function LoginPage({
     <div className="screen-login">
       <SelecteurLangue langue={langue} changerLangue={changerLangue} />
 
-      <div className="login-brand">Chatvardage</div>
+      <h1 className="login-brand">Chatvardage</h1>
       <form className="login-card" onSubmit={handleSubmit} noValidate>
         <img
           className="login-mascot"

@@ -98,6 +98,7 @@
 
   const RAISONS_CONNEXION = {
     identifiants: 'assistantMcp.passwordRequired',
+    motDePasse: 'profile.currentPasswordIncorrect',
     lancement: 'assistantMcp.launchFailed',
   };
 
@@ -123,7 +124,7 @@
         RAISONS_CONNEXION[resultat?.raison] ?? 'assistantMcp.connectFailed',
         'error',
         resultat?.raison === 'refus' ? resultat.detail : '',
-        resultat?.raison === 'refus' || resultat?.raison === 'identifiants'
+        ['refus', 'identifiants', 'motDePasse'].includes(resultat?.raison)
       );
     });
   });
