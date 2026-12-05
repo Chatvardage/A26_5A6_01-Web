@@ -15,6 +15,86 @@ const {
 } = require('./runtime/jeton');
 const { obtenirConfiguration } = require('../config/ConfigurationApi.js');
 
+function corpsRequete(corps, multipart) {
+  if (multipart) return { entetes: {}, corps };
+  return {
+    entetes: { 'Content-Type': 'application/json' },
+    corps: corps === undefined ? undefined : JSON.stringify(corps),
+  };
+}
+
+function entete(texte) {
+  return String(texte).replace(/["\r\n]/g, '_');
+}
+
+function partiesMultipart(formulaire, frontiere) {
+  const encodeur = new TextEncoder();
+  const parties = [];
+  for (const [nom, valeur] of formulaire.entries()) {
+    const fichier = typeof valeur !== 'string';
+    parties.push(
+      encodeur.encode(
+        `--${frontiere}\r\nContent-Disposition: form-data; name="${entete(nom)}"${
+          fichier
+            ? `; filename="${entete(valeur.name)}"\r\nContent-Type: ${entete(valeur.type || 'application/octet-stream')}`
+            : ''
+        }\r\n\r\n`
+      ),
+      fichier ? valeur : encodeur.encode(valeur),
+      encodeur.encode('\r\n')
+    );
+  }
+  parties.push(encodeur.encode(`--${frontiere}--\r\n`));
+  return parties;
+}
+
+function corpsAvecProgression(formulaire, progression) {
+  const frontiere = `----chatvardage-${crypto.randomUUID()}`;
+  const parties = partiesMultipart(formulaire, frontiere);
+  const total = parties.reduce(
+    (somme, partie) => somme + (partie.byteLength ?? partie.size),
+    0
+  );
+  let envoyes = 0;
+  let lecteur = null;
+  const transmettre = (controleur, morceau) => {
+    envoyes += morceau.byteLength;
+    controleur.enqueue(morceau);
+    progression(envoyes, total);
+  };
+  return {
+    entetes: {
+      'Content-Type': `multipart/form-data; boundary=${frontiere}`,
+      'Content-Length': String(total),
+    },
+    flux: true,
+    corps: new ReadableStream({
+      async pull(controleur) {
+        for (;;) {
+          if (lecteur) {
+            const { done, value } = await lecteur.read();
+            if (!done) {
+              transmettre(controleur, value);
+              return;
+            }
+            lecteur = null;
+          }
+          const partie = parties.shift();
+          if (!partie) {
+            controleur.close();
+            return;
+          }
+          if (partie instanceof Uint8Array) {
+            transmettre(controleur, partie);
+            return;
+          }
+          lecteur = partie.stream().getReader();
+        }
+      },
+    }),
+  };
+}
+
 class RealGatewayRuntime {
   constructor(config = obtenirConfiguration(), options = {}) {
     this.baseUrlHttp = config.baseUrlHttp;
@@ -80,6 +160,8 @@ class RealGatewayRuntime {
     this.chiffrementCourant = null;
     this.textesDm = new Map();
     this.secretsVocaux = new Map();
+    this.secretsFichiers = new Map();
+    this.lecturesFichiers = new Map();
   }
 
   on(type, ecouteur) {
@@ -110,6 +192,7 @@ class RealGatewayRuntime {
       multipart = false,
       binaire = false,
       delaiMs = 10_000,
+      progression,
     } = {},
     reessayer = true
   ) {
@@ -117,18 +200,18 @@ class RealGatewayRuntime {
     const jeton = this.jeton;
     let reponse;
     try {
+      const requete =
+        multipart && progression
+          ? corpsAvecProgression(corps, progression)
+          : corpsRequete(corps, multipart);
       reponse = await fetch(`${this.baseUrlHttp}${chemin}`, {
         method: methode,
         headers: {
-          ...(multipart ? {} : { 'Content-Type': 'application/json' }),
+          ...requete.entetes,
           ...(this.jeton ? { Authorization: `Bearer ${this.jeton}` } : {}),
         },
-        body:
-          corps === undefined
-            ? undefined
-            : multipart
-              ? corps
-              : JSON.stringify(corps),
+        body: requete.corps,
+        ...(requete.flux ? { duplex: 'half' } : {}),
         signal: AbortSignal.timeout(delaiMs),
       });
     } catch {
@@ -148,7 +231,7 @@ class RealGatewayRuntime {
         await this.renouvelerSession({ rotationExplicite });
       return this.appelHttp(
         chemin,
-        { methode, corps, multipart, binaire, delaiMs },
+        { methode, corps, multipart, binaire, delaiMs, progression },
         false
       );
     }
@@ -226,6 +309,7 @@ Object.assign(
   require('./runtime/serveurs'),
   require('./runtime/messages'),
   require('./runtime/vocaux'),
+  require('./runtime/pieces-jointes'),
   require('./runtime/chiffrement'),
   require('./runtime/theme-conversation'),
   require('./runtime/presence'),

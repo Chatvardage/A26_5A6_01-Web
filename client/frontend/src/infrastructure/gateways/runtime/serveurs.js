@@ -64,6 +64,7 @@ module.exports = {
       ...(modifie !== cree ? { modification: modifie } : {}),
       ...mapperReponse(brut),
       ...mapperReactions(brut),
+      ...this.mapperFichiers(brut),
     };
   },
 

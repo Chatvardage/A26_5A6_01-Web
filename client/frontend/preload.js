@@ -240,6 +240,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () =>
       ipcRenderer.removeListener('utilisateurs:profils-change', ecouteur);
   },
+  onProgressionFichiers: (rappel) => {
+    const ecouteur = (_event, evenement) => rappel(evenement);
+    ipcRenderer.on('messages:progression-fichiers', ecouteur);
+    return () =>
+      ipcRenderer.removeListener('messages:progression-fichiers', ecouteur);
+  },
   onPresenceVocaleChange: (rappel) => {
     const ecouteur = (_event, evenement) => rappel(evenement);
     ipcRenderer.on('vocal:presence-change', ecouteur);
@@ -410,6 +416,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
   lireVocal: (donnees) => ipcRenderer.invoke('messages:lire-vocal', donnees),
   transcrireVocal: (donnees) =>
     ipcRenderer.invoke('messages:transcrire-vocal', donnees),
+  envoyerFichiers: (donnees) =>
+    ipcRenderer.invoke('messages:envoyer-fichiers', donnees),
+  lireFichier: (donnees) =>
+    ipcRenderer.invoke('messages:lire-fichier', donnees),
+  enregistrerFichier: (donnees) =>
+    ipcRenderer.invoke('fichiers:enregistrer', donnees),
   obtenirNonLus: () => ipcRenderer.invoke('messages:non-lus'),
   marquerConversationLue: (donnees) =>
     ipcRenderer.invoke('messages:marquer-lu', donnees),

@@ -66,6 +66,12 @@
     champId: 'private-group-input',
     cible: () => selection?.id,
   });
+  const piecesGroupe = window.PiecesJointes.initialiserSaisie({
+    prefixe: 'groupe-',
+    cible: () => selection?.id,
+  });
+  const enAttenteGroupes = new Map();
+  const enCoursGroupes = new Set();
 
   const apiMessagesGroupe = {
     async modifierMessage(donnees) {
@@ -96,6 +102,7 @@
       auteurId: message.senderId,
       contenu: message.content,
       ...(message.vocal ? { vocal: message.vocal } : {}),
+      ...(message.fichiers ? { fichiers: message.fichiers } : {}),
       envoi: Date.parse(message.createdAt),
       chiffre: message.chiffre === true,
       illisible: message.illisible === true,
@@ -277,7 +284,8 @@
         : (LI.texteApercu(
             groupe.dernierMessage?.content,
             t,
-            groupe.dernierMessage?.vocalDureeMs != null
+            groupe.dernierMessage?.vocalDureeMs != null,
+            groupe.dernierMessage?.fichiers
           ) ?? t('dm.noMessage'));
       info.append(nomAffiche, apercu);
       nom.append(
@@ -612,6 +620,8 @@
     selection = null;
     controleurVocal.actualiserDisponibilite();
     controleurVocalDm?.actualiserDisponibilite();
+    piecesGroupe.actualiser();
+    piecesDm?.actualiser();
     details = null;
     messages = [];
     signature = '';
@@ -724,6 +734,8 @@
     selection = groupe;
     controleurVocal.actualiserDisponibilite();
     controleurVocalDm?.actualiserDisponibilite();
+    piecesGroupe.actualiser();
+    piecesDm?.actualiser();
     details = null;
     dernierMarque = null;
     ++generation;
@@ -872,6 +884,9 @@
     if (citation) corps.append(citation);
     const texte = document.createElement('p');
     texte.className = 'text';
+    const pieces = message.vocal
+      ? null
+      : window.PiecesJointes.creerPieces(message, { notifier, messageErreur });
     if (message.vocal && !message.illisible) {
       texte.appendChild(
         window.AudioMessages.creerLecteur(message, t, notifier, messageErreur)
@@ -881,8 +896,11 @@
         texte,
         message.illisible ? t('messages.unreadable') : message.contenu
       );
+      texte.hidden = Boolean(pieces) && !message.contenu;
     }
-    corps.append(texte);
+    corps.append(
+      pieces ? window.PiecesJointes.envelopper(pieces, texte) : texte
+    );
     const barre = ChatUiShared.creerBarreReactions({
       message,
       t,
@@ -921,6 +939,139 @@
     return ligne;
   }
 
+  function enAttenteOuvertes() {
+    return enAttenteGroupes.get(selection?.id) ?? [];
+  }
+
+  function remplacerEnAttente(message, modifier) {
+    const liste = enAttenteGroupes.get(message.conversationId) ?? [];
+    const restants = liste
+      .map((item) => (item.id === message.id ? modifier(item) : item))
+      .filter(Boolean);
+    if (restants.length) enAttenteGroupes.set(message.conversationId, restants);
+    else enAttenteGroupes.delete(message.conversationId);
+  }
+
+  async function envoyerEnAttente(message) {
+    if (enCoursGroupes.has(message.id)) return;
+    if (reseau().statut !== 'connecte') {
+      notifier(t('messages.stillOffline'), true);
+      return;
+    }
+    enCoursGroupes.add(message.id);
+    rendreMessages({ forcer: true, suivre: true });
+    try {
+      await window.PiecesJointes.envoyer({
+        type: 'groupe',
+        cibleId: message.conversationId,
+        message,
+      });
+    } catch (erreur) {
+      const citeInvalide = LI.estErreurCiteInvalide(erreur);
+      remplacerEnAttente(message, (item) => {
+        const { reponseA, ...sansReponse } = item;
+        return {
+          ...(citeInvalide ? sansReponse : { ...sansReponse, reponseA }),
+          raison: messageErreur(erreur),
+        };
+      });
+      enCoursGroupes.delete(message.id);
+      notifier(messageErreur(erreur), true);
+      rendreMessages({ forcer: true });
+      return;
+    }
+    remplacerEnAttente(message, () => null);
+    enCoursGroupes.delete(message.id);
+    window.PiecesJointes.liberer(message.piecesLocales);
+    if (selection?.id === message.conversationId) {
+      await chargerMessages(false, true);
+    }
+    rendreMessages({ forcer: true, suivre: true });
+  }
+
+  function supprimerEnAttente(message) {
+    if (enCoursGroupes.has(message.id)) return;
+    window.PiecesJointes.liberer(message.piecesLocales);
+    remplacerEnAttente(message, () => null);
+    rendreMessages({ forcer: true });
+  }
+
+  function creerLigneEnAttente(message) {
+    const ligne = document.createElement('article');
+    ligne.className = 'message-row own-message non-livre';
+    ligne.dataset.messageId = message.id;
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = initiale(
+      state.preferences?.alias || state.utilisateurActuel?.pseudo
+    );
+    ChatUiShared.remplirAvatar(avatar, state.preferences?.avatar);
+    const corps = document.createElement('div');
+    corps.className = 'message-body';
+    const meta = document.createElement('div');
+    meta.className = 'message-meta';
+    const auteur = document.createElement('span');
+    auteur.className = 'author';
+    auteur.textContent = nomAuteur(message.auteurId);
+    const heure = document.createElement('span');
+    heure.className = 'timestamp';
+    heure.textContent = ChatUiShared.heureMessage(message.envoi);
+    meta.append(auteur, heure);
+    if (message.chiffrer) meta.append(ChatUiShared.creerMarqueChiffre(t));
+    corps.append(meta);
+    const citation = ChatUiShared.creerCitationReponse({
+      message,
+      nomAuteur,
+      t,
+      surAller: (id) => void allerAuMessage(id),
+    });
+    if (citation) corps.append(citation);
+    const texte = document.createElement('p');
+    texte.className = 'text';
+    ChatUiShared.remplirTexteMessage(texte, message.contenu);
+    texte.hidden = !message.contenu;
+    corps.append(
+      window.PiecesJointes.envelopper(
+        window.PiecesJointes.creerPieces(message, { notifier }),
+        texte
+      ),
+      enCoursGroupes.has(message.id)
+        ? window.PiecesJointes.creerProgression(message)
+        : ChatUiShared.creerActionsMessageNonLivre({
+            message,
+            t,
+            onReessayer: envoyerEnAttente,
+            onSupprimer: supprimerEnAttente,
+          })
+    );
+    ligne.append(avatar, corps);
+    return ligne;
+  }
+
+  function envoyerPieces(contenu) {
+    const message = window.PiecesJointes.creerMessageEnAttente({
+      conversationId: selection.id,
+      auteurId: state.currentUserId,
+      contenu,
+      reponse: reponseEnCours,
+      chiffrer: mode.getAttribute('aria-pressed') === 'true',
+      pieces: piecesGroupe.prendre(),
+    });
+    envoyer.reset();
+    mode.setAttribute('aria-pressed', 'false');
+    reponseEnCours = null;
+    actualiserApercuReponse();
+    enAttenteGroupes.set(message.conversationId, [
+      ...enAttenteOuvertes(),
+      message,
+    ]);
+    if (reseau().statut !== 'connecte') {
+      rendreMessages({ forcer: true, suivre: true });
+      return;
+    }
+    void envoyerEnAttente(message);
+  }
+
   function actionsAutreMembre(options) {
     const actions = ChatUiShared.creerActionsReponse(options);
     if (!options.message.illisible)
@@ -941,10 +1092,16 @@
     conserverPosition = false,
     forcer = false,
   } = {}) {
+    const enAttente = enAttenteOuvertes();
     const nouvelle = JSON.stringify([
       messages,
       state.preferences?.avatar ?? null,
       details?.personnes ?? null,
+      enAttente.map((message) => [
+        message.id,
+        enCoursGroupes.has(message.id),
+        message.raison ?? null,
+      ]),
     ]);
     if (!forcer && nouvelle === signature) return;
     signature = nouvelle;
@@ -952,7 +1109,11 @@
     const hauteur = liste.scrollHeight;
     const enBas = hauteur - position - liste.clientHeight < 60;
     const focus = ChatUiShared.sauverFocus();
-    if (messages.length) liste.replaceChildren(...messages.map(creerLigne));
+    const lignes = [
+      ...messages.map(creerLigne),
+      ...enAttente.map(creerLigneEnAttente),
+    ];
+    if (lignes.length) liste.replaceChildren(...lignes);
     else
       liste.replaceChildren(
         Object.assign(document.createElement('p'), {
@@ -1116,9 +1277,14 @@
     event.preventDefault();
     const contenu = champ.value.trim();
     const vocal = controleurVocal.obtenir();
-    if (!selection || envoi || (!contenu && !vocal)) return;
+    const pieces = piecesGroupe.obtenir();
+    if (!selection || envoi || (!contenu && !vocal && !pieces.length)) return;
     if (vocal && vocal.destination !== selection.id) {
       statut.textContent = t('audio.wrongConversation');
+      return;
+    }
+    if (!vocal && pieces.length) {
+      envoyerPieces(contenu);
       return;
     }
     const courant = generation;
@@ -1183,6 +1349,7 @@
     fermerDiscussion,
     creer: () => afficherCreation(),
     estOuvert: () => Boolean(selection),
+    piecesJointes: () => piecesGroupe,
     idOuvert: () => selection?.id ?? null,
     totalNonLus: () =>
       groupes.reduce((total, groupe) => total + (groupe.nonLus ?? 0), 0),

@@ -13,6 +13,7 @@ require('../../frontend/src/main/preferences');
 require('../../frontend/src/main/session');
 require('../../frontend/src/main/canaux-donnees');
 require('./vocal');
+require('./fichiers');
 const { surveillerReseauSysteme } = require('./reseau');
 const { CLE_SESSION } = require('./stockage-session');
 const { appliquerAuxNouveauxComptes, preferencesNavigateur } = require('./preferences-navigateur');

@@ -116,6 +116,7 @@ const el = {
 function afficherEtatReseau(nouvelEtat = etatReseau) {
   etatReseau = nouvelEtat ?? etatReseau;
   controleurVocalSalon.actualiserDisponibilite();
+  piecesSalon.actualiser();
   el.lectureSeule.hidden = !salonActif() || salonActif().peutEcrire;
   if (el.lectureSeule.hidden) el.message.removeAttribute('aria-describedby');
   else el.message.setAttribute('aria-describedby', el.lectureSeule.id);

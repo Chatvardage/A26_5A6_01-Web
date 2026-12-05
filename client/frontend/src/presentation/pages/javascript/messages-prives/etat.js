@@ -83,6 +83,7 @@ function afficherEtatReseau(nouvelEtat = etatReseau) {
     if (bouton) bouton.disabled = !state.activeConversationId;
   }
   controleurVocalDm?.actualiserDisponibilite();
+  piecesDm?.actualiser();
   const bloquee = conversationBloquee();
   const avisBloque = document.getElementById('dm-bloque');
   if (avisBloque) avisBloque.hidden = !bloquee;

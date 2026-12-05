@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; connect-src 'self' wss: https: ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*; media-src 'self' blob: mediastream:;"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; connect-src 'self' wss: https: ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*; media-src 'self' blob: mediastream:;"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chatvardage</title>
@@ -595,7 +595,25 @@
           data-i18n="channels.readOnlyPlaceholder"
           hidden
         ></p>
+        <div id="bandeau-fichiers" class="pj-bandeau" hidden></div>
+        <p id="etat-fichiers" class="pj-etat" role="status" hidden></p>
         <form id="message-form">
+          <button
+            type="button"
+            id="bouton-fichiers"
+            class="bouton-fichiers"
+            aria-label="Joindre des fichiers"
+            title="Joindre des fichiers"
+            data-i18n-aria-label="attachments.attach"
+            data-i18n-title="attachments.attach"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M16.5 6.5 8.4 14.6a2 2 0 0 0 2.8 2.8l8.1-8.1a4 4 0 0 0-5.6-5.6L5.6 11.8a6 6 0 0 0 8.5 8.5l6.4-6.4"
+              ></path>
+            </svg>
+          </button>
+          <input type="file" id="entree-fichiers" multiple hidden />
           <button
             type="button"
             id="bouton-vocal"
@@ -772,6 +790,7 @@
     <script src="javascript/avatar-image.js"></script>
     <script src="javascript/chat-ui-shared.js"></script>
     <script src="javascript/audio-messages.js"></script>
+    <script src="javascript/pieces-jointes.js"></script>
     <script src="javascript/logique-interface.js"></script>
     <script src="javascript/salons/etat.js"></script>
     <script src="javascript/salons/historique.js"></script>

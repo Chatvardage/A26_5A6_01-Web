@@ -10,6 +10,34 @@ const messagesEnAttenteSalon = new Map();
 
 const messagesEnAttenteEnCoursSalon = new Set();
 
+const messagesConfirmesSalon = new Map();
+
+function retenirMessageConfirmeSalon(salonId, message) {
+  messagesConfirmesSalon.set(salonId, [
+    ...(messagesConfirmesSalon.get(salonId) ?? []),
+    message,
+  ]);
+}
+
+function fusionnerMessagesConfirmesSalon(salons) {
+  for (const salon of salons) {
+    const confirmes = messagesConfirmesSalon.get(salon.id);
+    if (!confirmes) continue;
+    const absents = confirmes.filter(
+      (message) => !LogiqueInterface.contientMessage(salon.messages, message.id)
+    );
+    for (const message of absents) {
+      salon.messages = LogiqueInterface.ajouterMessage(
+        salon.messages,
+        message,
+        'date'
+      );
+    }
+    if (absents.length) messagesConfirmesSalon.set(salon.id, absents);
+    else messagesConfirmesSalon.delete(salon.id);
+  }
+}
+
 function ajouterMessageEnAttenteSalon(salonId, message) {
   const liste = messagesEnAttenteSalon.get(salonId) ?? [];
   liste.push(message);
@@ -53,23 +81,33 @@ async function reessayerMessageEnAttenteSalon(message) {
   messagesEnAttenteEnCoursSalon.add(message.id);
   afficherMessages({ conserverPositionScroll: true });
 
+  let envoye;
   try {
-    await window.electronAPI.envoyerMessageSalon({
-      salonId: message.conversationId,
-      utilisateurId: message.auteurId,
-      contenu: message.contenu,
-      reponseAId: message.reponseA?.id,
-    });
+    envoye = message.piecesLocales
+      ? await window.PiecesJointes.envoyer({
+          type: 'salon',
+          cibleId: message.conversationId,
+          message,
+        })
+      : await window.electronAPI.envoyerMessageSalon({
+          salonId: message.conversationId,
+          utilisateurId: message.auteurId,
+          contenu: message.contenu,
+          reponseAId: message.reponseA?.id,
+        });
   } catch (erreur) {
-    if (LogiqueInterface.estErreurCiteInvalide(erreur)) {
-      messagesEnAttenteSalon.set(
-        message.conversationId,
-        LogiqueInterface.retirerReponseDuMessage(
-          messagesEnAttenteSalon.get(message.conversationId),
-          message.id
-        )
-      );
-    }
+    const liste = messagesEnAttenteSalon.get(message.conversationId) ?? [];
+    const sansReponse = LogiqueInterface.estErreurCiteInvalide(erreur)
+      ? LogiqueInterface.retirerReponseDuMessage(liste, message.id)
+      : liste;
+    messagesEnAttenteSalon.set(
+      message.conversationId,
+      sansReponse.map((enAttente) =>
+        enAttente.id === message.id && enAttente.piecesLocales
+          ? { ...enAttente, raison: messageErreur(erreur) }
+          : enAttente
+      )
+    );
     messagesEnAttenteEnCoursSalon.delete(message.id);
     notifier(messageErreur(erreur), true);
     afficherMessages({ conserverPositionScroll: true });
@@ -79,7 +117,16 @@ async function reessayerMessageEnAttenteSalon(message) {
   retirerMessageEnAttenteSalon(message.conversationId, message.id);
   messagesEnAttenteEnCoursSalon.delete(message.id);
   try {
-    await actualiser();
+    if (message.piecesLocales) {
+      window.PiecesJointes.adopter(message.piecesLocales, envoye.fichiers);
+      retenirMessageConfirmeSalon(message.conversationId, envoye);
+      await integrerMessageSalonRecu({
+        salonId: message.conversationId,
+        message: envoye,
+      });
+    } else {
+      await actualiser();
+    }
   } catch (erreur) {
     notifier(messageErreur(erreur), true);
   }
@@ -87,11 +134,15 @@ async function reessayerMessageEnAttenteSalon(message) {
 
 function supprimerMessageEnAttenteSalon(message) {
   if (messagesEnAttenteEnCoursSalon.has(message.id)) return;
+  window.PiecesJointes.liberer(message.piecesLocales);
   retirerMessageEnAttenteSalon(message.conversationId, message.id);
   afficherMessages({ conserverPositionScroll: true });
 }
 
 function creerActionsMessageNonLivre(message) {
+  if (message.piecesLocales && messagesEnAttenteEnCoursSalon.has(message.id)) {
+    return window.PiecesJointes.creerProgression(message);
+  }
   return ChatUiShared.creerActionsMessageNonLivre({
     message,
     t,

@@ -4,6 +4,22 @@ function creerDmId(utilisateurAId, utilisateurBId) {
   return [utilisateurAId, utilisateurBId].sort().join(':');
 }
 
+function fichiersCites(fichiers) {
+  if (Array.isArray(fichiers) && fichiers.length) {
+    return {
+      fichiers: fichiers.map((fichier) => ({
+        type: typeof fichier?.type === 'string' ? fichier.type : null,
+      })),
+    };
+  }
+  if (Number.isSafeInteger(fichiers) && fichiers > 0) {
+    return {
+      fichiers: Array.from({ length: fichiers }, () => ({ type: null })),
+    };
+  }
+  return {};
+}
+
 function mapperReponse(brut) {
   const reference = brut.replyTo;
   if (!reference) return {};
@@ -14,8 +30,21 @@ function mapperReponse(brut) {
       extrait: reference.excerpt ?? null,
       indisponible: Boolean(reference.unavailable),
       ...(reference.vocal === true ? { vocal: true } : {}),
+      ...fichiersCites(reference.fichiers),
     },
   };
+}
+
+function erreurReponseInvalide(erreur, reponseAId) {
+  if (
+    reponseAId &&
+    erreur?.statut === 400 &&
+    (erreur.codeServeur === CODE_SERVEUR_CITE_INVALIDE ||
+      erreur.messageServeur === MESSAGE_SERVEUR_CITE_INVALIDE)
+  ) {
+    throw new Error('ERR_MESSAGE_CITE_INVALIDE');
+  }
+  throw erreur;
 }
 
 function mapperCompteurs(liste) {
@@ -103,6 +132,7 @@ const CHEMINS_SANS_SESSION = [
 module.exports = {
   CODES_ERREUR_SERVEUR,
   CHEMIN_RENVOI_VERIFICATION,
+  erreurReponseInvalide,
   mapperReponse,
   mapperCompteurs,
   mapperReactions,

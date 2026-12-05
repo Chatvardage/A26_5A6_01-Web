@@ -1,28 +1,15 @@
 'use strict';
 
 const {
-  CODE_SERVEUR_CITE_INVALIDE,
-  MESSAGE_SERVEUR_CITE_INVALIDE,
   TAILLE_PAGE_MESSAGES,
   TAILLE_PAGE_RECHERCHE,
   MESSAGE_SERVEUR_REACTION_INTROUVABLE,
   creerDmId,
+  erreurReponseInvalide,
   mapperCompteurs,
   mapperReactions,
   mapperReponse,
 } = require('./constantes');
-
-function erreurReponseInvalide(erreur, reponseAId) {
-  if (
-    reponseAId &&
-    erreur?.statut === 400 &&
-    (erreur.codeServeur === CODE_SERVEUR_CITE_INVALIDE ||
-      erreur.messageServeur === MESSAGE_SERVEUR_CITE_INVALIDE)
-  ) {
-    throw new Error('ERR_MESSAGE_CITE_INVALIDE');
-  }
-  throw erreur;
-}
 
 module.exports = {
   async envoyerMessage({ salonId, contenu, reponseAId }) {
@@ -135,6 +122,7 @@ module.exports = {
       ...(modifie !== cree ? { modification: modifie } : {}),
       ...this.reponseDm(brut),
       ...mapperReactions(brut),
+      ...this.mapperFichiers(brut),
     };
   },
 
@@ -342,10 +330,14 @@ module.exports = {
     };
   },
 
-  async modifierMessage({ messageId, contenu, chiffrer }) {
+  async modifierMessage({ messageId, contenu, chiffrer, avecFichiers }) {
     this.verifierReseauConnecte();
     const info = this.indexMessages.get(messageId);
     if (!info) throw new Error('ERR_MESSAGE_INTROUVABLE');
+    const contenuEnvoye =
+      chiffrer === true && avecFichiers === true && info.type !== 'salon'
+        ? await this.contenuAvecFichiers(messageId, contenu)
+        : contenu;
     if (info.type === 'salon') {
       const brut = await this.appelHttp(
         `/api/messages/rooms/${encodeURIComponent(info.roomId)}/${encodeURIComponent(messageId)}`,
@@ -354,7 +346,11 @@ module.exports = {
       return this.mapperMessageSalon(brut);
     }
     if (info.type === 'groupe') {
-      const corps = await this.corpsGroupe(info.groupeId, contenu, chiffrer);
+      const corps = await this.corpsGroupe(
+        info.groupeId,
+        contenuEnvoye,
+        chiffrer
+      );
       await this.appelHttp(this.cheminMessageGroupe(info, messageId), {
         methode: 'PATCH',
         corps,
@@ -362,13 +358,13 @@ module.exports = {
       return { messageId, contenu };
     }
     const corps = info.autreId
-      ? await this.corpsDm(info.autreId, contenu, chiffrer)
-      : { content: contenu };
+      ? await this.corpsDm(info.autreId, contenuEnvoye, chiffrer)
+      : { content: contenuEnvoye };
     const brut = await this.appelHttp(
       `/api/messages/${encodeURIComponent(messageId)}`,
       { methode: 'PATCH', corps }
     );
-    return this.mapperMessageDm(this.clairEnvoye(brut, contenu));
+    return this.mapperMessageDm(this.clairEnvoye(brut, contenuEnvoye));
   },
 
   async supprimerMessage({ messageId }) {

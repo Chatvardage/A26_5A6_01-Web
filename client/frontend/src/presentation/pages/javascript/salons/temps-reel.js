@@ -313,6 +313,7 @@ if (typeof window.electronAPI?.onNouveauMessage === 'function') {
       type: estSalon ? 'salon' : 'prive',
       id: payload.message.id,
       vocal: payload.message.vocal,
+      fichiers: payload.message.fichiers,
       auteurId: payload.message.auteurId,
       contenu: payload.message.contenu,
       conversationId: estSalon

@@ -145,6 +145,7 @@ async function actualiser({ avantAffichage, ...options } = {}) {
     ]);
     if (requete !== requeteEtat) return;
     etat = nouvelEtat;
+    fusionnerMessagesConfirmesSalon(etat.salons);
     etatCharge = true;
     serveurActifId = etat.serveurActif?.id ?? null;
     ecrireStockage(localStorage, CLEF_SERVEUR_ACTIF, serveurActifId);
@@ -401,6 +402,7 @@ function rendreMessagesSalon(options) {
   const salon = salonActif();
   if (!salon) {
     controleurVocalSalon.actualiserDisponibilite();
+    piecesSalon.actualiser();
     el.lectureSeule.hidden = true;
     el.messages.replaceChildren();
     el.nomSalon.textContent = t('channels.noChannelAccessible');
@@ -519,12 +521,19 @@ function rendreMessagesSalon(options) {
         t('channels.system');
       const estMessagePersonnel = message.auteurId === utilisateurActuelId;
       const texteEl = creerEl('p', { classe: 'text' });
+      const pieces = message.vocal
+        ? null
+        : window.PiecesJointes.creerPieces(message, {
+            notifier,
+            messageErreur,
+          });
       if (message.vocal) {
         texteEl.appendChild(
           window.AudioMessages.creerLecteur(message, t, notifier, messageErreur)
         );
       } else {
         ChatUiShared.remplirTexteMessage(texteEl, contenuMessage(message));
+        texteEl.hidden = Boolean(pieces) && !message.contenu;
       }
       const classesRow = ['message-row'];
       if (estMessagePersonnel) classesRow.push('own');
@@ -583,7 +592,9 @@ function rendreMessagesSalon(options) {
                     ),
                 }),
               ].filter(Boolean),
-              texteEl,
+              pieces
+                ? window.PiecesJointes.envelopper(pieces, texteEl)
+                : texteEl,
             ],
           }),
         ],
