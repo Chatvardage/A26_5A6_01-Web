@@ -8,7 +8,6 @@ La [section 6 du contrat de personnalisation](https://github.com/Chatvardage/A26
 
 - **Copie, pas import** : ce dépôt copie les fichiers du Frontend par `npm run client:synchroniser` ; `client/frontend/source.json` dit quel commit est servi. Rien n'est ajouté à `scripts/verifier-fichiers-partages.sh` d'Infra.
 - **Thème d'une conversation** : [contrat](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/api/personnalisation-conversation.md) ; il vient avec la copie.
-- **Pour comprendre et maintenir** : [architecture et maintenance](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/controle-6/architecture-et-maintenance.md).
 
 ## 1. La fonctionnalité en bref
 
@@ -20,8 +19,8 @@ La [section 6 du contrat de personnalisation](https://github.com/Chatvardage/A26
 Contrats de référence, dans la branche `develop` du dépôt Infra :
 
 - [Contrat de personnalisation](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/api/personnalisation.md) : champs, validation, événement `preferences.changed`, règles de repli ;
-- [Contrat des filtres vidéo](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/controle-6/contrat-filtres-video.md) : moteur, processeur LiveKit, sélecteur, erreurs ;
-- [Proposition](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/controle-6/proposition.md) et [palettes](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/controle-6/palettes.json) : critères de réussite et valeurs de chaque palette.
+- [Salons vocaux et filtres vidéo](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/vocal.md) : processeur LiveKit, sélecteur ;
+- [Palettes](https://github.com/Chatvardage/A26_5A6_01-Infra/blob/develop/docs/api/palettes.json) : valeurs de chaque palette.
 
 ## 2. Ce qui arrive par la resynchronisation
 
