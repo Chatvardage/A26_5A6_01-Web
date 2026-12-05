@@ -7,7 +7,11 @@ btn?.addEventListener('click', () => {
 const serviceNotifications = window.notifications;
 
 serviceNotifications?.onNotificationRepli?.((message) => {
-  notifier(t('notifications.fallbackToast', { texte: message.contenu }));
+  notifier(
+    message.apercuMasque
+      ? message.contenu
+      : t('notifications.fallbackToast', { texte: message.contenu })
+  );
 });
 
 if (typeof serviceNotifications?.onFocusChange === 'function') {
@@ -575,6 +579,9 @@ window.electronAPI.onServeurChange?.((evenement) => {
       } else {
         el.membres.click();
       }
+    }
+    if (el.dialogue.open && el.dialogue.dataset.invitations) {
+      el.invitations.click();
     }
     const rolesServeur = el.dialogue.dataset.rolesServeur;
     if (

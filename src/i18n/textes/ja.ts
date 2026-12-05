@@ -62,7 +62,7 @@ const ja: Textes = {
   installation: {
     'Télécharger le fichier APK depuis cette page.':
       'このページから APK ファイルをダウンロードします。',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour votre navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
       'ダウンロードしたファイルを開きます。Android に求められた場合は、お使いのブラウザーに提供元不明のアプリのインストールを許可してください（設定 > アプリ > 特別なアプリアクセス > 不明なアプリのインストール）。',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Play Protect の警告が表示された場合は、「詳細」をタップしてから「このままインストール」をタップします。',
@@ -98,7 +98,7 @@ const ja: Textes = {
       'iPhone や iPad では、ファイルから直接 Chatvardage をインストールすることはできません。App Store または TestFlight を利用する必要があります。',
     "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
       'TestFlight を使う場合：App Store から TestFlight アプリをインストールします。',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur votre appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
       '次に、お使いの端末で Chatvardage の招待リンクを開き、TestFlight で「受け入れる」、続いて「インストール」をタップします。',
     "Aucune version iOS n'est publiée pour le moment.": '現在、iOS 版は公開されていません。',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':

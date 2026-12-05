@@ -57,7 +57,7 @@ const zh: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': '从本页面下载 APK 文件。',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour votre navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
       '打开下载的文件。如果 Android 提示，请允许你的浏览器安装未知来源的应用（设置 > 应用 > 特殊应用权限 > 安装未知应用）。',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       '如果 Play Protect 显示警告，请点按“更多详情”，然后点按“仍然安装”。',
@@ -91,7 +91,7 @@ const zh: Textes = {
       '在 iPhone 和 iPad 上无法直接通过文件安装 Chatvardage：需要通过 App Store 或 TestFlight 安装。',
     "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
       '使用 TestFlight：先从 App Store 安装 TestFlight 应用。',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur votre appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
       '然后在你的设备上打开 Chatvardage 邀请链接，并在 TestFlight 中轻点“接受”和“安装”。',
     "Aucune version iOS n'est publiée pour le moment.": '目前尚未发布 iOS 版本。',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':

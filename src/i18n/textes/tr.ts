@@ -59,7 +59,7 @@ const tr: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'APK dosyasını bu sayfadan indir.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour votre navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
       'İndirilen dosyayı aç. Android isterse tarayıcın için bilinmeyen kaynaklardan yüklemeye izin ver (Ayarlar > Uygulamalar > Özel uygulama erişimi > Bilinmeyen uygulamaları yükle).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Play Protect bir uyarı gösterirse önce “Diğer ayrıntılar”, ardından “Yine de yükle” seçeneğine dokun.',
@@ -94,7 +94,7 @@ const tr: Textes = {
       'Chatvardage, iPhone ve iPad cihazlara doğrudan bir dosyadan yüklenemez: App Store veya TestFlight üzerinden yüklemen gerekecek.',
     "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
       "TestFlight için: TestFlight uygulamasını App Store'dan yükle.",
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur votre appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
       "Ardından Chatvardage davet bağlantısını cihazında aç ve TestFlight'ta önce “Kabul Et”, sonra “Yükle” düğmesine dokun.",
     "Aucune version iOS n'est publiée pour le moment.": 'Şu an yayımlanmış bir iOS sürümü yok.',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':

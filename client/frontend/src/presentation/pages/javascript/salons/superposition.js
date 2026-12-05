@@ -1,14 +1,26 @@
 const elSuperposition = document.querySelector('#superposition');
 let superpositionOuverte = false;
 
+function figerPageDessous(figee) {
+  for (const zone of document.querySelectorAll(
+    '#server-rail, #main, #channel-sidebar > :not(#vocal-bar)'
+  )) {
+    zone.inert = figee;
+  }
+}
+
 function ouvrirSuperposition(page) {
   if (!elSuperposition || page === 'index.html') {
     fermerSuperposition();
     return;
   }
+  for (const dialogue of document.querySelectorAll('dialog[open]')) {
+    dialogue.close();
+  }
   elSuperposition.setAttribute('src', page);
   superpositionOuverte = true;
   elSuperposition.hidden = false;
+  figerPageDessous(true);
   document.body.classList.add('superposition-ouverte');
   document.body.dataset.superposition = page;
 }
@@ -63,6 +75,7 @@ async function fermerSuperposition() {
   superpositionOuverte = false;
   voilerBarreVocale(false);
   elSuperposition.hidden = true;
+  figerPageDessous(false);
   elSuperposition.setAttribute('src', 'about:blank');
   document.body.classList.remove('superposition-ouverte');
   delete document.body.dataset.superposition;

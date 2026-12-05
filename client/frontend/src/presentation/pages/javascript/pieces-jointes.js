@@ -977,7 +977,7 @@
       if (actif) montrer();
       else cacher();
     });
-    voile.addEventListener('dragleave', (evenement) => {
+    zone.addEventListener('dragleave', (evenement) => {
       if (!zone.contains(evenement.relatedTarget)) cacher();
     });
     zone.addEventListener('drop', (evenement) => {

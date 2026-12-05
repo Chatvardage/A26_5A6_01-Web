@@ -474,9 +474,15 @@
           (membre) => membre !== personne.id && membre !== groupe.hoteId
         ),
       });
-      notifier(t('servers.memberRemoved'));
+      notifier(t('privateGroups.memberRemoved'));
       retraitEnCours = false;
       await afficherMembres();
+      if (!dialogue.contains(document.activeElement)) {
+        (
+          vueMembres.querySelector('.member-action') ??
+          dialogue.querySelector('.close-button')
+        )?.focus();
+      }
       void actualiserGroupes();
     } catch (erreur) {
       retraitEnCours = false;
@@ -523,6 +529,10 @@
       retirer.type = 'button';
       retirer.className = 'member-action danger';
       retirer.textContent = t('privateGroups.remove');
+      retirer.setAttribute(
+        'aria-label',
+        `${t('privateGroups.remove')} · ${personne.pseudo}`
+      );
       retirer.addEventListener('click', () => retirerMembre(groupe, personne));
       actions.append(retirer);
       ligne.append(actions);
@@ -830,8 +840,7 @@
     ligne.className = 'message-row';
     ligne.dataset.messageId = message.id;
     if (propre) ligne.classList.add('own-message');
-    if (ChatUiShared.estMessageCible(message.id))
-      ligne.classList.add('message-cible');
+    ChatUiShared.marquerMessageCible(ligne, message.id);
     const avatar = document.createElement('div');
     avatar.className = 'avatar';
     avatar.textContent = initiale(

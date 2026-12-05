@@ -67,19 +67,6 @@ body {
     );
 }
 
-#server-rail {
-  width: 72px;
-
-  background: var(--bg-panel);
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  padding: 12px 0;
-  gap: 10px;
-}
-
 .app-logo {
   width: 44px;
   height: 44px;
@@ -92,29 +79,6 @@ body {
   height: 1px;
 
   background: var(--border);
-}
-
-.server-icon {
-  width: 44px;
-  height: 44px;
-
-  border: none;
-  border-radius: 14px;
-
-  background: var(--bg-panel-alt);
-
-  color: var(--text-primary);
-
-  cursor: pointer;
-
-  transition: all 0.15s ease;
-}
-
-.server-icon:hover,
-.server-icon.active {
-  border-radius: 30%;
-
-  background: var(--bg-bubble);
 }
 
 #dm-sidebar {
@@ -226,8 +190,6 @@ body {
   font-weight: 700;
   user-select: none;
 
-  position: relative;
-
   background: var(--primary);
 
   flex-shrink: 0;
@@ -286,27 +248,6 @@ body {
   color: var(--text-primary);
 }
 
-#main {
-  flex: 1;
-
-  display: flex;
-  flex-direction: column;
-
-  background: var(--bg-app);
-}
-
-#topbar,
-#private-group-topbar {
-  height: 56px;
-
-  display: flex;
-  align-items: center;
-
-  padding: 0 20px;
-
-  border-bottom: 1px solid var(--border);
-}
-
 .dm-user {
   display: flex;
   flex: 1 1 auto;
@@ -341,16 +282,7 @@ body {
 
 #message-list,
 #private-group-messages {
-  flex: 1;
-
-  overflow-y: auto;
-
   padding: 20px;
-
-  display: flex;
-  flex-direction: column;
-
-  gap: 8px;
 }
 
 .message-row {
@@ -428,68 +360,11 @@ body {
 
 #typing-indicator {
   min-height: 22px;
-
-  padding: 0 24px;
-
-  color: var(--text-muted);
-
-  font-size: 0.8rem;
-  font-style: italic;
-}
-
-#composer,
-#private-group-composer {
-  padding: 12px 24px 20px;
-}
-
-#composer form,
-#private-group-composer form {
-  display: flex;
-
-  background: var(--bg-bubble);
-
-  border-radius: 10px;
-}
-
-#composer input,
-#private-group-composer input {
-  flex: 1;
-
-  border: none;
-  outline: none;
-
-  background: transparent;
-
-  color: var(--text-primary);
-
-  padding: 12px 16px;
-
-  font-size: 0.92rem;
-}
-
-#composer button,
-#private-group-composer button {
-  border: none;
-
-  background: transparent;
-
-  color: var(--text-primary);
-
-  cursor: pointer;
-
-  padding: 0 16px;
-
-  font-weight: 600;
 }
 
 #composer button:hover,
 #private-group-composer button:hover {
   color: var(--texte-accent);
-}
-
-#composer input,
-#private-group-composer input {
-  min-width: 0;
 }
 
 #composer .composer-lock,
@@ -714,10 +589,6 @@ body {
 .group-field .search-input {
   font: inherit;
   font-size: 0.95rem;
-}
-
-.group-field .search-input:focus {
-  border-color: var(--accent-start);
 }
 
 .group-photo-field {

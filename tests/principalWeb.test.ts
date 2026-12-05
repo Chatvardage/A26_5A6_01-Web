@@ -141,6 +141,38 @@ describe('notifications du navigateur', () => {
     vi.unstubAllGlobals();
   });
 
+  it('repli sans permission : dit à la page que l’aperçu est masqué', async () => {
+    vi.stubGlobal('Notification', { permission: 'denied' });
+    const securite = exiger('../client/web/principal/securite.js');
+    const contexte = exiger('../client/frontend/src/main/contexte');
+    const envoyerAvant = contexte.envoyerVersRenderer;
+    const replis: unknown[] = [];
+    contexte.envoyerVersRenderer = (canal: string, donnees: unknown) =>
+      canal === 'notifications:repli' && replis.push(donnees);
+    const chemin = exiger.resolve('../client/web/principal/notifications.js');
+    delete exiger.cache[chemin];
+    exiger(chemin);
+    contexte.etat.modeNotificationActuel = 'systeme';
+    await securite.invoquer('notification:message-received', {
+      type: 'prive',
+      conversationId: 'c1',
+      contenu: '',
+      apercuMasque: true,
+    });
+    await securite.invoquer('notification:message-received', {
+      type: 'salon',
+      conversationId: 's1',
+      contenu: 'Bonjour',
+    });
+    contexte.envoyerVersRenderer = envoyerAvant;
+    delete exiger.cache[chemin];
+    expect(replis).toEqual([
+      expect.objectContaining({ conversationId: 'c1', apercuMasque: true }),
+      { type: 'salon', conversationId: 's1', contenu: 'Bonjour', apercuMasque: false },
+    ]);
+    vi.unstubAllGlobals();
+  });
+
   it('demande la permission au clic comme au clavier, depuis chaque page du client', () => {
     const ecouteurs = new Map<string, () => void>();
     const hote = { demanderPermissionNotifications: vi.fn() };

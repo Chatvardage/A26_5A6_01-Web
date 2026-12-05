@@ -207,6 +207,7 @@ body {
 }
 
 .login-brand {
+  margin: 0;
   font-family: 'Baloo 2', var(--police-ui, sans-serif);
   font-weight: 800;
   font-size: clamp(30px, 4.6vw, 60px);

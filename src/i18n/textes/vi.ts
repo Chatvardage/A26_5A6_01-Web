@@ -59,7 +59,7 @@ const vi: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'Tải tệp APK từ trang này.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour votre navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
       'Mở tệp đã tải. Nếu Android yêu cầu, hãy cho phép trình duyệt của bạn cài đặt từ nguồn không xác định (Cài đặt > Ứng dụng > Quyền truy cập đặc biệt > Cài đặt ứng dụng không rõ nguồn gốc).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Nếu Play Protect hiện cảnh báo, hãy chọn “Thông tin chi tiết khác” rồi “Vẫn cài đặt”.',
@@ -93,7 +93,7 @@ const vi: Textes = {
       'Trên iPhone và iPad, không thể cài Chatvardage trực tiếp từ tệp: bạn sẽ cần dùng App Store hoặc TestFlight.',
     "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
       'Với TestFlight: cài ứng dụng TestFlight từ App Store.',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur votre appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
       'Sau đó mở liên kết mời tham gia Chatvardage trên thiết bị của bạn, rồi chạm vào “Chấp nhận” và “Cài đặt” trong TestFlight.',
     "Aucune version iOS n'est publiée pour le moment.": 'Hiện chưa phát hành phiên bản iOS nào.',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':

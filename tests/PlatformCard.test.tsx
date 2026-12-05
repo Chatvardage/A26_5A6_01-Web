@@ -56,7 +56,7 @@ describe('PlatformCard', () => {
 
   it('signale la plateforme recommandée', () => {
     render(<PlatformCard release={available} recommended />);
-    expect(screen.getByText('Recommandé pour votre appareil')).toBeInTheDocument();
+    expect(screen.getByText('Recommandé pour ton appareil')).toBeInTheDocument();
   });
 
   it('omet le lien de téléchargement direct pour un lien de store (pas de fileName)', () => {

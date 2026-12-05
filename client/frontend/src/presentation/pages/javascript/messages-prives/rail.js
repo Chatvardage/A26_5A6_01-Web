@@ -1,11 +1,3 @@
-const CLEF_SERVEUR_ACTIF = 'chatvardage:serveur-actif';
-
-function ecrireStockage(stockage, clef, valeur) {
-  try {
-    stockage.setItem(clef, valeur);
-  } catch {}
-}
-
 let serveursRail = [];
 
 async function actualiserCompteurInvitations() {
@@ -49,11 +41,16 @@ async function actualiserBadgeSalons({ recharger = true } = {}) {
     nonLus: pastilles,
     libelleVoirPlus: t('servers.showMoreRail'),
     t,
-    surChoix: (serveur) => {
-      ecrireStockage(localStorage, CLEF_SERVEUR_ACTIF, serveur.id);
-      window.electronAPI.navigate('index.html');
-    },
+    surChoix: ouvrirServeurDuRail,
   });
+}
+
+async function ouvrirServeurDuRail(serveur) {
+  await window.electronAPI.definirCibleNavigation({
+    type: 'serveur',
+    id: serveur.id,
+  });
+  window.electronAPI.navigate('index.html');
 }
 
 function mettreAJourBadgeApplication() {

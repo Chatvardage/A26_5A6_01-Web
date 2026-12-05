@@ -87,6 +87,7 @@ function notifier(message, erreur = false) {
 function ouvrirDialogue(titre, contenu) {
   delete el.dialogue.dataset.membresServeur;
   delete el.dialogue.dataset.rolesServeur;
+  delete el.dialogue.dataset.invitations;
   el.dialogue.rafraichirRoles = null;
   el.titreDialogue.textContent = titre;
   el.contenuDialogue.replaceChildren(
@@ -100,6 +101,15 @@ function ouvrirDialogue(titre, contenu) {
     ) ?? el.contenuDialogue.querySelector('button:not(:disabled):not(.danger)')
   )?.focus();
 }
+
+el.contenuDialogue.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.defaultPrevented || event.isComposing)
+    return;
+  if (!event.target.matches('input:not([type="file"]):not([type="color"])'))
+    return;
+  event.preventDefault();
+  el.contenuDialogue.querySelector('.primary-button:not(:disabled)')?.click();
+});
 
 function afficherUtilisateurCourant() {
   if (el.utilisateurPseudo) {
@@ -671,9 +681,7 @@ function rendreMessagesSalon(options) {
         article.querySelector('.message-body')?.appendChild(actions);
       }
       article.dataset.messageId = message.id;
-      if (ChatUiShared.estMessageCible(message.id)) {
-        article.classList.add('message-cible');
-      }
+      ChatUiShared.marquerMessageCible(article, message.id);
       if (message === dernierLivre && lecturesSalon.salonId === salon.id) {
         const vuPar = ChatUiShared.texteVuPar(
           LogiqueInterface.lecteursJusqua(
