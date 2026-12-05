@@ -1617,6 +1617,7 @@ button.message-reponse:hover .message-reponse-extrait {
   border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
+  min-height: 24px;
   font: inherit;
   font-size: 0.8rem;
   cursor: pointer;

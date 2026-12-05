@@ -110,9 +110,9 @@ function texteSurPrimaire(jetons) {
   );
 }
 
-function fondBulle(jetons) {
+function fondBulle(jetons, fond = jetons.neutral) {
   for (let pas = 0; pas <= 100; pas += 1) {
-    const couleur = melanger(jetons.neutral, jetons.main, 1 - pas / 100);
+    const couleur = melanger(fond, jetons.main, 1 - pas / 100);
     if (contraste(jetons.texte, couleur) >= CONTRASTE_TEXTE_SUR_ACCENT) {
       return couleur;
     }
@@ -158,6 +158,7 @@ function variablesCss(theme, jetons, base, toutes = false) {
   }
   const bulle = fondBulle(jetons);
   variables['--bg-bubble'] = bulle;
+  variables['--accent-end'] = fondBulle(jetons, jetons.self);
   variables['--on-primary'] = texteSurPrimaire(jetons);
   variables['--on-accent'] = texteSurAccent(jetons);
   variables['--text-muted'] = texteSecondaire(jetons);
