@@ -471,9 +471,7 @@ function rendreConversationActive(options) {
 
     row.classList.add('message-row');
     row.dataset.messageId = message.id;
-    if (ChatUiShared.estMessageCible(message.id)) {
-      row.classList.add('message-cible');
-    }
+    ChatUiShared.marquerMessageCible(row, message.id);
     if (isOwn) {
       row.classList.add('own-message');
     }

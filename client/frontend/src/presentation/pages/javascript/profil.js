@@ -276,8 +276,11 @@ window.addEventListener('DOMContentLoaded', async () => {
     const date = new Date(valeur);
     if (Number.isNaN(date.getTime())) return String(valeur);
     return new Intl.DateTimeFormat(I18n.localeIntl(), {
-      dateStyle: 'long',
-      timeStyle: 'short',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
     }).format(date);
   }
 

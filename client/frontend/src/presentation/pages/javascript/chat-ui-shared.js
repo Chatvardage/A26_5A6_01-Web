@@ -676,6 +676,16 @@
             ...(avecFichiers ? { avecFichiers: true } : {}),
           });
           notifier(t('messages.updated'));
+          requestAnimationFrame(() => {
+            const actif = document.activeElement;
+            if (
+              champMessage &&
+              !champMessage.disabled &&
+              (actif === document.body || editeur.contains(actif))
+            ) {
+              champMessage.focus({ preventScroll: true });
+            }
+          });
         } catch (erreur) {
           definirEtatAction(message.id, etatAvantEnvoi);
           notifier(messageErreur(erreur), true);
@@ -1432,6 +1442,22 @@
     grille.classList.add('emoji-picker-grille');
     grille.setAttribute('role', 'group');
 
+    const placer = () => {
+      const zone = ancre.getBoundingClientRect();
+      const largeur = element.offsetWidth || 320;
+      const hauteur = element.offsetHeight || 320;
+      const gauche = Math.min(
+        Math.max(8, zone.left),
+        Math.max(8, window.innerWidth - largeur - 8)
+      );
+      const dessous = zone.bottom + 6;
+      const haut =
+        dessous + hauteur > window.innerHeight
+          ? Math.max(8, zone.top - hauteur - 6)
+          : dessous;
+      element.style.left = `${gauche}px`;
+      element.style.top = `${haut}px`;
+    };
     const afficher = (categorie) => {
       categorieCourante = categorie;
       grille.setAttribute(
@@ -1464,6 +1490,7 @@
         onglet.setAttribute('aria-selected', String(choisi));
         onglet.tabIndex = choisi ? 0 : -1;
       });
+      placer();
     };
 
     onglets.addEventListener('keydown', (evenement) => {
@@ -1545,26 +1572,21 @@
     document.body.appendChild(element);
     afficher(categories[0]);
 
-    const zone = ancre.getBoundingClientRect();
-    const largeur = element.offsetWidth || 320;
-    const hauteur = element.offsetHeight || 320;
-    const gauche = Math.min(
-      Math.max(8, zone.left),
-      Math.max(8, window.innerWidth - largeur - 8)
-    );
-    const dessous = zone.bottom + 6;
-    const haut =
-      dessous + hauteur > window.innerHeight
-        ? Math.max(8, zone.top - hauteur - 6)
-        : dessous;
-    element.style.left = `${gauche}px`;
-    element.style.top = `${haut}px`;
-
     const fermeture = (evenement) => {
       if (evenement.type === 'keydown') {
         if (evenement.key === 'Escape') {
           evenement.preventDefault();
           fermerSelecteurEmojis();
+        } else if (evenement.key === 'Tab') {
+          const arrets = [
+            ...element.querySelectorAll('button:not([tabindex="-1"])'),
+          ];
+          const actif = document.activeElement;
+          const sortie = evenement.shiftKey ? arrets[0] : arrets.at(-1);
+          if (!element.contains(actif) || actif === sortie) {
+            evenement.preventDefault();
+            (evenement.shiftKey ? arrets.at(-1) : arrets[0])?.focus();
+          }
         }
         return;
       }
@@ -1615,7 +1637,7 @@
       sauve.action ? `[data-action="${sauve.action}"]` : `.${sauve.classe}`
     );
     if (!cible || cible === document.activeElement) return;
-    cible.focus();
+    cible.focus({ preventScroll: true });
     if (sauve.debut !== null && cible.setSelectionRange) {
       try {
         cible.setSelectionRange(sauve.debut, sauve.fin);
@@ -2478,6 +2500,16 @@
     return messageCible.id === messageId && Date.now() < messageCible.jusqua;
   }
 
+  function marquerMessageCible(ligne, messageId) {
+    if (!estMessageCible(messageId)) return;
+    ligne.classList.add('message-cible');
+    ligne.tabIndex = -1;
+    queueMicrotask(() => {
+      if (ligne.isConnected && document.activeElement === document.body)
+        ligne.focus({ preventScroll: true });
+    });
+  }
+
   function allerAuMessageAffiche(conteneur, messageId) {
     const ligne = [...conteneur.querySelectorAll('[data-message-id]')].find(
       (element) => element.dataset.messageId === messageId
@@ -2489,6 +2521,8 @@
     };
     ligne.classList.add('message-cible');
     ligne.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+    ligne.tabIndex = -1;
+    ligne.focus({ preventScroll: true });
     window.setTimeout(() => {
       conteneur
         .querySelectorAll('.message-cible')
@@ -2886,7 +2920,7 @@
     mettreAuPremierPlan,
     remplirTexteMessage,
     afficherChargementRecherche,
-    estMessageCible,
+    marquerMessageCible,
     allerAuMessageAffiche,
     creerSeparateurNonLus,
     creerStatutLecture,

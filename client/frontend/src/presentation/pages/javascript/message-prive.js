@@ -5,7 +5,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   void chargerBloques();
 
   serviceNotifications?.onNotificationRepli?.((message) => {
-    notifier(t('notifications.fallbackToast', { texte: message.contenu }));
+    notifier(
+      message.apercuMasque
+        ? message.contenu
+        : t('notifications.fallbackToast', { texte: message.contenu })
+    );
   });
   if (typeof serviceNotifications?.isWindowFocused === 'function') {
     fenetreEstFocusee = Boolean(await serviceNotifications.isWindowFocused());
@@ -93,13 +97,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     messageErreur,
     serveursRapides: () =>
       serveursRail.map((serveur) => ({ id: serveur.id, nom: serveur.nom })),
-    surOuvrirServeur: async (serveurId) => {
-      await window.electronAPI.definirCibleNavigation({
-        type: 'serveur',
-        id: serveurId,
-      });
-      window.electronAPI.navigate('index.html');
-    },
+    surOuvrirServeur: (serveurId) => ouvrirServeurDuRail({ id: serveurId }),
     surChoix: ouvrirConversation,
   });
 
@@ -264,10 +262,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     serveurActifId: null,
     nonLus: new Map(),
     libelleVoirPlus: t('servers.showMoreRail'),
-    surChoix: (serveur) => {
-      ecrireStockage(localStorage, CLEF_SERVEUR_ACTIF, serveur.id);
-      window.electronAPI.navigate('index.html');
-    },
+    surChoix: ouvrirServeurDuRail,
   });
   try {
     await initialiserUtilisateurCourant();

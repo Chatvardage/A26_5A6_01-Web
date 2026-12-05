@@ -458,7 +458,8 @@
       "deleted": "Conversation supprimée.",
       "memberCountOne": "1 membre",
       "noMessages": "Aucun message pour l’instant. Écris le premier !",
-      "removedFromGroup": "Tu ne fais plus partie de cette conversation."
+      "removedFromGroup": "Tu ne fais plus partie de cette conversation.",
+      "memberRemoved": "Membre retiré."
     },
     "recovery": {
       "title": "Historique chiffré",
@@ -1362,7 +1363,8 @@
       "deleted": "Conversation deleted.",
       "memberCountOne": "1 member",
       "noMessages": "No messages yet. Write the first one!",
-      "removedFromGroup": "You are no longer part of this conversation."
+      "removedFromGroup": "You are no longer part of this conversation.",
+      "memberRemoved": "Member removed."
     },
     "recovery": {
       "title": "Encrypted history",
@@ -2266,7 +2268,8 @@
       "deleted": "Conversación eliminada.",
       "memberCountOne": "1 miembro",
       "noMessages": "Todavía no hay mensajes. ¡Escribe el primero!",
-      "removedFromGroup": "Ya no formas parte de esta conversación."
+      "removedFromGroup": "Ya no formas parte de esta conversación.",
+      "memberRemoved": "Miembro quitado."
     },
     "recovery": {
       "title": "Historial cifrado",
@@ -3170,7 +3173,8 @@
       "deleted": "对话已删除。",
       "memberCountOne": "1 位成员",
       "noMessages": "暂时没有消息。来发第一条吧！",
-      "removedFromGroup": "你已不在此对话中。"
+      "removedFromGroup": "你已不在此对话中。",
+      "memberRemoved": "成员已被移除。"
     },
     "recovery": {
       "title": "加密的历史记录",
@@ -4074,7 +4078,8 @@
       "deleted": "会話を削除しました。",
       "memberCountOne": "メンバー 1 人",
       "noMessages": "まだメッセージはありません。最初のメッセージを書こう！",
-      "removedFromGroup": "あなたはこの会話のメンバーではなくなりました。"
+      "removedFromGroup": "あなたはこの会話のメンバーではなくなりました。",
+      "memberRemoved": "メンバーを外しました。"
     },
     "recovery": {
       "title": "暗号化された履歴",
@@ -4978,7 +4983,8 @@
       "deleted": "Conversa excluída.",
       "memberCountOne": "1 membro",
       "noMessages": "Ainda não há mensagens. Escreva a primeira!",
-      "removedFromGroup": "Você não faz mais parte desta conversa."
+      "removedFromGroup": "Você não faz mais parte desta conversa.",
+      "memberRemoved": "Membro removido."
     },
     "recovery": {
       "title": "Histórico criptografado",
@@ -5882,7 +5888,8 @@
       "deleted": "Unterhaltung gelöscht.",
       "memberCountOne": "1 Mitglied",
       "noMessages": "Noch keine Nachrichten. Schreib die erste!",
-      "removedFromGroup": "Du gehörst dieser Unterhaltung nicht mehr an."
+      "removedFromGroup": "Du gehörst dieser Unterhaltung nicht mehr an.",
+      "memberRemoved": "Mitglied entfernt."
     },
     "recovery": {
       "title": "Verschlüsselter Verlauf",
@@ -6786,7 +6793,8 @@
       "deleted": "Conversazione eliminata.",
       "memberCountOne": "1 membro",
       "noMessages": "Ancora nessun messaggio. Scrivi il primo!",
-      "removedFromGroup": "Non fai più parte di questa conversazione."
+      "removedFromGroup": "Non fai più parte di questa conversazione.",
+      "memberRemoved": "Membro rimosso."
     },
     "recovery": {
       "title": "Cronologia cifrata",
@@ -7690,7 +7698,8 @@
       "deleted": "Gesprek verwijderd.",
       "memberCountOne": "1 lid",
       "noMessages": "Nog geen berichten. Schrijf het eerste!",
-      "removedFromGroup": "Je maakt geen deel meer uit van dit gesprek."
+      "removedFromGroup": "Je maakt geen deel meer uit van dit gesprek.",
+      "memberRemoved": "Lid verwijderd."
     },
     "recovery": {
       "title": "Versleutelde geschiedenis",
@@ -8594,7 +8603,8 @@
       "deleted": "대화를 삭제했어요.",
       "memberCountOne": "멤버 1명",
       "noMessages": "아직 메시지가 없어요. 첫 메시지를 써 보세요!",
-      "removedFromGroup": "더 이상 이 대화의 멤버가 아니에요."
+      "removedFromGroup": "더 이상 이 대화의 멤버가 아니에요.",
+      "memberRemoved": "멤버를 뺐어요."
     },
     "recovery": {
       "title": "암호화된 기록",
@@ -9498,7 +9508,8 @@
       "deleted": "Беседа удалена.",
       "memberCountOne": "Участников: 1",
       "noMessages": "Сообщений пока нет. Напиши первым!",
-      "removedFromGroup": "Ты больше не участвуешь в этой беседе."
+      "removedFromGroup": "Ты больше не участвуешь в этой беседе.",
+      "memberRemoved": "Участник убран."
     },
     "recovery": {
       "title": "Зашифрованная история",
@@ -10402,7 +10413,8 @@
       "deleted": "बातचीत मिटा दी गई।",
       "memberCountOne": "1 सदस्य",
       "noMessages": "अभी तक कोई संदेश नहीं। पहला संदेश लिखो!",
-      "removedFromGroup": "अब तुम इस बातचीत का हिस्सा नहीं हो।"
+      "removedFromGroup": "अब तुम इस बातचीत का हिस्सा नहीं हो।",
+      "memberRemoved": "सदस्य को हटा दिया गया।"
     },
     "recovery": {
       "title": "एन्क्रिप्टेड इतिहास",
@@ -11306,7 +11318,8 @@
       "deleted": "Sohbet silindi.",
       "memberCountOne": "1 üye",
       "noMessages": "Henüz mesaj yok. İlkini sen yaz!",
-      "removedFromGroup": "Artık bu sohbetin üyesi değilsin."
+      "removedFromGroup": "Artık bu sohbetin üyesi değilsin.",
+      "memberRemoved": "Üye çıkarıldı."
     },
     "recovery": {
       "title": "Şifreli geçmiş",
@@ -12210,7 +12223,8 @@
       "deleted": "Rozmowa usunięta.",
       "memberCountOne": "1 członek",
       "noMessages": "Na razie brak wiadomości. Zacznij rozmowę!",
-      "removedFromGroup": "Nie należysz już do tej rozmowy."
+      "removedFromGroup": "Nie należysz już do tej rozmowy.",
+      "memberRemoved": "Członek usunięty."
     },
     "recovery": {
       "title": "Zaszyfrowana historia",
@@ -13114,7 +13128,8 @@
       "deleted": "Đã xóa cuộc trò chuyện.",
       "memberCountOne": "1 thành viên",
       "noMessages": "Chưa có tin nhắn nào. Hãy viết tin đầu tiên!",
-      "removedFromGroup": "Bạn không còn ở trong cuộc trò chuyện này."
+      "removedFromGroup": "Bạn không còn ở trong cuộc trò chuyện này.",
+      "memberRemoved": "Đã gỡ thành viên."
     },
     "recovery": {
       "title": "Lịch sử được mã hóa",

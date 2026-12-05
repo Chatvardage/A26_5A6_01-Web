@@ -412,7 +412,7 @@ img {
 }
 
 .server-icon--add {
-  color: var(--online);
+  color: var(--texte-en-ligne);
   font-size: 1.3rem;
 }
 
@@ -2621,6 +2621,10 @@ input[type='search']::-webkit-search-cancel-button:hover {
   outline: none;
 }
 
+.search-input:focus {
+  border-color: var(--accent-start);
+}
+
 .search-status {
   min-height: 1.2em;
   margin: 10px 0;
@@ -2954,7 +2958,8 @@ input[type='search']::-webkit-search-cancel-button:hover {
   user-select: text;
 }
 
-.profile-card-aide {
+.profile-card-aide,
+.profile-card-securite .profile-card-aide {
   margin-top: 6px;
   color: var(--text-muted);
   font-size: 0.8rem;

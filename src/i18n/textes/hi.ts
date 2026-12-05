@@ -58,7 +58,7 @@ const hi: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'इस पेज से APK फ़ाइल डाउनलोड करो।',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour votre navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
       'डाउनलोड की गई फ़ाइल खोलो। अगर Android पूछे, तो अपने ब्राउज़र को अनजान स्रोतों से इंस्टॉल करने की अनुमति दो (सेटिंग > ऐप्लिकेशन > खास ऐक्सेस > अनजान ऐप्लिकेशन इंस्टॉल करें)।',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'अगर Play Protect कोई चेतावनी दिखाए, तो “ज़्यादा जानकारी” और फिर “फिर भी इंस्टॉल करें” चुनो।',
@@ -93,7 +93,7 @@ const hi: Textes = {
       'iPhone और iPad पर Chatvardage किसी फ़ाइल से सीधे इंस्टॉल नहीं होता: इसके लिए App Store या TestFlight से होकर जाना होगा।',
     "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
       'TestFlight के लिए: App Store से TestFlight ऐप इंस्टॉल करो।',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur votre appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
       'फिर अपने डिवाइस पर Chatvardage का न्योता लिंक खोलो, और TestFlight में “स्वीकार करें” और “इंस्टॉल करें” पर टैप करो।',
     "Aucune version iOS n'est publiée pour le moment.": 'अभी कोई iOS वर्शन जारी नहीं किया गया है।',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
