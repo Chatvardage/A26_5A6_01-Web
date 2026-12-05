@@ -59,30 +59,30 @@ const ko: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': '이 페이지에서 APK 파일을 다운로드하세요.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       '다운로드한 파일을 여세요. Android에서 요청하면 사용 중인 브라우저에서 출처를 알 수 없는 앱을 설치할 수 있도록 허용하세요(설정 > 애플리케이션 > 특별한 접근 > 출처를 알 수 없는 앱 설치).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Play Protect 경고가 표시되면 ‘세부정보 더보기’를 누른 다음 ‘무시하고 설치하기’를 누르세요.',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       '설치를 확인한 다음 Chatvardage를 열고 로그인하세요.',
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       '이 APK는 Play Store 밖에서 배포되므로 설치할 때 Play Protect 경고가 표시될 수 있어요.',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       '업데이트는 자동으로 되지 않아요. 새 버전은 이 페이지에서 받으세요.',
-    "Télécharger l'installateur (.exe).": '설치 프로그램(.exe)을 다운로드하세요.',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': '설치 프로그램(.exe)을 다운로드하세요.',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       '파일을 더블클릭하고 설치 마법사의 안내를 따르세요.',
     'Lancer Chatvardage depuis le menu Démarrer.': '시작 메뉴에서 Chatvardage를 실행하세요.',
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       '설치 프로그램에 서명이 없으면 Windows SmartScreen에 ‘Windows의 PC 보호’가 표시될 수 있어요. 이때는 ‘추가 정보’를 클릭한 다음 ‘실행’을 클릭하세요.',
-    "Télécharger l'image disque (.dmg).": '디스크 이미지(.dmg)를 다운로드하세요.',
+    'Télécharger l’image disque (.dmg).': '디스크 이미지(.dmg)를 다운로드하세요.',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       '파일을 열고 Chatvardage를 ‘응용 프로그램’ 폴더로 드래그하세요.',
     'Lancer Chatvardage depuis le dossier Applications.':
       '‘응용 프로그램’ 폴더에서 Chatvardage를 실행하세요.',
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       '앱이 공증되지 않았다면 Gatekeeper가 처음 실행을 차단해요. 앱을 오른쪽 클릭하고 ‘열기’를 선택한 다음, 다시 ‘열기’를 눌러 확인하세요. 또는 시스템 설정 > 개인정보 보호 및 보안 > ‘그래도 열기’를 사용할 수도 있어요.',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       '이 arm64 빌드는 Apple Silicon(M 시리즈 칩)을 탑재한 Mac이 필요해요. Intel 기반 Mac용 빌드는 배포하지 않아요.',
     'Télécharger le fichier AppImage.': 'AppImage 파일을 다운로드하세요.',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -90,16 +90,16 @@ const ko: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': '실행하세요: ./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       '일부 배포판에서는 AppImage를 실행하려면 FUSE가 필요해요(Ubuntu 22.04 이상에서는 libfuse2 패키지).',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       'iPhone과 iPad에서는 파일로 Chatvardage를 바로 설치할 수 없어요. App Store나 TestFlight를 통해 설치해야 해요.',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       'TestFlight를 사용하려면: App Store에서 TestFlight 앱을 설치하세요.',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       '그런 다음 기기에서 Chatvardage 초대 링크를 열고, TestFlight에서 ‘수락’과 ‘설치’를 탭하세요.',
-    "Aucune version iOS n'est publiée pour le moment.": '아직 출시된 iOS 버전은 없어요.',
+    'Aucune version iOS n’est publiée pour le moment.': '아직 출시된 iOS 버전은 없어요.',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'TestFlight 테스트 버전은 90일이 지나면 만료돼요. 그때는 TestFlight에서 업데이트해야 해요.',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       '다운로드하기 전에 카드에 표시된 아키텍처(Apple Silicon 또는 Intel)를 확인하세요.',
   },
   guide: {

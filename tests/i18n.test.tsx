@@ -124,6 +124,12 @@ describe('langues du site', () => {
 });
 
 describe('dictionnaires', () => {
+  it('écrit les étapes d’installation avec l’apostrophe typographique', () => {
+    for (const source of [manifeste, demo]) {
+      expect(JSON.stringify(source)).not.toMatch(/\p{L}'\p{L}/u);
+    }
+  });
+
   it('tutoie en français, comme les clients', () => {
     const vouvoiement = /\b(vous|votre|vos|vôtres?)\b|\b(?!chez\b|assez\b)[a-zéèêç]+ez\b/i;
     expect(chaines(fr).filter((texte) => vouvoiement.test(texte))).toEqual([]);

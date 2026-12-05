@@ -62,31 +62,31 @@ const ja: Textes = {
   installation: {
     'Télécharger le fichier APK depuis cette page.':
       'このページから APK ファイルをダウンロードします。',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       'ダウンロードしたファイルを開きます。Android に求められた場合は、お使いのブラウザーに提供元不明のアプリのインストールを許可してください（設定 > アプリ > 特別なアプリアクセス > 不明なアプリのインストール）。',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Play Protect の警告が表示された場合は、「詳細」をタップしてから「このままインストール」をタップします。',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       'インストールを確定したら、Chatvardage を開いてログインします。',
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       'この APK は Play Store 以外で配布されているため、インストール時に Play Protect が警告を表示することがあります。',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       'アップデートは自動では行われません。新しいバージョンは、このページから入手してください。',
-    "Télécharger l'installateur (.exe).": 'インストーラー（.exe）をダウンロードします。',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': 'インストーラー（.exe）をダウンロードします。',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       'ファイルをダブルクリックし、インストールウィザードの指示に従います。',
     'Lancer Chatvardage depuis le menu Démarrer.':
       'スタートメニューから Chatvardage を起動します。',
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       'インストーラーが署名されていない場合、Windows SmartScreen に「Windows によって PC が保護されました」と表示されることがあります。その場合は「詳細情報」をクリックしてから「実行」をクリックします。',
-    "Télécharger l'image disque (.dmg).": 'ディスクイメージ（.dmg）をダウンロードします。',
+    'Télécharger l’image disque (.dmg).': 'ディスクイメージ（.dmg）をダウンロードします。',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       'ファイルを開き、Chatvardage を「アプリケーション」フォルダにドラッグします。',
     'Lancer Chatvardage depuis le dossier Applications.':
       '「アプリケーション」フォルダから Chatvardage を起動します。',
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       'アプリが公証されていない場合、初回起動時に Gatekeeper によってブロックされます。アプリを右クリックして「開く」を選び、もう一度「開く」をクリックして確定してください。または、システム設定 >「プライバシーとセキュリティ」>「このまま開く」からも開けます。',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       'この arm64 ビルドには Apple Silicon（M シリーズチップ）搭載の Mac が必要です。Intel 搭載 Mac 向けのビルドは配布していません。',
     'Télécharger le fichier AppImage.': 'AppImage ファイルをダウンロードします。',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -94,16 +94,16 @@ const ja: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': '起動します：./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       '一部のディストリビューションでは、AppImage の実行に FUSE が必要です（Ubuntu 22.04 以降では libfuse2 パッケージ）。',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       'iPhone や iPad では、ファイルから直接 Chatvardage をインストールすることはできません。App Store または TestFlight を利用する必要があります。',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       'TestFlight を使う場合：App Store から TestFlight アプリをインストールします。',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       '次に、お使いの端末で Chatvardage の招待リンクを開き、TestFlight で「受け入れる」、続いて「インストール」をタップします。',
-    "Aucune version iOS n'est publiée pour le moment.": '現在、iOS 版は公開されていません。',
+    'Aucune version iOS n’est publiée pour le moment.': '現在、iOS 版は公開されていません。',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'TestFlight のテスト版は 90 日で期限切れになります。その際は TestFlight からアップデートしてください。',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       'ダウンロードする前に、カードに記載されたアーキテクチャ（Apple Silicon または Intel）を確認してください。',
   },
   guide: {

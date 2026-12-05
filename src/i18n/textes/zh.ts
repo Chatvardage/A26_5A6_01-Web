@@ -57,29 +57,29 @@ const zh: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': '从本页面下载 APK 文件。',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       '打开下载的文件。如果 Android 提示，请允许你的浏览器安装未知来源的应用（设置 > 应用 > 特殊应用权限 > 安装未知应用）。',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       '如果 Play Protect 显示警告，请点按“更多详情”，然后点按“仍然安装”。',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       '确认安装，然后打开 Chatvardage 并登录。',
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       '此 APK 不通过 Play Store 分发：安装时 Play Protect 可能会显示警告。',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       '应用不会自动更新：请回到本页面获取新版本。',
-    "Télécharger l'installateur (.exe).": '下载安装程序（.exe）。',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': '下载安装程序（.exe）。',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       '双击该文件，然后按照安装向导操作。',
     'Lancer Chatvardage depuis le menu Démarrer.': '从“开始”菜单启动 Chatvardage。',
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       '如果安装程序未签名，Windows SmartScreen 可能会显示“Windows 已保护你的电脑”：请点击“更多信息”，然后点击“仍要运行”。',
-    "Télécharger l'image disque (.dmg).": '下载磁盘映像（.dmg）。',
+    'Télécharger l’image disque (.dmg).': '下载磁盘映像（.dmg）。',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       '打开该文件，将 Chatvardage 拖到“应用程序”文件夹中。',
     'Lancer Chatvardage depuis le dossier Applications.': '从“应用程序”文件夹启动 Chatvardage。',
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       '如果应用未经公证，Gatekeeper 会阻止首次启动：请右键点按该应用，选择“打开”，然后再次点按“打开”确认。也可以前往“系统设置” > “隐私与安全性” > “仍要打开”。',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       '此 arm64 版本需要搭载 Apple Silicon（M 系列芯片）的 Mac。目前不提供适用于 Intel 芯片 Mac 的版本。',
     'Télécharger le fichier AppImage.': '下载 AppImage 文件。',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -87,16 +87,16 @@ const zh: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': '运行：./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       '某些发行版需要 FUSE 才能运行 AppImage（在 Ubuntu 22.04 及更高版本上为 libfuse2 软件包）。',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       '在 iPhone 和 iPad 上无法直接通过文件安装 Chatvardage：需要通过 App Store 或 TestFlight 安装。',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       '使用 TestFlight：先从 App Store 安装 TestFlight 应用。',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       '然后在你的设备上打开 Chatvardage 邀请链接，并在 TestFlight 中轻点“接受”和“安装”。',
-    "Aucune version iOS n'est publiée pour le moment.": '目前尚未发布 iOS 版本。',
+    'Aucune version iOS n’est publiée pour le moment.': '目前尚未发布 iOS 版本。',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'TestFlight 测试版会在 90 天后过期：届时需要在 TestFlight 中更新。',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       '下载前，请核对卡片上标明的架构（Apple Silicon 或 Intel）。',
   },
   guide: {

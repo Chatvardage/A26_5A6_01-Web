@@ -59,30 +59,30 @@ const tr: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'APK dosyasını bu sayfadan indir.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       'İndirilen dosyayı aç. Android isterse tarayıcın için bilinmeyen kaynaklardan yüklemeye izin ver (Ayarlar > Uygulamalar > Özel uygulama erişimi > Bilinmeyen uygulamaları yükle).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Play Protect bir uyarı gösterirse önce “Diğer ayrıntılar”, ardından “Yine de yükle” seçeneğine dokun.',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       "Yüklemeyi onayla, ardından Chatvardage'ı aç ve giriş yap.",
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       'Bu APK, Play Store dışında dağıtılır: Play Protect yükleme sırasında bir uyarı gösterebilir.',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       'Güncellemeler otomatik değildir: yeni bir sürüm almak için bu sayfaya geri dön.',
-    "Télécharger l'installateur (.exe).": 'Yükleyiciyi (.exe) indir.',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': 'Yükleyiciyi (.exe) indir.',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       'Dosyaya çift tıkla ve kurulum sihirbazındaki adımları izle.',
     'Lancer Chatvardage depuis le menu Démarrer.': "Chatvardage'ı Başlat menüsünden çalıştır.",
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       'Yükleyici imzalı değilse Windows SmartScreen “Windows bilgisayarınızı korudu” uyarısını gösterebilir: önce “Ek bilgi”, ardından “Yine de çalıştır” seçeneğine tıkla.',
-    "Télécharger l'image disque (.dmg).": 'Disk görüntüsünü (.dmg) indir.',
+    'Télécharger l’image disque (.dmg).': 'Disk görüntüsünü (.dmg) indir.',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       "Dosyayı aç ve Chatvardage'ı Uygulamalar klasörüne sürükle.",
     'Lancer Chatvardage depuis le dossier Applications.':
       "Chatvardage'ı Uygulamalar klasöründen başlat.",
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       'Uygulama noter onaylı değilse Gatekeeper ilk açılışı engeller: uygulamaya sağ tıkla, “Aç” seçeneğini seç, ardından “Aç” ile onayla. Diğer seçenek: Sistem Ayarları > Gizlilik ve Güvenlik > “Yine de Aç”.',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       "Bu arm64 sürümü, Apple Silicon (M çip) bir Mac gerektirir. Intel işlemcili Mac'ler için bir sürüm dağıtılmıyor.",
     'Télécharger le fichier AppImage.': 'AppImage dosyasını indir.',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -90,16 +90,16 @@ const tr: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': 'Dosyayı çalıştır: ./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       'Bazı dağıtımlar, AppImage dosyalarını çalıştırmak için FUSE gerektirir (Ubuntu 22.04 ve sonrasında libfuse2 paketi).',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       'Chatvardage, iPhone ve iPad cihazlara doğrudan bir dosyadan yüklenemez: App Store veya TestFlight üzerinden yüklemen gerekecek.',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       "TestFlight için: TestFlight uygulamasını App Store'dan yükle.",
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       "Ardından Chatvardage davet bağlantısını cihazında aç ve TestFlight'ta önce “Kabul Et”, sonra “Yükle” düğmesine dokun.",
-    "Aucune version iOS n'est publiée pour le moment.": 'Şu an yayımlanmış bir iOS sürümü yok.',
+    'Aucune version iOS n’est publiée pour le moment.': 'Şu an yayımlanmış bir iOS sürümü yok.',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'Bir TestFlight test sürümünün süresi 90 gün sonra dolar: sürümü TestFlight üzerinden güncellemen gerekecek.',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       'İndirmeden önce kartta belirtilen mimariyi (Apple Silicon veya Intel) kontrol et.',
   },
   guide: {

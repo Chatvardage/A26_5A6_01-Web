@@ -60,30 +60,30 @@ const en: Textes = {
   },
   installation: {
     'Télécharger le fichier APK depuis cette page.': 'Download the APK file from this page.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    'Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).':
       'Open the downloaded file. If Android asks, allow your browser to install apps from unknown sources (Settings > Apps > Special app access > Install unknown apps).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'If Play Protect shows a warning, choose “More details”, then “Install anyway”.',
-    "Confirmer l'installation, puis ouvrir Chatvardage et se connecter.":
+    'Confirmer l’installation, puis ouvrir Chatvardage et se connecter.':
       'Confirm the installation, then open Chatvardage and sign in.',
-    "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.":
+    'Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.':
       'This APK is distributed outside the Play Store: Play Protect may show a warning during installation.',
     'Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version.':
       'Updates are not automatic: come back to this page to get a new version.',
-    "Télécharger l'installateur (.exe).": 'Download the installer (.exe).',
-    "Double-cliquer sur le fichier et suivre l'assistant d'installation.":
+    'Télécharger l’installateur (.exe).': 'Download the installer (.exe).',
+    'Double-cliquer sur le fichier et suivre l’assistant d’installation.':
       'Double-click the file and follow the setup wizard.',
     'Lancer Chatvardage depuis le menu Démarrer.': 'Launch Chatvardage from the Start menu.',
-    "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».":
+    'Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ».':
       'If the installer is not signed, Windows SmartScreen may show “Windows protected your PC”: click “More info”, then “Run anyway”.',
-    "Télécharger l'image disque (.dmg).": 'Download the disk image (.dmg).',
+    'Télécharger l’image disque (.dmg).': 'Download the disk image (.dmg).',
     'Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.':
       'Open the file and drag Chatvardage into the Applications folder.',
     'Lancer Chatvardage depuis le dossier Applications.':
       'Launch Chatvardage from the Applications folder.',
-    "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».":
+    'Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».':
       'If the app is not notarized, Gatekeeper blocks the first launch: right-click the app, choose “Open”, then confirm with “Open”. Another option: System Settings > Privacy & Security > “Open Anyway”.',
-    "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n'est distribuée.":
+    'Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée.':
       'This arm64 build requires an Apple Silicon Mac (M-series chip). No build for Intel Macs is distributed.',
     'Télécharger le fichier AppImage.': 'Download the AppImage file.',
     'Le rendre exécutable : chmod +x Chatvardage-*.AppImage':
@@ -91,16 +91,16 @@ const en: Textes = {
     'Le lancer : ./Chatvardage-*.AppImage': 'Run it: ./Chatvardage-*.AppImage',
     'Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent).':
       'Some distributions require FUSE to run an AppImage (libfuse2 package on Ubuntu 22.04 and later).',
-    "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.":
+    'Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.':
       'Chatvardage cannot be installed directly from a file on iPhone and iPad: it will go through the App Store or TestFlight.',
-    "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
+    'Pour TestFlight : installer l’app TestFlight depuis l’App Store.':
       'For TestFlight: install the TestFlight app from the App Store.',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    'Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.':
       'Then open the Chatvardage invitation link on your device, and tap “Accept” and “Install” in TestFlight.',
-    "Aucune version iOS n'est publiée pour le moment.": 'No iOS version has been released yet.',
+    'Aucune version iOS n’est publiée pour le moment.': 'No iOS version has been released yet.',
     'Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight.':
       'A TestFlight test build expires after 90 days: you will need to update it from TestFlight.',
-    "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.":
+    'Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger.':
       'Check the architecture (Apple Silicon or Intel) shown on the card before downloading.',
   },
   guide: {
