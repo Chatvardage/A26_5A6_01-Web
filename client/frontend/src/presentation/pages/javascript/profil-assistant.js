@@ -99,6 +99,8 @@
   const RAISONS_CONNEXION = {
     identifiants: 'assistantMcp.passwordRequired',
     motDePasse: 'profile.currentPasswordIncorrect',
+    debit: 'errors.ERR_HTTP_429',
+    reseau: 'errors.ERR_RESEAU_INDISPONIBLE',
     lancement: 'assistantMcp.launchFailed',
   };
 
