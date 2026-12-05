@@ -62,7 +62,7 @@ const de: Textes = {
   installation: {
     'Télécharger le fichier APK depuis cette page.':
       'Lade die APK-Datei von dieser Seite herunter.',
-    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour votre navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
+    "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).":
       'Öffne die heruntergeladene Datei. Wenn Android danach fragt, erlaube deinem Browser die Installation aus unbekannten Quellen (Einstellungen > Apps > Spezieller App-Zugriff > Unbekannte Apps installieren).',
     'Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».':
       'Wenn Play Protect eine Warnung anzeigt, wähle „Weitere Details“ und dann „Trotzdem installieren“.',
@@ -97,7 +97,7 @@ const de: Textes = {
       'Chatvardage lässt sich auf iPhone und iPad nicht direkt aus einer Datei installieren: Die Installation erfolgt über den App Store oder über TestFlight.',
     "Pour TestFlight : installer l'app TestFlight depuis l'App Store.":
       'Für TestFlight: Installiere die TestFlight-App aus dem App Store.',
-    "Ouvrir ensuite le lien d'invitation Chatvardage sur votre appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
+    "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight.":
       'Öffne dann den Chatvardage-Einladungslink auf deinem Gerät und tippe in TestFlight auf „Akzeptieren“ und „Installieren“.',
     "Aucune version iOS n'est publiée pour le moment.":
       'Derzeit ist keine iOS-Version veröffentlicht.',

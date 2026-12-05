@@ -124,6 +124,11 @@ describe('langues du site', () => {
 });
 
 describe('dictionnaires', () => {
+  it('tutoie en français, comme les clients', () => {
+    const vouvoiement = /\b(vous|votre|vos|vôtres?)\b|\b(?!chez\b|assez\b)[a-zéèêç]+ez\b/i;
+    expect(chaines(fr).filter((texte) => vouvoiement.test(texte))).toEqual([]);
+  });
+
   it.each(LANGUES.map((langue) => langue.code))(
     'donne en %s la même structure, les mêmes marques et toutes les phrases d’installation',
     async (code) => {

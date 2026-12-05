@@ -7,7 +7,7 @@
       "architecture": "universal",
       "installSteps": [
         "Télécharger le fichier APK depuis cette page.",
-        "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour votre navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).",
+        "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).",
         "Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».",
         "Confirmer l'installation, puis ouvrir Chatvardage et se connecter."
       ],
@@ -78,7 +78,7 @@
       "installSteps": [
         "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.",
         "Pour TestFlight : installer l'app TestFlight depuis l'App Store.",
-        "Ouvrir ensuite le lien d'invitation Chatvardage sur votre appareil, puis toucher « Accepter » et « Installer » dans TestFlight."
+        "Ouvrir ensuite le lien d'invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight."
       ],
       "restrictions": [
         "Aucune version iOS n'est publiée pour le moment.",
