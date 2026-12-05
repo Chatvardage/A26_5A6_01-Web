@@ -86,6 +86,21 @@ function texteDanger(jetons, base) {
   return meilleurSurTous(fonds, [jetons.texte, '#ffffff', '#000000']);
 }
 
+function texteSecondaire(jetons) {
+  const fonds = [jetons.main, jetons.surface, jetons.rail];
+  for (let pas = 0; pas <= 100; pas += 1) {
+    const couleur = melanger(jetons.muted, jetons.texte, 1 - pas / 100);
+    if (
+      fonds.every(
+        (fond) => contraste(couleur, fond) >= CONTRASTE_TEXTE_SUR_ACCENT
+      )
+    ) {
+      return couleur;
+    }
+  }
+  return meilleurSurTous(fonds, [jetons.texte, '#ffffff', '#000000']);
+}
+
 function texteSurPrimaire(jetons) {
   return (
     [jetons.surAccent, jetons.texte].find(
@@ -145,6 +160,7 @@ function variablesCss(theme, jetons, base, toutes = false) {
   variables['--bg-bubble'] = bulle;
   variables['--on-primary'] = texteSurPrimaire(jetons);
   variables['--on-accent'] = texteSurAccent(jetons);
+  variables['--text-muted'] = texteSecondaire(jetons);
   variables['--titlebar-text'] = texteBarreTitre(jetons);
   variables['--danger-text'] = texteDanger(jetons, base);
   variables['--placeholder-text'] = texteIndication({

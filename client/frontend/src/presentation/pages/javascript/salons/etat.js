@@ -69,6 +69,12 @@ function ecrireStockage(stockage, clef, valeur) {
 function roleActuel() {
   return etat.serveurActif?.monRole ?? null;
 }
+function tientRoleModerateur() {
+  const serveur = etat.serveurActif;
+  return (serveur?.roles ?? []).some(
+    (role) => role.moderateur && (serveur.mesRoles ?? []).includes(role.id)
+  );
+}
 let presences = {};
 let etatReseau = { statut: 'inconnu', reconnexions: 0 };
 let fenetreEstFocusee = true;

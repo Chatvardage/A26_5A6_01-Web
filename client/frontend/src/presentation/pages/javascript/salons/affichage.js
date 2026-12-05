@@ -125,7 +125,7 @@ function afficherUtilisateurCourant() {
         ? 'channels.roleAdmin'
         : role === 'proprietaire'
           ? 'servers.roleOwner'
-          : role === 'moderateur'
+          : role === 'moderateur' && tientRoleModerateur()
             ? 'channels.roleModerator'
             : null;
     el.utilisateurRoleBadge.hidden = !cleRole;

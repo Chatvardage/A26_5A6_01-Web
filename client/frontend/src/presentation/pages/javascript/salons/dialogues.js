@@ -509,7 +509,6 @@ el.avatarCourant?.addEventListener('keydown', (event) => {
 
 const CLES_ROLE = {
   proprietaire: 'servers.roleOwner',
-  moderateur: 'channels.roleModerator',
 };
 
 el.membres.addEventListener('click', () => {
@@ -605,10 +604,7 @@ el.membres.addEventListener('click', () => {
         },
       }),
     ];
-    const roleModerateur = (serveur.roles ?? []).some(
-      (r) => r.moderateur && roles.includes(r.id)
-    );
-    if (CLES_ROLE[role] && !(role === 'moderateur' && roleModerateur)) {
+    if (CLES_ROLE[role] && role !== 'moderateur') {
       details.push(
         creerEl('span', {
           classe: `member-role member-role--${role}`,

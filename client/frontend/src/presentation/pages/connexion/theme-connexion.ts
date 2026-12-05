@@ -87,7 +87,7 @@ export function apparenceConnexion(complet: ThemeComplet): ApparenceConnexion {
       '--mint': j.accent,
       '--on-accent': texteSurAccent(j),
       '--coral': complet.variables['--danger-text'] ?? j.danger,
-      '--muted': j.muted,
+      '--muted': complet.variables['--text-muted'] ?? j.muted,
       '--text': j.texte,
       '--input-text': j.texte,
       '--placeholder': melanger(

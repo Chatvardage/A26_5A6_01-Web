@@ -16,9 +16,24 @@ function exposerCanal(nom, action) {
   canaux.set(nom, action);
 }
 
+const CLE_RECHARGEMENT = 'chatvardage:rechargement-version';
+
+function doitRecharger(nom, stockage = window.sessionStorage) {
+  try {
+    if (stockage.getItem(CLE_RECHARGEMENT) === nom) return false;
+    stockage.setItem(CLE_RECHARGEMENT, nom);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function invoquer(nom, donnees) {
   const action = canaux.get(nom);
-  if (!action) throw new Error(`Canal inconnu : ${nom}`);
+  if (!action) {
+    if (doitRecharger(nom)) window.location.reload();
+    throw new Error(`Canal inconnu : ${nom}`);
+  }
   return action(donnees === undefined ? {} : structuredClone(donnees));
 }
 
@@ -57,4 +72,5 @@ module.exports = {
   ecouter,
   envoyer,
   oublierEcouteurs,
+  doitRecharger,
 };
