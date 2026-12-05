@@ -511,7 +511,8 @@ body {
 }
 
 .group-member-count {
-  padding: 0;
+  margin: -5px 0;
+  padding: 5px 0;
   border: 0;
   background: transparent;
   color: var(--text-muted);
