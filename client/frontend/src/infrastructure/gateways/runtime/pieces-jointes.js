@@ -3,6 +3,7 @@
 const nacl = require('tweetnacl');
 const { decodeBase64, encodeBase64 } = require('tweetnacl-util');
 const { erreurReponseInvalide } = require('./constantes');
+const { caractereInterdit } = require('./caracteres-noms');
 
 const MAX_FICHIERS = 10;
 const TAILLE_MAX_FICHIER = 10_000_000;
@@ -22,13 +23,6 @@ const TYPES_IMAGES = new Set([
 ]);
 const TYPE_VALIDE =
   /^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$/;
-
-function caractereInterdit(caractere) {
-  const code = caractere.codePointAt(0);
-  return (
-    code < 0x20 || (code >= 0x7f && code <= 0x9f) || '/\\'.includes(caractere)
-  );
-}
 
 function nettoyerNom(nom) {
   const caracteres = [...String(nom ?? '')]
@@ -98,7 +92,10 @@ function trierFichiers(liste) {
 function mapperFichiers(brut) {
   const fichiers = trierFichiers(brut?.fichiers).map((fichier) => ({
     id: fichier.id,
-    nom: typeof fichier.nom === 'string' && fichier.nom ? fichier.nom : null,
+    nom:
+      typeof fichier.nom === 'string' && fichier.nom
+        ? nettoyerNom(fichier.nom)
+        : null,
     type: typeof fichier.type === 'string' ? fichier.type : null,
     taille: fichier.taille,
     largeur: dimension(fichier.largeur),
@@ -327,7 +324,14 @@ module.exports = {
       delaiMs: DELAI_ENVOI_MS,
       progression,
     }).catch((erreur) => erreurReponseInvalide(erreur, reponseAId));
-    if (type === 'groupe') return;
+    if (type === 'groupe') {
+      return {
+        fichiers: trierFichiers(brut?.fichiers).map((fichier, index) => ({
+          id: fichier.id,
+          taille: decrits[index]?.meta.taille,
+        })),
+      };
+    }
     const message =
       type === 'dm'
         ? this.mapperMessageDm(this.clairEnvoye(brut, contenuEnvoye))

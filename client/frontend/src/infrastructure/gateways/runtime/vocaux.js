@@ -152,15 +152,7 @@ module.exports = {
     this.verifierReseauConnecte();
     const info = this.indexMessages.get(messageId);
     if (!info) throw new Error('ERR_MESSAGE_INTROUVABLE');
-    const id = encodeURIComponent(messageId);
-    let chemin;
-    if (info.type === 'salon') {
-      chemin = `/api/messages/rooms/${encodeURIComponent(info.roomId)}/${id}`;
-    } else if (info.type === 'groupe') {
-      chemin = this.cheminMessageGroupe(info, messageId);
-    } else {
-      chemin = `/api/messages/${id}`;
-    }
+    const chemin = this.cheminMessage(info, messageId);
     const audio = this.appelHttp(`${chemin}/vocal`, { binaire: true });
     if (!chiffre) return audio;
     const connue = this.secretsVocaux.get(messageId);

@@ -126,10 +126,8 @@ function envoyerPiecesDm(contenu, chiffrer) {
   reponsesEnCoursDm.delete(conversationId);
   actualiserApercuReponseDm();
   ajouterMessageEnAttenteDm(conversationId, message);
-  if (etatReseau.statut !== 'connecte') {
-    void renderActiveConversation({ conserverPositionScroll: true });
-    return;
-  }
+  void renderActiveConversation();
+  if (etatReseau.statut !== 'connecte') return;
   if (timersArretSaisieDm[conversationId]) {
     clearTimeout(timersArretSaisieDm[conversationId]);
     delete timersArretSaisieDm[conversationId];
