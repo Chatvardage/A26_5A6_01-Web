@@ -8,6 +8,14 @@ et affiche, pour chaque plateforme, la version, la date de publication et les in
 
 🌐 **Site en production :** https://chatvardage.xyz
 
+## Aperçu
+
+Captures du 5 décembre 2026, sur la pile locale.
+
+| Dans le navigateur                                                                                         | Sur un téléphone (390 px)                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Client web à 1280 px : serveurs, salons et discussion du salon « général »](doc/captures/navigateur.png) | ![Client web à 390 px : barre de titre avec le menu et le bouton Télécharger, discussion en pleine largeur](doc/captures/telephone.png) |
+
 ---
 
 ## Fonctionnalités
