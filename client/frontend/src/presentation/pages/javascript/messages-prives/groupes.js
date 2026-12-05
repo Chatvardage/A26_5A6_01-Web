@@ -960,8 +960,9 @@
     }
     enCoursGroupes.add(message.id);
     rendreMessages({ forcer: true, suivre: true });
+    let envoye;
     try {
-      await window.PiecesJointes.envoyer({
+      envoye = await window.PiecesJointes.envoyer({
         type: 'groupe',
         cibleId: message.conversationId,
         message,
@@ -982,7 +983,7 @@
     }
     remplacerEnAttente(message, () => null);
     enCoursGroupes.delete(message.id);
-    window.PiecesJointes.liberer(message.piecesLocales);
+    window.PiecesJointes.adopter(message.piecesLocales, envoye?.fichiers);
     if (selection?.id === message.conversationId) {
       await chargerMessages(false, true);
     }
@@ -1065,10 +1066,8 @@
       ...enAttenteOuvertes(),
       message,
     ]);
-    if (reseau().statut !== 'connecte') {
-      rendreMessages({ forcer: true, suivre: true });
-      return;
-    }
+    rendreMessages({ forcer: true, allerEnBas: true });
+    if (reseau().statut !== 'connecte') return;
     void envoyerEnAttente(message);
   }
 
@@ -1091,6 +1090,7 @@
     suivre = false,
     conserverPosition = false,
     forcer = false,
+    allerEnBas = false,
   } = {}) {
     const enAttente = enAttenteOuvertes();
     const nouvelle = JSON.stringify([
@@ -1124,7 +1124,7 @@
     ChatUiShared.restaurerFocus(focus);
     if (conserverPosition)
       liste.scrollTop = position + liste.scrollHeight - hauteur;
-    else if (suivre && (enBas || hauteur <= liste.clientHeight))
+    else if (allerEnBas || (suivre && (enBas || hauteur <= liste.clientHeight)))
       liste.scrollTop = liste.scrollHeight;
     else liste.scrollTop = position;
   }

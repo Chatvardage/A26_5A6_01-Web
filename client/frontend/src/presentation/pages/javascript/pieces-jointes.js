@@ -37,6 +37,7 @@
   };
   const cache = new Map();
   const chargements = new Map();
+  const remplacements = new Map();
   const progressions = new Map();
   let tailleCache = 0;
   let compteur = 0;
@@ -232,19 +233,27 @@
   }
 
   function liberer(pieces) {
-    for (const piece of pieces ?? []) {
-      if (piece.url) global.URL.revokeObjectURL(piece.url);
-    }
+    const urls = (pieces ?? []).map((piece) => piece.url).filter(Boolean);
+    const revoquer = () =>
+      urls.forEach((url) => global.URL.revokeObjectURL(url));
+    const visionneuse = global.document?.querySelector(
+      'dialog.pj-visionneuse[open]'
+    );
+    if (visionneuse) visionneuse.addEventListener('close', revoquer);
+    else revoquer();
   }
 
   async function preparerEnvoi(pieces) {
     return Promise.all(
       pieces.map(async (piece) => {
         await piece.mesure;
+        const donnees = await piece.fichier.arrayBuffer().catch(() => {
+          throw new Error('ERR_FICHIER_ILLISIBLE');
+        });
         return {
           nom: piece.nom,
           type: piece.type,
-          donnees: await piece.fichier.arrayBuffer(),
+          donnees,
           ...(piece.largeur && piece.hauteur
             ? { largeur: piece.largeur, hauteur: piece.hauteur }
             : {}),
@@ -342,9 +351,9 @@
   function adopter(locales, fichiers) {
     (fichiers ?? []).forEach((fichier, index) => {
       const locale = locales[index];
-      if (locale?.taille === fichier.taille && !cache.has(fichier.id)) {
-        memoriser(fichier.id, locale.fichier);
-      }
+      if (locale?.taille !== fichier.taille) return;
+      remplacements.set(locale.idLocal, fichier.id);
+      if (!cache.has(fichier.id)) memoriser(fichier.id, locale.fichier);
     });
     liberer(locales);
   }
@@ -353,6 +362,7 @@
     for (const { url } of cache.values()) global.URL.revokeObjectURL(url);
     cache.clear();
     chargements.clear();
+    remplacements.clear();
     tailleCache = 0;
   }
 
@@ -545,7 +555,7 @@
     if (nombre === 1) {
       const { largeur, hauteur } = dimensionsUnique(images[0]);
       grille.style.setProperty('--pj-largeur', `${largeur}px`);
-      grille.style.setProperty('--pj-hauteur', `${hauteur}px`);
+      grille.style.setProperty('--pj-ratio', `${largeur} / ${hauteur}`);
     }
     return grille;
   }
@@ -617,7 +627,9 @@
       Number.parseInt(grille?.style.getPropertyValue('--pj-largeur'), 10) ||
       320;
     const largeur = cartes
-      ? 320
+      ? grille
+        ? Math.max(largeurGrille, 240)
+        : 320
       : texte.hidden
         ? largeurGrille
         : Math.max(largeurGrille, 200);
@@ -740,7 +752,8 @@
       if (!document.querySelector('dialog.pj-visionneuse')) {
         document.documentElement.classList.remove('pj-defilement-bloque');
       }
-      const id = origine.dataset.pieceId;
+      const id =
+        remplacements.get(origine.dataset.pieceId) ?? origine.dataset.pieceId;
       const cible = origine.isConnected
         ? origine
         : [...document.querySelectorAll('[data-piece-id]')].find(
@@ -766,7 +779,6 @@
     const brouillons = new Map();
     let affichee = null;
     let erreurs = [];
-    let verrouille = false;
 
     const pieces = () => brouillons.get(affichee) ?? [];
 
@@ -782,11 +794,12 @@
     }
 
     function creerElementBandeau(piece) {
-      const item = element(
-        'li',
+      const item = element('li', 'pj-emplacement');
+      item.dataset.pieceId = piece.idLocal;
+      const carte = element(
+        'div',
         piece.url ? 'pj-brouillon pj-brouillon--image' : 'pj-brouillon'
       );
-      item.dataset.pieceId = piece.idLocal;
       if (piece.url) {
         const vignette = element('img', 'pj-vignette');
         vignette.alt = t('attachments.imageLabel', { name: piece.nom });
@@ -803,9 +816,9 @@
           illisible.appendChild(icone('imageBarree', 'pj-icone-echec'));
           vignette.replaceWith(illisible);
         });
-        signalerPetite(vignette, item, 'pj-brouillon--petite');
+        signalerPetite(vignette, carte, 'pj-brouillon--petite');
         vignette.src = piece.url;
-        item.appendChild(vignette);
+        carte.appendChild(vignette);
       } else {
         const infos = element('span', 'pj-carte-infos');
         const nom = element('span', 'pj-carte-nom');
@@ -814,7 +827,7 @@
         const taille = element('span', 'pj-carte-taille');
         taille.textContent = formaterTaille(piece.taille);
         infos.append(nom, taille);
-        item.append(icone(typeFichier(piece)), infos);
+        carte.append(icone(typeFichier(piece)), infos);
       }
       const retirer = bouton('pj-retirer');
       retirer.textContent = '×';
@@ -822,9 +835,8 @@
         'aria-label',
         t('attachments.remove', { name: piece.nom })
       );
-      retirer.disabled = verrouille;
       retirer.addEventListener('click', () => retirerPiece(piece.idLocal));
-      item.appendChild(retirer);
+      item.append(carte, retirer);
       return item;
     }
 
@@ -843,12 +855,13 @@
         count: liste.length,
         max: LIMITES.nombre,
       });
-      total.title = t('attachments.counterLabel', {
+      total.setAttribute('aria-hidden', 'true');
+      const annonce = element('span', 'visually-hidden');
+      annonce.textContent = t('attachments.counterLabel', {
         count: liste.length,
         max: LIMITES.nombre,
       });
-      total.setAttribute('aria-label', total.title);
-      bandeau.replaceChildren(elements, total);
+      bandeau.replaceChildren(elements, total, annonce);
     }
 
     function retirerPiece(idLocal) {
@@ -865,21 +878,19 @@
       (suivants[Math.min(position, suivants.length - 1)] ?? joindre).focus();
     }
 
-    function actualiser({ forcer = false } = {}) {
+    function actualiser() {
       const destination = cible() || null;
-      joindre.disabled = verrouille || !destination;
-      if (destination === affichee && !forcer) return;
-      if (destination !== affichee) {
-        erreurs = [];
-        afficherErreurs();
-      }
+      joindre.disabled = !destination;
+      if (destination === affichee) return;
+      erreurs = [];
+      afficherErreurs();
       affichee = destination;
       afficher();
     }
 
     function ajouter(fichiers) {
       actualiser();
-      if (!affichee || verrouille) return false;
+      if (!affichee) return;
       const actuelles = pieces();
       const verification = verifierAjout(actuelles, [...fichiers]);
       if (verification.acceptes.length) {
@@ -891,7 +902,6 @@
       erreurs = verification.erreurs;
       afficherErreurs();
       afficher();
-      return true;
     }
 
     joindre.addEventListener('click', () => entree.click());
@@ -925,10 +935,6 @@
         afficherErreurs();
         afficher();
         return liste;
-      },
-      verrouiller(valeur) {
-        verrouille = valeur;
-        actualiser({ forcer: true });
       },
     };
   }

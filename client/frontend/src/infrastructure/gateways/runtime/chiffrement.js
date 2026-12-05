@@ -102,6 +102,9 @@ module.exports = {
       return { ...brut, content: contenu };
     }
     const ouvert = this.ouvrirFichiersChiffres(brut, contenu);
+    if (ouvert === false) {
+      return { ...brut, content: '', chiffre: false, illisible: true };
+    }
     const texte = ouvert ? ouvert.texte : contenu;
     this.memoriserTexteDm(brut.id, texte);
     return {

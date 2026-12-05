@@ -25,10 +25,8 @@ function envoyerPiecesSalon(contenu) {
   reponsesEnCoursSalon.delete(salonId);
   actualiserApercuReponseSalon();
   ajouterMessageEnAttenteSalon(salonId, message);
-  if (etatReseau.statut !== 'connecte') {
-    afficherMessages({ conserverPositionScroll: true });
-    return;
-  }
+  afficherMessages();
+  if (etatReseau.statut !== 'connecte') return;
   if (timersArretSaisie[salonId]) {
     clearTimeout(timersArretSaisie[salonId]);
     delete timersArretSaisie[salonId];

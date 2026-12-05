@@ -2,27 +2,19 @@
 
 const { chatGateway } = require('./gateway');
 const { envoyer, exposerCanal } = require('./securite');
+const {
+  caractereInterdit,
+} = require('../../frontend/src/infrastructure/gateways/runtime/caracteres-noms');
 
 const LONGUEUR_MAX_NOM = 200;
-const CARACTERES_INTERDITS = '\u007f<>:"/\\|?*';
+const CARACTERES_WINDOWS = '<>:"|?*';
 const envoisSuivis = new WeakMap();
-
-function caractereInterdit(caractere) {
-  const code = caractere.codePointAt(0);
-  return (
-    code < 0x20 ||
-    (code >= 0x80 && code <= 0x9f) ||
-    code === 0x200e ||
-    code === 0x200f ||
-    (code >= 0x202a && code <= 0x202e) ||
-    (code >= 0x2066 && code <= 0x2069) ||
-    CARACTERES_INTERDITS.includes(caractere)
-  );
-}
 
 function nomSur(nom) {
   const net = [...String(nom ?? '')]
-    .map((caractere) => (caractereInterdit(caractere) ? '_' : caractere))
+    .map((caractere) =>
+      caractereInterdit(caractere) || CARACTERES_WINDOWS.includes(caractere) ? '_' : caractere,
+    )
     .join('')
     .replace(/[. ]+$/, '')
     .trim();
