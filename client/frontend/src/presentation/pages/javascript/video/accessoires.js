@@ -286,7 +286,7 @@
           return;
         }
         detecteur
-          .detecter(source, horodatage)
+          .detecter(ctx.canvas, horodatage)
           .filter(visageComplet)
           .forEach((visage, indiceVisage) => {
             const points = pointsDuVisage(visage, largeur, hauteur);

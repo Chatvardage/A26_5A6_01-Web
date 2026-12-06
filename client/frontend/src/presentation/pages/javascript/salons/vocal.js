@@ -788,17 +788,20 @@ function dessinerScene() {
   if (vocal.focus) {
     const principale = tuiles.find((tuile) => tuile.cle === vocal.focus);
     const autres = tuiles.filter((tuile) => tuile.cle !== vocal.focus);
+    const principal = creerEl('div', {
+      classe: 'vocal-focus-principal',
+      enfants: [creerTuileVocale(principale)],
+    });
     elVocal.scene.replaceChildren(
-      creerEl('div', {
-        classe: 'vocal-focus-principal',
-        enfants: [creerTuileVocale(principale)],
-      }),
-      autres.length
-        ? creerEl('div', {
-            classe: 'vocal-bande',
-            enfants: autres.map(creerTuileVocale),
-          })
-        : null
+      ...(autres.length
+        ? [
+            principal,
+            creerEl('div', {
+              classe: 'vocal-bande',
+              enfants: autres.map(creerTuileVocale),
+            }),
+          ]
+        : [principal])
     );
     elVocal.scene.lastElementChild?.classList.toggle(
       'vide',

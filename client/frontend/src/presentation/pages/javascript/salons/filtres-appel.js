@@ -114,6 +114,11 @@
       ouvert = Boolean(valeur) && !bouton.hidden && !bouton.disabled;
       panneau.hidden = !ouvert;
       bouton.setAttribute('aria-expanded', String(ouvert));
+      if (ouvert) {
+        panneau
+          .querySelector('[aria-checked="true"]')
+          ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      }
     }
 
     function posee() {
