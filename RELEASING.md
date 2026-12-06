@@ -193,15 +193,15 @@ Voir aussi [SECURITY.md](./SECURITY.md) pour le durcissement du serveur.
 | Test depuis un poste filtré peu fiable                        | Le réseau intercepte HTTP et TLS                                                                                               | Tester avec [check-host.net](https://check-host.net) ou depuis le serveur (`ssh` puis `curl`).                    |
 | Avertissement nginx `protocol options redefined for [::]:443` | Le bloc API n'active pas `http2` sur la même adresse                                                                           | Sans effet, ignorer.                                                                                              |
 
-## État du serveur (actualisé le 10 novembre 2026)
+## Organisation du serveur
 
-- Site déployé dans `/var/www/chatvardage/site/`, dossiers `downloads/android` et `downloads/windows` créés.
+- Site dans `/var/www/chatvardage/site/`, téléchargements dans `/var/www/chatvardage/downloads/`.
 - Courriel de contact Let's Encrypt : celui du projet (enregistré avec `certbot update_account`).
-- Installateurs desktop 2.3.0 disponibles dans `downloads/windows`, `downloads/macos` et `downloads/linux` ; téléchargements HTTPS, tailles et SHA-256 vérifiés depuis le serveur. Les installateurs 2.2.0 y restent. macOS : Apple Silicon arm64 uniquement ; Windows/Linux : x64. Le manifeste de la version 1.1.0 du site, qui les annonce, est publié avec le déploiement du site.
+- Installateurs desktop dans `downloads/windows`, `downloads/macos` et `downloads/linux` (macOS : Apple Silicon arm64 uniquement ; Windows/Linux : x64), annoncés par le manifeste publié avec le site.
 - DNS (zone Cloudflare, en « DNS only ») : `A chatvardage.xyz` et `CNAME www` vers `54.39.108.185`.
 - Certificat Let's Encrypt `chatvardage.xyz` + `www` (webroot `/var/www/certbot`), renouvelé par certbot ; le hook `/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh` recharge nginx.
 - nginx : `deploy/nginx.conf` installé dans `sites-available/chatvardage-site`, `deploy/nginx-http-directives.conf` dans `conf.d/chatvardage-limits.conf`, et les deux snippets d'en-têtes dans `/etc/nginx/snippets/`. nginx 1.24 : pas de directive `http2 on` (utiliser `listen 443 ssl http2`). `deploy/nginx-http-temporaire.conf` ne sert plus qu'en secours (HTTP seulement).
 
-**Client web** : les snippets d'en-têtes autorisent désormais le cadre de même origine et les appels à l'API (`connect-src https://api.chatvardage.xyz wss://api.chatvardage.xyz`). Après le premier déploiement qui contient le client web, réinstaller les deux snippets (commandes ci-dessus, puis `sudo nginx -t && sudo systemctl reload nginx`) et ajouter `https://chatvardage.xyz` à `CORS_ORIGINS` de l'API (dépôt Infra). Sur le VPS de dev : réinstaller `deploy/nginx-dev-headers.conf` et ajouter `https://dev.chatvardage.xyz` à `CORS_ORIGINS` de la pile de dev.
+**Client web** : les snippets d'en-têtes autorisent le cadre de même origine et les appels à l'API (`connect-src https://api.chatvardage.xyz wss://api.chatvardage.xyz`). Après le premier déploiement qui contient le client web, réinstaller les deux snippets (commandes ci-dessus, puis `sudo nginx -t && sudo systemctl reload nginx`) et ajouter `https://chatvardage.xyz` à `CORS_ORIGINS` de l'API (dépôt Infra). Sur le VPS de dev : réinstaller `deploy/nginx-dev-headers.conf` et ajouter `https://dev.chatvardage.xyz` à `CORS_ORIGINS` de la pile de dev.
 
-L’APK Android 1.2.0 est également hébergé dans `downloads/android` : téléchargement HTTPS, taille et SHA-256 vérifiés depuis le serveur. L’APK 1.1.0 y reste. Les sources, révisions et contrôles sont consignés dans [Distribution BETA](doc/distribution-beta.md).
+L’APK Android est hébergé dans `downloads/android`.
