@@ -13,9 +13,9 @@
     };
   }
 
-  async function creerAvecRepli(vision, fileset, modele) {
+  async function creerAvecRepli(vision, fileset, modele, delegues = DELEGUES) {
     const erreurs = [];
-    for (const delegate of DELEGUES) {
+    for (const delegate of delegues) {
       try {
         const detecteur = await vision.FaceLandmarker.createFromOptions(
           fileset,
@@ -31,7 +31,7 @@
       }
     }
     throw new Error(ERR_FILTRE_INDISPONIBLE, {
-      cause: new AggregateError(erreurs, DELEGUES.join(', ')),
+      cause: new AggregateError(erreurs, delegues.join(', ')),
     });
   }
 
@@ -45,29 +45,60 @@
     } catch (erreur) {
       throw new Error(ERR_FILTRE_INDISPONIBLE, { cause: erreur });
     }
-    const { detecteur, delegate } = await creerAvecRepli(
+    let { detecteur, delegate } = await creerAvecRepli(
       bibliotheque,
       fileset,
       modele
     );
     let dernierHorodatage = 0;
     let ferme = false;
+    let bascule = false;
+    let echec = null;
+
+    function basculerSurCpu(erreur) {
+      if (delegate !== 'GPU') throw erreur;
+      detecteur.close();
+      delegate = null;
+      bascule = true;
+      creerAvecRepli(bibliotheque, fileset, modele, ['CPU']).then(
+        (cree) => {
+          bascule = false;
+          if (ferme) {
+            cree.detecteur.close();
+            return;
+          }
+          detecteur = cree.detecteur;
+          delegate = cree.delegate;
+        },
+        (erreurCpu) => {
+          echec = erreurCpu;
+        }
+      );
+    }
 
     return {
-      delegate,
+      get delegate() {
+        return delegate;
+      },
       detecter(source, horodatage) {
-        if (ferme) return [];
+        if (echec) throw echec;
+        if (ferme || bascule) return [];
         const instant = Number.isFinite(horodatage)
           ? Math.max(horodatage, dernierHorodatage + 1)
           : dernierHorodatage + 1;
         dernierHorodatage = instant;
-        const resultat = detecteur.detectForVideo(source, instant);
-        return resultat?.faceLandmarks ?? [];
+        try {
+          const resultat = detecteur.detectForVideo(source, instant);
+          return resultat?.faceLandmarks ?? [];
+        } catch (erreur) {
+          basculerSurCpu(erreur);
+          return [];
+        }
       },
       fermer() {
         if (ferme) return;
         ferme = true;
-        detecteur.close();
+        if (!bascule) detecteur.close();
       },
     };
   }
