@@ -383,6 +383,26 @@
     return liste.scrollHeight - liste.scrollTop - liste.clientHeight <= seuil;
   }
 
+  function garderEnBasAuRedimensionnement(
+    liste,
+    Observateur = racine.ResizeObserver
+  ) {
+    if (!liste || !Observateur) return null;
+    let enBas = estPresDuBas(liste);
+    liste.addEventListener(
+      'scroll',
+      () => {
+        enBas = estPresDuBas(liste);
+      },
+      { passive: true }
+    );
+    const observateur = new Observateur(() => {
+      if (enBas) liste.scrollTop = liste.scrollHeight;
+    });
+    observateur.observe(liste);
+    return observateur;
+  }
+
   function doitSuivreNouveauMessage({
     dansConversationAffichee,
     estAuteur,
@@ -779,6 +799,7 @@
     creerVerrouReactions,
     SEUIL_PRES_DU_BAS_PX,
     estPresDuBas,
+    garderEnBasAuRedimensionnement,
     doitSuivreNouveauMessage,
     trierConversations,
     SALONS_PAR_DEFAUT,

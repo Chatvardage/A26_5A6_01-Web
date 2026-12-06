@@ -118,6 +118,7 @@ const el = {
   envoyer: document.querySelector('#message-form button[type="submit"]'),
   lectureSeule: document.querySelector('#salon-lecture-seule'),
 };
+LogiqueInterface.garderEnBasAuRedimensionnement(el.messages);
 
 function afficherEtatReseau(nouvelEtat = etatReseau) {
   etatReseau = nouvelEtat ?? etatReseau;
