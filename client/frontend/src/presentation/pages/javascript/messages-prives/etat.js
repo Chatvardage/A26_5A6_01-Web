@@ -44,6 +44,7 @@ const ThemeManager =
 
 const listElement = document.getElementById('conversation-list');
 const messageList = document.getElementById('message-list');
+LogiqueInterface.garderEnBasAuRedimensionnement(messageList);
 const messageForm = document.getElementById('message-form');
 const messageInput = document.getElementById('message-input');
 const apercuReponse = document.getElementById('reply-preview');
