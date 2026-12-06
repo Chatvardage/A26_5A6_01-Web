@@ -194,7 +194,7 @@ const it: Textes = {
           {
             type: 'p',
             texte:
-              'Un canale vocale ospita chiamate audio e video cifrate end-to-end, con condivisione dello schermo su computer e filtri per la fotocamera.',
+              'Un canale vocale ospita chiamate audio e video cifrate end-to-end, con condivisione dello schermo su computer e nell’app Android, e filtri per la fotocamera.',
           },
           { type: 'h3', texte: 'Tema della conversazione' },
           {

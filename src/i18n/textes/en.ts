@@ -193,7 +193,7 @@ const en: Textes = {
           {
             type: 'p',
             texte:
-              'A voice channel hosts end-to-end encrypted audio and video calls, with screen sharing on desktop and camera filters.',
+              'A voice channel hosts end-to-end encrypted audio and video calls, with screen sharing on desktop and in the Android app, and camera filters.',
           },
           { type: 'h3', texte: 'Conversation theme' },
           {
