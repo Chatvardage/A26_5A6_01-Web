@@ -298,7 +298,19 @@
   :root.web .vocal-filtres {
     right: auto;
     left: 50%;
+    width: calc(100vw - 24px);
+    max-height: none;
+    padding: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
     transform: translateX(-50%);
+  }
+
+  :root.web .vocal-filtres .filtres-grille {
+    grid-auto-columns: 92px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
   }
 
   :root.web .vocal-menu-sous {
