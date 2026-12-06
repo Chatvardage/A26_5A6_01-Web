@@ -1,6 +1,26 @@
 let membresARafraichir = false;
 let cleFocusEnAttente = null;
 
+function suivreFocusApresPlus(plus, nouvelles) {
+  if (document.activeElement !== document.body) return;
+  if (!plus.hidden) {
+    plus.focus();
+    return;
+  }
+  const FOCALISABLE = 'button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const dansNouvelles = nouvelles.flatMap((e) => [
+    ...(e.matches(FOCALISABLE) ? [e] : []),
+    ...e.querySelectorAll(FOCALISABLE),
+  ]);
+  const dialogue = plus.closest('dialog');
+  (
+    dansNouvelles[0] ??
+    [...(dialogue?.querySelectorAll(FOCALISABLE) ?? [])]
+      .filter((e) => !e.hidden && e !== plus)
+      .at(-1)
+  )?.focus();
+}
+
 function restaurerFocusEnAttente() {
   if (!cleFocusEnAttente) return;
   const candidats = [
@@ -234,6 +254,7 @@ el.creerRail.addEventListener('click', () => {
   const chercher = async (decalage = 0) => {
     const n = ++numero;
     const texte = recherche.value;
+    const suivreFocus = decalage > 0 && document.activeElement === plus;
     plus.disabled = true;
     if (decalage === 0) {
       plus.hidden = true;
@@ -266,6 +287,7 @@ el.creerRail.addEventListener('click', () => {
     const lignes = page.serveurs.map(ligneServeur);
     if (decalage > 0) {
       liste.append(...lignes);
+      if (suivreFocus) suivreFocusApresPlus(plus, lignes);
     } else if (lignes.length) {
       liste.replaceChildren(...lignes);
     } else {
@@ -408,6 +430,13 @@ el.invitations.addEventListener('click', () => {
 
   const liste = creerEl('div', { classe: 'invitation-list' });
   etat.invitations.forEach((invitation) => {
+    const bouton = (cle, classe, accepte) => {
+      const cree = creerBouton(t(cle), classe, () =>
+        repondreInvitation(invitation.id, accepte)
+      );
+      cree.setAttribute('aria-label', `${t(cle)} · ${invitation.nom}`);
+      return cree;
+    };
     const carte = creerEl('div', {
       classe: 'invitation-card',
       enfants: [
@@ -425,12 +454,8 @@ el.invitations.addEventListener('click', () => {
         }),
         creerEl('div', {
           enfants: [
-            creerBouton(t('channels.accept'), 'accept-invite', () =>
-              repondreInvitation(invitation.id, true)
-            ),
-            creerBouton(t('channels.decline'), 'reject-invite', () =>
-              repondreInvitation(invitation.id, false)
-            ),
+            bouton('channels.accept', 'accept-invite', true),
+            bouton('channels.decline', 'reject-invite', false),
           ],
         }),
       ],
@@ -534,6 +559,8 @@ el.membres.addEventListener('click', () => {
   const charges = [];
 
   async function chargerPage(decalage) {
+    const suivreFocus = decalage > 0 && document.activeElement === plus;
+    const nouvelles = [];
     plus.disabled = true;
     try {
       const page = await window.electronAPI.obtenirMembresServeur({
@@ -543,7 +570,9 @@ el.membres.addEventListener('click', () => {
       for (const u of page.utilisateurs) connus.set(u.id, u);
       for (const { utilisateurId, role, roles } of page.membres) {
         charges.push(utilisateurId);
-        liste.appendChild(ligneMembre(utilisateurId, role, roles ?? []));
+        const ligne = ligneMembre(utilisateurId, role, roles ?? []);
+        nouvelles.push(ligne);
+        liste.appendChild(ligne);
       }
       if (decalage === 0 && !page.membres.length) {
         liste.appendChild(
@@ -564,6 +593,7 @@ el.membres.addEventListener('click', () => {
       notifier(messageErreur(erreur), true);
     } finally {
       plus.disabled = false;
+      if (suivreFocus) suivreFocusApresPlus(plus, nouvelles);
     }
   }
 

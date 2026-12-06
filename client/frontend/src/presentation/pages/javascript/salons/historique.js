@@ -149,6 +149,7 @@ function creerActionsMessageNonLivre(message) {
     enCours: messagesEnAttenteEnCoursSalon.has(message.id),
     onReessayer: reessayerMessageEnAttenteSalon,
     onSupprimer: supprimerMessageEnAttenteSalon,
+    champSaisie: el.message,
   });
 }
 

@@ -483,6 +483,7 @@ function rendreMessagesSalon(options) {
 
   const hauteurAvant = el.messages.scrollHeight;
   const scrollAvant = el.messages.scrollTop;
+  const enBasAvant = LogiqueInterface.estPresDuBas(el.messages);
 
   el.messages.replaceChildren();
 
@@ -710,7 +711,7 @@ function rendreMessagesSalon(options) {
   }
 
   if (garderScroll) {
-    el.messages.scrollTop = scrollAvant;
+    el.messages.scrollTop = enBasAvant ? el.messages.scrollHeight : scrollAvant;
   } else if (conserverPositionScroll) {
     el.messages.scrollTop =
       el.messages.scrollHeight - hauteurAvant + scrollAvant;

@@ -138,6 +138,22 @@ window.addEventListener('DOMContentLoaded', async () => {
     champ.dataset.erreur = element.id;
   }
 
+  let focusAvantBlocage = null;
+
+  function memoriserFocus() {
+    focusAvantBlocage = document.activeElement;
+  }
+
+  function rendreFocus() {
+    if (
+      document.activeElement === document.body &&
+      focusAvantBlocage?.isConnected
+    ) {
+      focusAvantBlocage.focus();
+    }
+    focusAvantBlocage = null;
+  }
+
   async function avecChargement(bouton, action) {
     const libelle = bouton.textContent;
     bouton.disabled = true;
@@ -520,9 +536,11 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 
   function bloquerEditeur(bloque) {
+    if (bloque) memoriserFocus();
     editeurBloque = bloque;
     editeur.section.setAttribute('aria-busy', String(bloque));
     appliquerBlocage();
+    if (!bloque) rendreFocus();
   }
 
   rafraichirTextesEditeur = () => {
@@ -567,7 +585,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  $('editeur-annuler')?.addEventListener('click', () => void fermerEditeur());
+  function focusSurThemeChoisi() {
+    if (editeur.section.hidden && document.activeElement === document.body) {
+      document.querySelector('#theme-grid input:checked')?.focus();
+    }
+  }
+
+  $('editeur-annuler')?.addEventListener('click', async () => {
+    await fermerEditeur();
+    focusSurThemeChoisi();
+  });
 
   $('editeur-avance')?.addEventListener('change', (evenement) => {
     editeur.section.classList.toggle(
@@ -665,6 +692,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     } finally {
       bloquerEditeur(false);
       editeur.enregistrer.textContent = t('theme.editor.save');
+      focusSurThemeChoisi();
     }
   });
 
@@ -880,6 +908,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         'ok'
       );
       afficherEntete();
+      el.newPasswordInput.focus();
     } catch (erreur) {
       const champ = String(erreur?.message ?? '').includes('ERR_HTTP_401')
         ? el.currentPasswordInput
@@ -941,7 +970,10 @@ window.addEventListener('DOMContentLoaded', async () => {
       attrs: { type: 'button' },
     });
 
-    boutonAnnuler.addEventListener('click', afficherBoutonSupprimer);
+    boutonAnnuler.addEventListener('click', () => {
+      afficherBoutonSupprimer();
+      el.deleteActions.querySelector('button').focus();
+    });
     boutonConfirmer.addEventListener('click', async () => {
       if (!exigerMotDePasseSuppression()) return;
       const motDePasseActuel = el.deletePasswordInput.value;
@@ -971,6 +1003,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         enfants: [question, boutonAnnuler, boutonConfirmer],
       })
     );
+    boutonAnnuler.focus();
   }
 
   afficherBoutonSupprimer();
@@ -982,6 +1015,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     const codeSauvegarde = $('backup-code');
     const messageRecuperation = $('recovery-message');
     const agirSurHistorique = async (operation) => {
+      memoriserFocus();
       boutonSauvegarder.disabled = true;
       boutonRestaurer.disabled = true;
       afficherMessageChamp(messageRecuperation, '', 'ok');
@@ -1000,6 +1034,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       } finally {
         boutonSauvegarder.disabled = false;
         boutonRestaurer.disabled = false;
+        rendreFocus();
       }
     };
     $('copy-backup-code')?.addEventListener('click', async () => {
@@ -1176,6 +1211,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
     delete el.logoutOthersBtn.dataset.confirme;
     afficherMessageChamp(el.logoutOthersMessage, '', 'ok');
+    memoriserFocus();
     el.logoutOthersBtn.disabled = true;
     try {
       await window.electronAPI.deconnexionAutres();
@@ -1192,6 +1228,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       );
     } finally {
       el.logoutOthersBtn.disabled = false;
+      rendreFocus();
     }
   });
   el.logoutAllBtn?.addEventListener('click', async () => {
