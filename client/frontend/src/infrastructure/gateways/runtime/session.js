@@ -8,17 +8,17 @@ const {
 } = require('./constantes');
 
 module.exports = {
-  async renvoyerVerification(courriel) {
+  async renvoyerVerification(courriel, langue) {
     await this.appelHttp(CHEMIN_RENVOI_VERIFICATION, {
       methode: 'POST',
-      corps: { courriel },
+      corps: { courriel, langue },
     });
   },
 
-  async demanderReinitialisation(courriel) {
+  async demanderReinitialisation(courriel, langue) {
     await this.appelHttp('/api/auth/forgot-password', {
       methode: 'POST',
-      corps: { courriel },
+      corps: { courriel, langue },
     });
   },
 
@@ -123,7 +123,7 @@ module.exports = {
     return this.ouvrirSession(reponse);
   },
 
-  async inscrire({ courriel, motDePasse, pseudo }) {
+  async inscrire({ courriel, motDePasse, pseudo, langue }) {
     if (typeof pseudo !== 'string' || pseudo.trim() === '') {
       throw new Error('ERR_PSEUDO_MANQUANT');
     }
@@ -136,7 +136,12 @@ module.exports = {
       try {
         const reponse = await this.appelHttp(CHEMIN_INSCRIPTION, {
           methode: 'POST',
-          corps: { pseudo: pseudoTente, courriel, mot_de_passe: motDePasse },
+          corps: {
+            pseudo: pseudoTente,
+            courriel,
+            mot_de_passe: motDePasse,
+            langue,
+          },
         });
         this.verifierGenerationSession(generation);
         if (reponse?.verification_requise === true) {
