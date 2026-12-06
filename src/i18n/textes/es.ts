@@ -196,7 +196,7 @@ const es: Textes = {
           {
             type: 'p',
             texte:
-              'Un canal de voz acoge llamadas de audio y vídeo cifradas de extremo a extremo, con pantalla compartida en el ordenador y filtros para la cámara.',
+              'Un canal de voz acoge llamadas de audio y vídeo cifradas de extremo a extremo, con pantalla compartida en el ordenador y en la aplicación de Android, y filtros para la cámara.',
           },
           { type: 'h3', texte: 'Tema de la conversación' },
           {

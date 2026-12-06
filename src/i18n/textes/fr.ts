@@ -150,7 +150,7 @@ const fr: Textes = {
           {
             type: 'p',
             texte:
-              'Un salon vocal accueille des appels audio et vidéo chiffrés de bout en bout, avec partage d’écran sur ordinateur et des filtres pour la caméra.',
+              'Un salon vocal accueille des appels audio et vidéo chiffrés de bout en bout, avec partage d’écran sur ordinateur et dans l’application Android, et des filtres pour la caméra.',
           },
           { type: 'h3', texte: 'Thème d’une conversation' },
           {

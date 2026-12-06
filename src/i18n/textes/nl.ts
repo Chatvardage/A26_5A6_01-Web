@@ -195,7 +195,7 @@ const nl: Textes = {
           {
             type: 'p',
             texte:
-              'In een spraakkanaal voer je end-to-end versleutelde audio- en videogesprekken, met scherm delen op de computer en camerafilters.',
+              'In een spraakkanaal voer je end-to-end versleutelde audio- en videogesprekken, met scherm delen op de computer en in de Android-app, en camerafilters.',
           },
           { type: 'h3', texte: 'Thema van het gesprek' },
           {

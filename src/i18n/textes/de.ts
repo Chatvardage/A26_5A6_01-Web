@@ -197,7 +197,7 @@ const de: Textes = {
           {
             type: 'p',
             texte:
-              'In einem Sprachkanal führst du Ende-zu-Ende-verschlüsselte Audio- und Videoanrufe, mit Bildschirmfreigabe am Computer und Kamerafiltern.',
+              'In einem Sprachkanal führst du Ende-zu-Ende-verschlüsselte Audio- und Videoanrufe, mit Bildschirmfreigabe am Computer und in der Android-App sowie Kamerafiltern.',
           },
           { type: 'h3', texte: 'Design der Unterhaltung' },
           {

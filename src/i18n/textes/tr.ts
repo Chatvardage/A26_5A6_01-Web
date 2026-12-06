@@ -192,7 +192,7 @@ const tr: Textes = {
           {
             type: 'p',
             texte:
-              'Sesli kanalda uçtan uca şifreli sesli ve görüntülü aramalar yapılır; bilgisayarda ekran paylaşımı ve kamera filtreleri de kullanılabilir.',
+              'Sesli kanalda uçtan uca şifreli sesli ve görüntülü aramalar yapılır; bilgisayarda ve Android uygulamasında ekran paylaşımı ile kamera filtreleri de kullanılabilir.',
           },
           { type: 'h3', texte: 'Sohbet teması' },
           {

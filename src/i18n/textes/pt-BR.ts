@@ -196,7 +196,7 @@ const ptBR: Textes = {
           {
             type: 'p',
             texte:
-              'Um canal de voz recebe chamadas de áudio e vídeo criptografadas de ponta a ponta, com compartilhamento de tela no computador e filtros para a câmera.',
+              'Um canal de voz recebe chamadas de áudio e vídeo criptografadas de ponta a ponta, com compartilhamento de tela no computador e no app Android, e filtros para a câmera.',
           },
           { type: 'h3', texte: 'Tema da conversa' },
           {

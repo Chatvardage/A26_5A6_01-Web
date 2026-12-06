@@ -191,7 +191,7 @@ const vi: Textes = {
           {
             type: 'p',
             texte:
-              'Kênh thoại hỗ trợ cuộc gọi âm thanh và video được mã hóa đầu cuối, với tính năng chia sẻ màn hình trên máy tính và bộ lọc cho camera.',
+              'Kênh thoại hỗ trợ cuộc gọi âm thanh và video được mã hóa đầu cuối, với tính năng chia sẻ màn hình trên máy tính và ứng dụng Android, cùng bộ lọc cho camera.',
           },
           { type: 'h3', texte: 'Giao diện cuộc trò chuyện' },
           {

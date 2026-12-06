@@ -194,7 +194,7 @@ const pl: Textes = {
           {
             type: 'p',
             texte:
-              'Kanał głosowy obsługuje szyfrowane end-to-end rozmowy audio i wideo, z udostępnianiem ekranu na komputerze i filtrami kamery.',
+              'Kanał głosowy obsługuje szyfrowane end-to-end rozmowy audio i wideo, z udostępnianiem ekranu na komputerze i w aplikacji na Androida oraz filtrami kamery.',
           },
           { type: 'h3', texte: 'Motyw rozmowy' },
           {
