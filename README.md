@@ -10,7 +10,7 @@ et affiche, pour chaque plateforme, la version, la date de publication et les in
 
 ## Aperçu
 
-Captures du 5 décembre 2026, sur la pile locale.
+Aperçu du client web.
 
 | Dans le navigateur                                                                                         | Sur un téléphone (390 px)                                                                                                               |
 | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -147,7 +147,7 @@ Le site est alors accessible sur http://localhost:5173.
 | `npm test`                    | Lance les tests                                                         |
 | `npm run test:coverage`       | Tests avec couverture, seuil de 100 %                                   |
 
-Régression de la personnalisation : `npm ci && npm run test:coverage` lance aussi `tests/apparenceParcoursWeb.test.ts`, la version web du parcours du Frontend (`src/main/apparence-parcours.test.ts`) : préréglage, couleurs, langue, rechargement de la page, changement venu d’un autre appareil, valeurs inconnues ou couleurs trop grandes dans le stockage local. Le test charge `principal.js` et le vrai `preferences.js` du Frontend avec les mêmes redirections que le paquet web (`electron`, `./gateway`, `./securite`… vers `client/web/principal/`, `fs` et `path` vides) ; seuls le serveur et quelques voisins sont simulés, et la synchronisation entre deux appareils réels reste un essai manuel.
+`tests/apparenceParcoursWeb.test.ts` est la version web du parcours d'apparence du Frontend (`src/main/apparence-parcours.test.ts`) : préréglage, couleurs, langue, rechargement de la page, changement venu d’un autre appareil, valeurs inconnues ou couleurs trop grandes dans le stockage local. Le test charge `principal.js` et le vrai `preferences.js` du Frontend avec les mêmes redirections que le paquet web (`electron`, `./gateway`, `./securite`… vers `client/web/principal/`, `fs` et `path` vides) ; seuls le serveur et quelques voisins sont simulés, et la synchronisation entre deux appareils réels reste un essai manuel.
 
 ---
 
@@ -162,7 +162,7 @@ Régression de la personnalisation : `npm ci && npm run test:coverage` lance aus
 │   ├── frontend/            # Copie du client Electron (ne pas modifier, voir « Client web »)
 │   └── web/                 # Équivalents navigateur : principal/ (processus principal), cadre/ (pont)
 ├── demo/                    # releases.demo.json : données fictives, mode démo (dev seulement)
-├── doc/                     # Guide des testeurs, distribution BETA, personnalisation du client web
+├── doc/                     # Guide des testeurs et captures
 ├── public/
 │   ├── releases.json        # Source unique des versions et liens de téléchargement
 │   └── icons/               # Logo et favicon (icônes des plateformes en SVG dans src/components)
@@ -258,7 +258,7 @@ En résumé :
 
 ## Déploiement
 
-**État actuel (2026-10-28)** : le site est en ligne sur https://chatvardage.xyz (serveur OVH, nginx, certificat Let's Encrypt renouvelé automatiquement, redirection HTTP vers HTTPS, en-têtes de sécurité). Le DNS est dans la zone Cloudflare, en « DNS only ». Le déploiement se fait pour l'instant à la main (`npm run build` puis `rsync`, voir [RELEASING.md](./RELEASING.md)).
+**Hébergement** : le site est servi sur https://chatvardage.xyz (serveur OVH, nginx, certificat Let's Encrypt renouvelé automatiquement, redirection HTTP vers HTTPS, en-têtes de sécurité). Le DNS est dans la zone Cloudflare, en « DNS only ». Le déploiement se fait à la main (`npm run build` puis `rsync`, voir [RELEASING.md](./RELEASING.md)).
 
 **Prévu** : déploiement automatique à chaque push sur `main` (workflow `.github/workflows/deploy.yml`, `rsync` par SSH vers `/var/www/chatvardage/site/`). Il n'est pas actif tant que les secrets GitHub `OVH_SSH_*` ne sont pas créés. Les pull requests passent par le CI (`.github/workflows/ci.yml`) mais n'ont pas d'aperçu.
 
@@ -276,7 +276,7 @@ sudo nginx -t && sudo systemctl reload nginx
 
 La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La mise en place du serveur et la liste des secrets sont dans [RELEASING.md](./RELEASING.md) ; les mesures de sécurité dans [SECURITY.md](./SECURITY.md).
 
-## Problèmes connus et points ouverts (2026-10-28)
+## Problèmes connus
 
 | Sujet                              | Détail                                                                                                                                                                                                                                                            | Action                                                                                                                                         |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -284,23 +284,9 @@ La configuration nginx est dans [`deploy/nginx.conf`](./deploy/nginx.conf). La m
 | Réseau Wi-Fi qui filtre le domaine | Sur un Wi-Fi à filtre web, `http://chatvardage.xyz` est redirigé vers une page d'avertissement (`safebrowse.io`) et HTTPS échoue (`ERR_SSL_PROTOCOL_ERROR`). Le site répond 200 en LTE et depuis 6 pays testés. `api.chatvardage.xyz` peut subir le même blocage. | Faire autoriser ou catégoriser le domaine par l'administrateur du réseau. Mentionné dans [doc/guide-beta.md](./doc/guide-beta.md).             |
 | Déploiement automatique inactif    | Les secrets GitHub `OVH_SSH_*` ne sont pas créés : le workflow construit et teste le site puis s'arrête avec un avertissement ; le déploiement se fait à la main (`rsync`).                                                                                       | Créer les secrets ([RELEASING.md](./RELEASING.md)).                                                                                            |
 | Support et contact                 | chatvardage@outlook.com, visible sur le site et dans le guide.                                                                                                                                                                                                    | Renseigné.                                                                                                                                     |
-| Lighthouse mobile                  | Pas encore mesuré (pas de navigateur dans l'environnement de développement).                                                                                                                                                                                      | Mesurer en production, viser ≥ 90.                                                                                                             |
 | Inscription et mot de passe oublié | Inscription avec confirmation du courriel et réinitialisation par lien ; elles exigent le fournisseur de courriel (`EMAIL_PROVIDER`) en production.                                                                                                               | Activer et tester l’envoi de courriel séparément.                                                                                              |
 | Client web : CORS de l'API         | Le client web appelle l'API depuis `https://chatvardage.xyz` : sans cette origine dans `CORS_ORIGINS` (Infra), la connexion échoue.                                                                                                                               | Ajouter `https://chatvardage.xyz` (prod) et `https://dev.chatvardage.xyz` (dev) à `CORS_ORIGINS`, puis réinstaller les en-têtes nginx du site. |
 | Licence                            | ISC supposée, à confirmer.                                                                                                                                                                                                                                        | À confirmer.                                                                                                                                   |
-
-## Critères d'acceptation
-
-| Critère                                                        | État                                                                                 |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Site accessible publiquement en HTTPS                          | Fait côté serveur (certificat valide, redirection). À confirmer depuis un navigateur |
-| Lien fonctionnel vers la dernière version de chaque plateforme | Liens des quatre plateformes vérifiés ; mise en ligne du site en attente             |
-| Version et plateforme identifiables avant le téléchargement    | Fait (cartes, testé)                                                                 |
-| Instructions et restrictions, surtout mobile                   | Fait (`releases.json`, `doc/guide-beta.md`)                                          |
-| Affichage et téléchargements sur ordinateur et téléphone       | Affichage prévu mobile-first ; téléchargements à tester avec de vrais builds         |
-| Builds indisponibles signalés, sans lien mort                  | Fait (testé)                                                                         |
-| Style cohérent avec le Mobile et le Frontend                   | Fait (tokens repris)                                                                 |
-| Lighthouse mobile ≥ 90                                         | À mesurer                                                                            |
 
 ## Guide d’utilisation
 

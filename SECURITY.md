@@ -26,11 +26,11 @@
 
 - [ ] Connexion SSH par clé uniquement : `PasswordAuthentication no`, `PermitRootLogin no`.
 - [ ] Utilisateur de déploiement dédié, sans sudo, propriétaire de `/var/www/chatvardage` seulement. Idéalement, restreindre sa clé dans `authorized_keys` : `restrict,command="rrsync /var/www/chatvardage/site"`.
-- [x] Pare-feu `ufw` actif : 22, 80 et 443 seulement (constaté le 2026-10-28).
+- [x] Pare-feu `ufw` actif : 22, 80 et 443 seulement.
 - [ ] Installer `fail2ban` pour SSH.
-- [x] Renouvellement certbot vérifié (`certbot renew --dry-run` réussi le 2026-10-28), hook de rechargement nginx installé, courriel d'alerte du projet enregistré auprès de Let's Encrypt.
+- [x] Renouvellement certbot (`certbot renew --dry-run` pour le vérifier), hook de rechargement nginx installé, courriel d'alerte du projet enregistré auprès de Let's Encrypt.
 - [ ] Mises à jour de sécurité automatiques (`unattended-upgrades`).
-- [x] nginx : `deploy/nginx.conf`, `deploy/nginx-http-directives.conf` (`server_tokens off`, limites) et les snippets d'en-têtes sont installés et testés (`nginx -t`).
+- [x] nginx : `deploy/nginx.conf`, `deploy/nginx-http-directives.conf` (`server_tokens off`, limites) et les snippets d'en-têtes sont installés (`nginx -t` pour les vérifier).
 - [ ] Le dossier `downloads/` n'est jamais exécutable ni écrit par nginx.
 - [ ] Protéger la branche `main` sur GitHub (revue obligatoire, CI requis) et activer 2FA, alertes Dependabot et _secret scanning_.
 - [ ] Après déploiement, tester l'hôte sur https://www.ssllabs.com/ssltest/ et https://securityheaders.com/ (viser A ou A+).
