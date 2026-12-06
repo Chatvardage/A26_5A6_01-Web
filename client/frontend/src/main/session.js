@@ -15,7 +15,7 @@ const {
 } = require('./preferences');
 
 exposerCanal('session:mot-passe-oublie', ({ courriel }) =>
-  chatGateway.demanderReinitialisation(courriel)
+  chatGateway.demanderReinitialisation(courriel, etat.langueActuelle)
 );
 
 exposerCanal('session:authentifier', ({ identifiant, motDePasse }) =>
@@ -27,7 +27,7 @@ exposerCanal('session:authentifier', ({ identifiant, motDePasse }) =>
 );
 exposerCanal('session:inscription', ({ courriel, motDePasse, pseudo }) =>
   chatGateway
-    .inscrire({ courriel, motDePasse, pseudo })
+    .inscrire({ courriel, motDePasse, pseudo, langue: etat.langueActuelle })
     .then((resultat) =>
       resultat?.verificationRequise
         ? resultat
@@ -37,7 +37,7 @@ exposerCanal('session:inscription', ({ courriel, motDePasse, pseudo }) =>
     )
 );
 exposerCanal('session:renvoyer-verification', ({ courriel }) =>
-  chatGateway.renvoyerVerification(courriel)
+  chatGateway.renvoyerVerification(courriel, etat.langueActuelle)
 );
 exposerCanal('session:restaurer', () =>
   chatGateway.restaurerSession().then(apresOuvertureSession)
