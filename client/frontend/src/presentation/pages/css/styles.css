@@ -3632,8 +3632,11 @@ input[type='search']::-webkit-search-cancel-button:hover {
 }
 
 .filtre-nom {
+  max-width: 100%;
   text-align: center;
   line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 #vocal-camera.actif,
@@ -4039,6 +4042,8 @@ input[type='search']::-webkit-search-cancel-button:hover {
 }
 
 .vocal-bar-channel {
+  min-height: 24px;
+  margin: -5px 0;
   padding: 0;
   border: 0;
   background: none;
