@@ -98,7 +98,17 @@
       surFermer: fermer,
     });
     if (!dialogue.open) dialogue.showModal();
-    void controle.charger();
+    const monte = controle;
+    void controle.charger().then(() => {
+      if (controle !== monte || !dialogue.open) return;
+      const actif = document.activeElement;
+      if (dialogue.contains(actif) && actif.matches('input, button, select')) {
+        return;
+      }
+      contenu
+        .querySelector('input:checked, input, button')
+        ?.focus({ preventScroll: true });
+    });
   }
 
   window.themeConversationPage = { demarrer, actualiser };

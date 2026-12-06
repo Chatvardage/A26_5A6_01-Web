@@ -86,6 +86,7 @@
   }
 
   async function avecBouton(bouton, action) {
+    const avaitLeFocus = document.activeElement === bouton;
     bouton.disabled = true;
     try {
       await action();
@@ -93,6 +94,9 @@
       annoncer('assistantMcp.error', 'error');
     } finally {
       bouton.disabled = false;
+      if (avaitLeFocus && document.activeElement === document.body) {
+        bouton.focus();
+      }
     }
   }
 
@@ -120,6 +124,7 @@
       if (resultat?.ok) {
         annoncer('assistantMcp.connectedDone', 'ok');
         await actualiser();
+        el.connecte.querySelector('button:not([hidden])')?.focus();
         return;
       }
       annoncer(
@@ -172,6 +177,7 @@
         resultat?.ok ? 'ok' : 'error'
       );
       await actualiser();
+      if (!el.connexion.hidden) el.motDePasse.focus();
     })
   );
 

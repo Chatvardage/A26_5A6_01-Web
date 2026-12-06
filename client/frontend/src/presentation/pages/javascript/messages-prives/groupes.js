@@ -494,20 +494,24 @@
   function ligneMembre(groupe, personne) {
     const ligne = document.createElement('div');
     ligne.className = 'member-row';
+    const moi = personne.id === state.currentUserId;
+    const affichee = moi
+      ? {
+          ...personne,
+          alias: state.preferences?.alias || personne.alias,
+          avatar: state.preferences?.avatar ?? personne.avatar,
+        }
+      : personne;
     const avatar = creerAvatarPersonne(
       'avatar member-avatar group-member-avatar',
-      personne.id === state.currentUserId
-        ? { ...personne, avatar: state.preferences?.avatar ?? personne.avatar }
-        : personne
+      affichee
     );
     const identite = document.createElement('div');
     identite.className = 'member-identity';
     const nom = document.createElement('span');
     nom.className = 'member-name';
-    nom.textContent =
-      personne.id === state.currentUserId
-        ? `${personne.pseudo} (${t('dm.me')})`
-        : personne.pseudo;
+    const nomAffiche = ChatUiShared.nomAffiche(affichee);
+    nom.textContent = moi ? `${nomAffiche} (${t('dm.me')})` : nomAffiche;
     identite.append(nom);
     if (personne.id === groupe.hoteId) {
       const detailsMembre = document.createElement('div');
@@ -1052,6 +1056,7 @@
             t,
             onReessayer: envoyerEnAttente,
             onSupprimer: supprimerEnAttente,
+            champSaisie: champ,
           })
     );
     ligne.append(avatar, corps);

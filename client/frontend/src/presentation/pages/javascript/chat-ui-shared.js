@@ -1016,6 +1016,7 @@
           } finally {
             signalementsEnCours.delete(message.id);
             bouton.disabled = !connecte();
+            if (document.activeElement === document.body) bouton.focus();
           }
         },
         { once: true }
@@ -1903,9 +1904,23 @@
     enCours = false,
     onReessayer,
     onSupprimer,
+    champSaisie,
   }) {
     const conteneur = document.createElement('div');
     conteneur.classList.add('message-non-livre');
+    const agir = (bouton, action) => async () => {
+      const avaitFocus = document.activeElement === bouton;
+      await action?.(message);
+      if (
+        avaitFocus &&
+        !bouton.isConnected &&
+        document.activeElement === document.body &&
+        champSaisie &&
+        !champSaisie.disabled
+      ) {
+        champSaisie.focus({ preventScroll: true });
+      }
+    };
 
     const badge = document.createElement('span');
     badge.classList.add('message-non-livre-badge');
@@ -1922,7 +1937,7 @@
     reessayer.textContent = t('messages.retry');
     reessayer.title = t('messages.retry');
     reessayer.disabled = enCours;
-    reessayer.addEventListener('click', () => onReessayer?.(message));
+    reessayer.addEventListener('click', agir(reessayer, onReessayer));
 
     const supprimer = document.createElement('button');
     supprimer.type = 'button';
@@ -1930,7 +1945,7 @@
     supprimer.textContent = t('messages.delete');
     supprimer.title = t('messages.delete');
     supprimer.disabled = enCours;
-    supprimer.addEventListener('click', () => onSupprimer?.(message));
+    supprimer.addEventListener('click', agir(supprimer, onSupprimer));
 
     actions.append(reessayer, supprimer);
     conteneur.append(badge, actions);
@@ -2892,14 +2907,18 @@
 
   function garderFocus(conteneur, rendre) {
     const actif = document.activeElement;
-    const cle = conteneur?.contains(actif) ? actif.dataset.cleFocus : undefined;
+    const dedans = conteneur?.contains(actif);
+    const cles = dedans
+      ? [actif.dataset.cleFocus, actif.dataset.cleRepli].filter(Boolean)
+      : [];
     const resultat = rendre();
-    if (cle) {
-      const cible = [...conteneur.querySelectorAll('[data-cle-focus]')].find(
-        (element) => element.dataset.cleFocus === cle
-      );
-      if (cible && cible !== document.activeElement) cible.focus();
-    }
+    const candidats = cles.length
+      ? [...conteneur.querySelectorAll('[data-cle-focus]')]
+      : [];
+    const cible = cles
+      .map((cle) => candidats.find((e) => e.dataset.cleFocus === cle))
+      .find(Boolean);
+    if (cible && cible !== document.activeElement) cible.focus();
     return resultat;
   }
 

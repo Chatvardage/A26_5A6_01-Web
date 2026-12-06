@@ -418,6 +418,7 @@ function rendreConversationActive(options) {
 
   const hauteurAvant = messageList.scrollHeight;
   const scrollAvant = messageList.scrollTop;
+  const enBasAvant = LogiqueInterface.estPresDuBas(messageList);
 
   messageList.innerHTML = '';
 
@@ -636,7 +637,7 @@ function rendreConversationActive(options) {
   }
 
   if (garderScroll) {
-    messageList.scrollTop = scrollAvant;
+    messageList.scrollTop = enBasAvant ? messageList.scrollHeight : scrollAvant;
   } else if (conserverPositionScroll) {
     messageList.scrollTop =
       messageList.scrollHeight - hauteurAvant + scrollAvant;
@@ -674,6 +675,7 @@ function creerActionsMessageNonLivre(message) {
     enCours: messagesEnAttenteEnCoursDm.has(message.id),
     onReessayer: reessayerMessageEnAttenteDm,
     onSupprimer: supprimerMessageEnAttenteDm,
+    champSaisie: messageInput,
   });
 }
 

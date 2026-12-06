@@ -670,6 +670,7 @@
         return;
       }
       chargement = true;
+      const avaitFocus = document.activeElement === bouton;
       bouton.disabled = true;
       try {
         if (!url) {
@@ -713,6 +714,13 @@
       } finally {
         chargement = false;
         bouton.disabled = false;
+        if (
+          avaitFocus &&
+          lecteur.isConnected &&
+          document.activeElement === document.body
+        ) {
+          bouton.focus();
+        }
       }
     });
     const observateur = new MutationObserver(() => {

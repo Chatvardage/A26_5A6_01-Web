@@ -587,15 +587,23 @@ function creerAvatarVocal(participant, classe = 'vocal-avatar') {
   return avatar;
 }
 
+function etatSonParticipant(participant) {
+  if (!estLocal(participant) && reglageVolume(participant.identity).muet) {
+    return 'hautParleurCoupe';
+  }
+  if (enSourdine(participant)) return 'casqueCoupe';
+  return participant.isMicrophoneEnabled ? null : 'microCoupe';
+}
+
+function nomAccessibleParticipant(participant, nom) {
+  const etat = etatSonParticipant(participant);
+  return etat ? `${nom}, ${t(LIBELLES_ETAT_VOCAL[etat])}` : nom;
+}
+
 function etiquetteParticipant(participant, suffixe = '') {
   const etiquette = creerEl('span', { classe: 'vocal-tile-name' });
-  if (!estLocal(participant) && reglageVolume(participant.identity).muet) {
-    etiquette.append(iconeEtatVocal('hautParleurCoupe'));
-  } else if (enSourdine(participant))
-    etiquette.append(iconeEtatVocal('casqueCoupe'));
-  else if (!participant.isMicrophoneEnabled) {
-    etiquette.append(iconeEtatVocal('microCoupe'));
-  }
+  const etat = etatSonParticipant(participant);
+  if (etat) etiquette.append(iconeEtatVocal(etat));
   etiquette.append(
     document.createTextNode(nomParticipantVocal(participant) + suffixe)
   );
@@ -675,7 +683,12 @@ function creerTuileVocale({ cle, participant, ecran }) {
   tuile.tabIndex = 0;
   tuile.setAttribute('role', 'button');
   tuile.setAttribute('aria-pressed', String(vocal.focus === cle));
-  tuile.setAttribute('aria-label', ecran ? `${t('voice.live')} · ${nom}` : nom);
+  tuile.setAttribute(
+    'aria-label',
+    ecran
+      ? `${t('voice.live')} · ${nom}`
+      : nomAccessibleParticipant(participant, nom)
+  );
   const basculer = () => {
     vocal.focus = vocal.focus === cle ? null : cle;
     afficherVocal();
@@ -921,7 +934,10 @@ function creerItemPresence(salonId, present) {
       classe: 'vocal-live',
       texte: t('voice.live'),
       attrs: { type: 'button', title: t('voice.watchStream') },
-      dataset: { cleFocus: `live:${salonId}:${present.utilisateurId}` },
+      dataset: {
+        cleFocus: `live:${salonId}:${present.utilisateurId}`,
+        cleRepli: `salon:${salonId}`,
+      },
     });
     live.addEventListener('click', async () => {
       const salon = etat.salons.find((candidat) => candidat.id === salonId);
@@ -971,7 +987,12 @@ function remplirParticipantsBarreLaterale() {
             classe: 'vocal-live',
             texte: t('voice.live'),
             attrs: { type: 'button', title: t('voice.watchStream') },
-            dataset: { cleFocus: `live:${salonId}:${participant.identity}` },
+            dataset: {
+              cleFocus: `live:${salonId}:${participant.identity}`,
+              cleRepli: estLocal(participant)
+                ? `salon:${salonId}`
+                : `participant:${salonId}:${participant.identity}`,
+            },
           });
           live.addEventListener('click', () => {
             salonActifId = vocal.salonId;
@@ -980,18 +1001,22 @@ function remplirParticipantsBarreLaterale() {
           });
           item.append(live);
         }
+        const etat = etatSonParticipant(participant);
         if (!estLocal(participant)) {
           item.tabIndex = 0;
           item.dataset.cleFocus = `participant:${salonId}:${participant.identity}`;
-          item.setAttribute('aria-label', nomParticipantVocal(participant));
+          item.setAttribute(
+            'aria-label',
+            nomAccessibleParticipant(
+              participant,
+              nomParticipantVocal(participant)
+            )
+          );
         }
         item.addEventListener('contextmenu', (evenement) =>
           ouvrirMenuVocal(evenement, participant)
         );
-        if (enSourdine(participant)) item.append(iconeEtatVocal('casqueCoupe'));
-        else if (!participant.isMicrophoneEnabled) {
-          item.append(iconeEtatVocal('microCoupe'));
-        }
+        if (etat) item.append(iconeEtatVocal(etat));
         return item;
       })
     );

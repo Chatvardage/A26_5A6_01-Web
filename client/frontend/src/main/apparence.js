@@ -72,19 +72,34 @@ function meilleurSurTous(fonds, candidats) {
   );
 }
 
-function texteDanger(jetons, base) {
-  const fonds = [jetons.main, jetons.surface, jetons.rail];
+function fondsSurvoles(jetons, base) {
+  const { source, opacites } = personnalisation.calcules.survol;
+  const opacite = opacites[base][1];
+  return [jetons.main, jetons.surface, jetons.rail].flatMap((fond) => [
+    fond,
+    melanger(jetons[source], fond, opacite),
+  ]);
+}
+
+function texteColore(jetons, base, teinte) {
+  const fonds = fondsSurvoles(jetons, base);
   const lisible = (couleur) =>
     fonds.every(
       (fond) => contraste(couleur, fond) >= CONTRASTE_TEXTE_SUR_ACCENT
     );
   const cible = base === 'clair' ? '#000000' : '#ffffff';
   for (let pas = 0; pas <= 100; pas += 1) {
-    const couleur = melanger(jetons.danger, cible, 1 - pas / 100);
+    const couleur = melanger(teinte, cible, 1 - pas / 100);
     if (lisible(couleur)) return couleur;
   }
-  return meilleurSurTous(fonds, [jetons.texte, '#ffffff', '#000000']);
+  return meilleurSurTous(
+    [jetons.main, jetons.surface, jetons.rail],
+    [jetons.texte, '#ffffff', '#000000']
+  );
 }
+
+const texteDanger = (jetons, base) => texteColore(jetons, base, jetons.danger);
+const texteEnLigne = (jetons, base) => texteColore(jetons, base, jetons.online);
 
 function texteSecondaire(jetons) {
   const fonds = [jetons.main, jetons.surface, jetons.rail];
@@ -164,6 +179,7 @@ function variablesCss(theme, jetons, base, toutes = false) {
   variables['--text-muted'] = texteSecondaire(jetons);
   variables['--titlebar-text'] = texteBarreTitre(jetons);
   variables['--danger-text'] = texteDanger(jetons, base);
+  variables['--texte-en-ligne'] = texteEnLigne(jetons, base);
   variables['--placeholder-text'] = texteIndication({
     ...jetons,
     neutral: bulle,
@@ -282,6 +298,8 @@ module.exports = {
   fondBulle,
   texteBarreTitre,
   texteDanger,
+  texteEnLigne,
+  fondsSurvoles,
   texteIndication,
   themeComplet,
   themeCompletConversation,

@@ -290,7 +290,7 @@
       "unreadable": "🔒 Message chiffré illisible sur cet appareil",
       "reportReason": "Raison (facultative)",
       "fieldLabel": "Message",
-      "announceNew": "Nouveau message de {nom} : {texte}"
+      "announceNew": "{nom} a écrit : {texte}"
     },
     "reactions": {
       "like": "J’aime",
@@ -407,7 +407,7 @@
       "updated": "Salon mis à jour.",
       "save": "Enregistrer",
       "permissions": "Permissions du salon",
-      "permissionsTitle": "Permissions de {name}",
+      "permissionsTitle": "Permissions : {name}",
       "permissionsHint": "Pour chaque rôle, choisis d’hériter des permissions du serveur, de les autoriser ou de les refuser dans ce salon. Le refus l’emporte sur l’autorisation, et la règle d’un membre sur celle de ses rôles.",
       "permissionsMember": "Membre : {name}",
       "permissionsUnknownMember": "Membre retiré du serveur",
@@ -542,7 +542,7 @@
       "menu": "Menu du serveur",
       "invitePeople": "Inviter des gens",
       "inviteInto": "Inviter dans {name}",
-      "membersOf": "Membres de {name}",
+      "membersOf": "Membres : {name}",
       "showMoreMembers": "Afficher plus de membres",
       "roleOwner": "Propriétaire",
       "roleUpdated": "Rôle mis à jour.",
@@ -580,7 +580,7 @@
       "unbanned": "Bannissement levé.",
       "memberCountOne": "1 membre",
       "manageRoles": "Gérer les rôles",
-      "rolesTitle": "Rôles de {name}",
+      "rolesTitle": "Rôles : {name}",
       "newRole": "Nouveau rôle",
       "createRole": "Créer le rôle",
       "editRole": "Modifier",
@@ -677,7 +677,7 @@
     },
     "userCard": {
       "title": "Profil",
-      "view": "Voir le profil de {name}",
+      "view": "Voir le profil : {name}",
       "alias": "Alias",
       "message": "Message privé",
       "close": "Fermer",
@@ -888,7 +888,7 @@
       "imageUnreadable": "Image illisible : {name}",
       "download": "Télécharger",
       "downloadFile": "Télécharger {name}",
-      "retryDownload": "Réessayer le téléchargement de {name}",
+      "retryDownload": "Réessayer le téléchargement : {name}",
       "saved": "Fichier enregistré.",
       "close": "Fermer",
       "previous": "Image précédente",
