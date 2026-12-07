@@ -25,6 +25,19 @@ describe('parseManifest', () => {
     });
   });
 
+  it('accepte un build hébergé sur la page de dev', () => {
+    const { releases, issues } = parseManifest({
+      platforms: [
+        {
+          ...validAndroid,
+          url: 'https://dev.chatvardage.xyz/downloads/android/Chatvardage-Dev-android-1.3.0.apk',
+        },
+      ],
+    });
+    expect(issues).toEqual([]);
+    expect(releases[0]).toMatchObject({ platform: 'android', status: 'available' });
+  });
+
   it('accepte un lien de boutique sans extension de fichier', () => {
     const { releases, issues } = parseManifest({
       platforms: [
@@ -63,10 +76,16 @@ describe('parseManifest', () => {
     ['hôte déguisé', { url: 'https://chatvardage.xyz.evil.example/a.apk' }],
     ['identifiants dans l’url', { url: 'https://chatvardage.xyz@evil.example/a.apk' }],
     ['url en .zip sur notre hôte', { url: 'https://chatvardage.xyz/downloads/android/a.zip' }],
+    [
+      'url en .zip sur l’hôte de dev',
+      { url: 'https://dev.chatvardage.xyz/downloads/android/a.zip' },
+    ],
+    ['sous-domaine non autorisé', { url: 'https://autre.chatvardage.xyz/a.apk' }],
     ['fileName en .zip', { fileName: 'chatvardage-1.0.2.zip' }],
     ['fileName sans extension', { fileName: 'build.bin' }],
     ['port non standard', { url: 'https://chatvardage.xyz:8443/a.apk' }],
     ['url javascript', { url: 'javascript:alert(1)' }],
+    ['url illisible', { url: 'pas une url' }],
     ['version invalide', { version: 'abc' }],
     ['date invalide', { releaseDate: 'demain' }],
     ['checksum invalide', { checksum: 'sha256:123' }],

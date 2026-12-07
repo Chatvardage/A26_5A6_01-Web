@@ -1,8 +1,10 @@
+import { useLangue } from '../i18n/contexte';
+
 export function DemoBanner() {
+  const { textes } = useLangue();
   return (
     <p className="demo-banner" role="note">
-      Mode démo (développement seulement) : versions, tailles et empreintes fictives. Les boutons de
-      téléchargement ne téléchargent rien.
+      {textes.commun.demo}
     </p>
   );
 }

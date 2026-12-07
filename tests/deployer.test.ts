@@ -25,10 +25,21 @@ function makeDist(root: string, name: string, index: string, assets: string[], a
   return dir;
 }
 
+function versionRsync() {
+  try {
+    return execFileSync('rsync', ['--version'], { encoding: 'utf8' });
+  } catch {
+    return null;
+  }
+}
+
+const version = versionRsync();
+const rsyncComplet = version !== null && !version.includes('openrsync');
+
 const deploy = (site: string, dist: string) =>
   execFileSync('bash', ['scripts/deployer.sh', site, dist], { stdio: 'pipe' });
 
-describe('deployer.sh', () => {
+describe.skipIf(!rsyncComplet)('deployer.sh (rsync complet requis, ni absent ni openrsync)', () => {
   it('garde les assets du déploiement courant même s’ils sont vieux (redéploiement d’un ancien dist)', () => {
     const root = mkdtempSync(join(tmpdir(), 'cv-deploy-'));
     const site = join(root, 'site');

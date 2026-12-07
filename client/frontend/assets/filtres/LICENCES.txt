@@ -1,0 +1,15 @@
+Images des accessoires des filtres vidéo
+
+Tous les fichiers SVG de ce dossier ont été dessinés pour Chatvardage
+(formes vectorielles simples écrites à la main), sans reprendre d'image
+existante. Ils sont versés au domaine public (CC0 1.0).
+
+  oreilles-chien.svg, chien-nez.svg, chien-langue.svg  oreilles de chien
+  oreilles-chat.svg                                     oreilles de chat
+  haut-de-forme.svg                                     chapeau haut-de-forme
+  chapeau-fete.svg                                      chapeau de fête
+  couronne.svg                                          couronne
+  lunettes-soleil.svg                                   lunettes de soleil
+  lunettes-rondes.svg                                   lunettes rondes
+  moustache.svg                                         moustache
+  nez-clown.svg                                         nez de clown

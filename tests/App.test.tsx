@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '../src/App';
 
 const manifest = {
@@ -36,9 +36,14 @@ describe('App', () => {
     render(<App />);
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
     expect(
-      screen.getAllByRole('link', { name: 'Télécharger Chatvardage 1.0.2 pour Android' }),
-    ).toHaveLength(2);
-    expect(screen.getByText('Recommandé pour votre appareil')).toBeInTheDocument();
+      screen.getByRole('link', { name: 'Télécharger Chatvardage 1.0.2 pour Android' }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('article', { name: 'Android' })).getByRole('link', {
+        name: 'Télécharger la version 1.0.2 pour Android',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Recommandé pour ton appareil')).toBeInTheDocument();
     expect(screen.getByRole('article', { name: 'Windows' })).toBeInTheDocument();
   });
 
@@ -47,7 +52,7 @@ describe('App', () => {
     mockFetch(() => Promise.resolve({ ok: true, json: () => Promise.resolve(manifest) }));
     render(<App />);
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
-    expect(screen.queryByText('Recommandé pour votre appareil')).not.toBeInTheDocument();
+    expect(screen.queryByText('Recommandé pour ton appareil')).not.toBeInTheDocument();
   });
 
   it('explique qu’iOS n’est pas encore pris en charge', async () => {

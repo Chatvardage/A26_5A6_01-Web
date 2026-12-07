@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; connect-src 'self' wss: https: ws://localhost:* ws://127.0.0.1:* http://localhost:* http://127.0.0.1:*; media-src 'self' blob: mediastream:;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chatvardage</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/polices.css" />
+    <script src="javascript/erreurs-page.js"></script>
+    <script src="javascript/theme-browser.js"></script>
+  </head>
+  <body>
+    <nav
+      id="server-rail"
+      aria-label="Serveurs"
+      data-i18n-aria-label="nav.servers"
+    >
+      <button
+        id="message-prive-btn"
+        aria-label="Messages privés"
+        title="Messages privés"
+        data-i18n-aria-label="nav.privateMessages"
+        data-i18n-title="nav.privateMessages"
+      >
+        <img class="app-logo" src="../../../assets/icon.png" alt="" />
+        <span class="notif-dot notif-dot--rail" hidden></span>
+      </button>
+      <div class="rail-divider"></div>
+      <button
+        id="open-create-channel-rail"
+        class="server-icon server-icon--add"
+        title="Ajouter un serveur"
+        aria-label="Ajouter un serveur"
+        data-i18n-title="servers.addTitle"
+        data-i18n-aria-label="servers.addTitle"
+      >
+        +
+      </button>
+      <button
+        id="recherche-globale-btn"
+        class="server-icon server-icon--recherche"
+        type="button"
+        title="Rechercher partout"
+        aria-label="Rechercher partout"
+        data-i18n-title="search.everywhere"
+        data-i18n-aria-label="search.everywhere"
+      >
+        <svg
+          class="icone-loupe"
+          viewBox="0 0 16 16"
+          width="20"
+          height="20"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle
+            cx="7"
+            cy="7"
+            r="4.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          />
+          <path
+            d="m10.5 10.5 3.5 3.5"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </nav>
+
+    <aside id="channel-sidebar">
+      <div class="sidebar-header">
+        <button
+          id="server-menu-btn"
+          class="server-menu-btn"
+          type="button"
+          disabled
+          title="Menu du serveur"
+          data-i18n-title="servers.menu"
+        >
+          <span id="server-name"></span>
+          <span class="server-menu-chevron" aria-hidden="true">▾</span>
+        </button>
+        <button
+          id="open-create-channel"
+          class="icon-action"
+          hidden
+          title="Créer un salon"
+          aria-label="Créer un salon"
+          data-i18n-title="nav.createChannel"
+          data-i18n-aria-label="nav.createChannel"
+        >
+          +
+        </button>
+      </div>
+      <ul id="channel-list"></ul>
+      <button id="open-invitations" class="sidebar-action">
+        <span data-i18n="nav.invitations">Invitations</span>
+        <span id="invitation-count" class="badge" hidden>0</span>
+      </button>
+      <div id="vocal-bar" class="vocal-bar" hidden>
+        <div class="vocal-bar-ligne">
+          <span class="vocal-bar-signal" aria-hidden="true"></span>
+          <div class="vocal-bar-texte">
+            <span class="vocal-bar-titre" data-i18n="voice.connectedTitle"
+              >Voix connectée</span
+            >
+            <button
+              id="vocal-bar-channel"
+              class="vocal-bar-channel"
+              type="button"
+            ></button>
+            <span id="vocal-bar-server" class="vocal-bar-server"></span>
+          </div>
+          <button
+            id="vocal-bar-leave"
+            class="vocal-icon-button vocal-icon-button--quitter"
+            type="button"
+          ></button>
+        </div>
+        <div class="vocal-bar-actions">
+          <button
+            id="vocal-bar-camera"
+            class="vocal-bar-action"
+            type="button"
+          ></button>
+          <button
+            id="vocal-bar-screen"
+            class="vocal-bar-action"
+            type="button"
+          ></button>
+          <button
+            id="vocal-bar-mic"
+            class="vocal-bar-action"
+            type="button"
+          ></button>
+          <button
+            id="vocal-bar-deafen"
+            class="vocal-bar-action"
+            type="button"
+          ></button>
+        </div>
+      </div>
+      <div id="user-panel">
+        <div
+          id="current-user-avatar"
+          class="avatar user-avatar avatar-clickable"
+          role="button"
+          tabindex="0"
+          data-i18n-aria-label="servers.myServerProfile"
+        ></div>
+        <div class="user-info">
+          <div class="current-user-row">
+            <span id="current-user-pseudo" class="current-user-pseudo"></span>
+            <span id="current-user-role-badge" class="role-badge" hidden></span>
+          </div>
+        </div>
+        <div class="audio-groupe">
+          <button
+            id="user-mic"
+            class="notif-settings-btn"
+            type="button"
+          ></button>
+          <button
+            id="user-mic-options"
+            class="audio-options"
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            title="Options d’entrée"
+            aria-label="Options d’entrée"
+            data-i18n-title="voiceSettings.inputOptions"
+            data-i18n-aria-label="voiceSettings.inputOptions"
+          >
+            <svg
+              viewBox="0 0 10 10"
+              width="10"
+              height="10"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2 3.5 5 6.5 8 3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="audio-groupe">
+          <button
+            id="user-deafen"
+            class="notif-settings-btn"
+            type="button"
+          ></button>
+          <button
+            id="user-deafen-options"
+            class="audio-options"
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            title="Options de sortie"
+            aria-label="Options de sortie"
+            data-i18n-title="voiceSettings.outputOptions"
+            data-i18n-aria-label="voiceSettings.outputOptions"
+          >
+            <svg
+              viewBox="0 0 10 10"
+              width="10"
+              height="10"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M2 3.5 5 6.5 8 3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <button
+          id="open-profile"
+          class="notif-settings-btn"
+          type="button"
+          title="Profil"
+          aria-label="Profil"
+          data-i18n-title="nav.profile"
+          data-i18n-aria-label="nav.profile"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="8" cy="5.5" r="2.6" fill="currentColor" />
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              d="M2.6 14c.5-3 2.9-5 5.4-5s4.9 2 5.4 5"
+            />
+          </svg>
+        </button>
+        <button
+          id="logout-btn"
+          class="notif-settings-btn"
+          type="button"
+          title="Se déconnecter"
+          aria-label="Se déconnecter"
+          data-i18n-title="nav.logout"
+          data-i18n-aria-label="nav.logout"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6.3 2.5H3.4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6.3"
+            />
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9.8 5.2 12.9 8l-3.1 2.8M12.6 8H5.9"
+            />
+          </svg>
+        </button>
+        <button
+          id="open-notif-settings"
+          class="notif-settings-btn"
+          type="button"
+          title="Notifications"
+          aria-label="Paramètres de notifications"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          data-i18n-title="notifications.title"
+          data-i18n-aria-label="notifications.settingsAriaLabel"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              fill="currentColor"
+              d="M8 1.4c-.6 0-1.05.47-1.05 1.05v.57C4.83 3.55 3.4 5.5 3.4 7.65v2.5L2.1 11.9c-.32.4-.03.98.48.98h10.84c.51 0 .8-.58.48-.98l-1.3-1.75v-2.5c0-2.15-1.43-4.1-3.55-4.63v-.57C9.05 1.87 8.6 1.4 8 1.4Z"
+            />
+            <path fill="currentColor" d="M6.2 13.4a1.8 1.8 0 0 0 3.6 0Z" />
+          </svg>
+        </button>
+        <div
+          id="notif-menu"
+          class="notif-menu"
+          hidden
+          role="dialog"
+          aria-label="Préférences de notification"
+          data-i18n-aria-label="notifications.menuAriaLabel"
+        >
+          <p class="notif-menu-title" data-i18n="notifications.title">
+            Notifications
+          </p>
+          <label class="notif-menu-option">
+            <input type="radio" name="notif-mode" value="systeme" />
+            <span class="notif-menu-option-text">
+              <span
+                class="notif-menu-option-title"
+                data-i18n="notifications.systemTitle"
+                >Système + son</span
+              >
+              <span
+                class="notif-menu-option-desc"
+                data-i18n="notifications.systemDesc"
+                >Notification du système avec son, et un rond sur la
+                conversation</span
+              >
+            </span>
+          </label>
+          <label class="notif-menu-option">
+            <input type="radio" name="notif-mode" value="discret" />
+            <span class="notif-menu-option-text">
+              <span
+                class="notif-menu-option-title"
+                data-i18n="notifications.discreteTitle"
+                >Discret</span
+              >
+              <span
+                class="notif-menu-option-desc"
+                data-i18n="notifications.discreteDesc"
+                >Un rond sur la conversation, rien d’autre</span
+              >
+            </span>
+          </label>
+          <label class="notif-menu-option">
+            <input type="radio" name="notif-mode" value="aucune" />
+            <span class="notif-menu-option-text">
+              <span
+                class="notif-menu-option-title"
+                data-i18n="notifications.noneTitle"
+                >Aucune</span
+              >
+              <span
+                class="notif-menu-option-desc"
+                data-i18n="notifications.noneDesc"
+                >Pas de notification</span
+              >
+            </span>
+          </label>
+          <label class="notif-menu-option notif-menu-option--case">
+            <input type="checkbox" id="notif-apercu" />
+            <span class="notif-menu-option-text">
+              <span
+                class="notif-menu-option-title"
+                data-i18n="notifications.previewTitle"
+                >Afficher le contenu</span
+              >
+              <span
+                class="notif-menu-option-desc"
+                data-i18n="notifications.previewDesc"
+                >Le texte du message apparaît dans la notification système, même
+                sur un écran verrouillé</span
+              >
+            </span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <main id="main">
+      <header id="topbar">
+        <div class="channel-name">
+          <span id="active-channel-name"></span>
+          <span
+            id="private-indicator"
+            class="private-indicator"
+            hidden
+            data-i18n="channels.private"
+            >Privé</span
+          >
+          <button
+            id="open-room-settings"
+            class="icon-action"
+            type="button"
+            hidden
+            title="Paramètres du salon"
+            aria-label="Paramètres du salon"
+            data-i18n-title="roomSettings.title"
+            data-i18n-aria-label="roomSettings.title"
+          >
+            ⚙
+          </button>
+        </div>
+        <div class="topbar-actions">
+          <button
+            id="open-search"
+            class="network-test-button search-open"
+            type="button"
+            title="Rechercher dans cette conversation"
+            aria-label="Rechercher dans cette conversation"
+            data-i18n-title="search.buttonTitle"
+            data-i18n-aria-label="search.buttonTitle"
+          >
+            <svg
+              class="icone-loupe"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle
+                cx="7"
+                cy="7"
+                r="4.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="m10.5 10.5 3.5 3.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span data-i18n="search.button">Rechercher</span>
+          </button>
+          <button
+            id="open-members"
+            class="network-test-button"
+            disabled
+            data-i18n="channels.members"
+          >
+            Membres
+          </button>
+          <button
+            id="open-invite-user"
+            class="primary-button"
+            hidden
+            data-i18n="channels.invite"
+          >
+            Inviter
+          </button>
+          <div
+            id="connection-status"
+            class="connection-status"
+            data-state="inconnu"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span class="connection-text">
+              <span id="connection-label"></span>
+              <span
+                id="connection-detail"
+                class="connection-detail"
+                hidden
+              ></span>
+            </span>
+            <button
+              id="connection-retry"
+              class="connection-retry"
+              type="button"
+              data-i18n="network.retryNow"
+              hidden
+            >
+              Réessayer
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section
+        id="vocal-panel"
+        class="vocal-panel"
+        hidden
+        aria-label="Salon vocal"
+        data-i18n-aria-label="voice.panelLabel"
+      >
+        <div id="vocal-e2ee" class="vocal-e2ee" hidden></div>
+        <div class="vocal-coin">
+          <button
+            id="vocal-chat-toggle"
+            class="vocal-icon-button"
+            type="button"
+          ></button>
+          <button
+            id="vocal-fullscreen"
+            class="vocal-icon-button"
+            type="button"
+          ></button>
+        </div>
+        <div id="vocal-welcome" class="vocal-welcome">
+          <div class="vocal-welcome-icone" aria-hidden="true">🔊</div>
+          <h2 id="vocal-welcome-name"></h2>
+          <p id="vocal-status" class="vocal-status"></p>
+          <button id="vocal-join" class="primary-button" type="button"></button>
+        </div>
+        <div id="vocal-stage" class="vocal-stage" hidden></div>
+        <div id="vocal-controls" class="vocal-controls" hidden>
+          <button
+            id="vocal-camera"
+            class="vocal-control"
+            type="button"
+          ></button>
+          <button
+            id="vocal-filters"
+            class="vocal-control"
+            type="button"
+            aria-haspopup="true"
+            aria-controls="vocal-filters-panel"
+            hidden
+          ></button>
+          <div id="vocal-filters-panel" class="vocal-filtres" hidden></div>
+          <button
+            id="vocal-screen"
+            class="vocal-control"
+            type="button"
+          ></button>
+          <button id="vocal-mic" class="vocal-control" type="button"></button>
+          <button
+            id="vocal-deafen"
+            class="vocal-control"
+            type="button"
+          ></button>
+          <button
+            id="vocal-leave"
+            class="vocal-control vocal-control--quitter"
+            type="button"
+          ></button>
+        </div>
+        <div id="vocal-audio" hidden></div>
+      </section>
+
+      <div id="message-list"></div>
+
+      <div
+        id="typing-indicator"
+        class="typing-indicator"
+        aria-live="polite"
+        hidden
+      >
+        <span class="typing-dots" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </span>
+        <span id="typing-text" class="typing-text"
+          ><strong id="is-typing-nom"></strong
+          ><span data-i18n="typing.suffix"> est en train d’écrire…</span></span
+        >
+      </div>
+
+      <div id="composer">
+        <div
+          id="reply-preview"
+          class="reply-preview"
+          aria-live="polite"
+          hidden
+        ></div>
+        <p id="etat-vocal" class="etat-vocal" role="status" hidden></p>
+        <p
+          id="salon-lecture-seule"
+          class="etat-vocal"
+          role="status"
+          data-i18n="channels.readOnlyPlaceholder"
+          hidden
+        ></p>
+        <div id="bandeau-fichiers" class="pj-bandeau" hidden></div>
+        <p id="etat-fichiers" class="pj-etat" role="status" hidden></p>
+        <form id="message-form">
+          <button
+            type="button"
+            id="bouton-fichiers"
+            class="bouton-fichiers"
+            aria-label="Joindre des fichiers"
+            title="Joindre des fichiers"
+            data-i18n-aria-label="attachments.attach"
+            data-i18n-title="attachments.attach"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M16.5 6.5 8.4 14.6a2 2 0 0 0 2.8 2.8l8.1-8.1a4 4 0 0 0-5.6-5.6L5.6 11.8a6 6 0 0 0 8.5 8.5l6.4-6.4"
+              ></path>
+            </svg>
+          </button>
+          <input type="file" id="entree-fichiers" multiple hidden />
+          <button
+            type="button"
+            id="bouton-vocal"
+            class="bouton-vocal"
+            aria-pressed="false"
+            data-i18n-aria-label="audio.start"
+            data-i18n-title="audio.start"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="12" rx="3"></rect>
+              <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"></path>
+            </svg>
+          </button>
+          <input
+            id="message-input"
+            type="text"
+            placeholder=""
+            data-i18n-aria-label="messages.fieldLabel"
+            autocomplete="off"
+            maxlength="2000"
+          />
+          <div id="apercu-vocal" class="apercu-vocal" hidden>
+            <audio id="lecture-vocal" hidden></audio>
+            <button
+              type="button"
+              id="lire-vocal"
+              class="lire-vocal"
+              data-i18n-aria-label="audio.play"
+              data-i18n-title="audio.play"
+            ></button>
+            <div id="onde-vocale" class="onde-vocale" aria-hidden="true"></div>
+            <button
+              type="button"
+              id="retirer-vocal"
+              class="retirer-vocal"
+              data-i18n-aria-label="audio.remove"
+              data-i18n-title="audio.remove"
+            >
+              ×
+            </button>
+          </div>
+          <button type="submit" data-i18n="channels.send">Envoyer</button>
+        </form>
+      </div>
+    </main>
+
+    <dialog
+      id="report-dialog"
+      aria-labelledby="report-dialog-title"
+      aria-describedby="report-dialog-question"
+    >
+      <form method="dialog" class="report-dialog-form">
+        <div class="dialog-header">
+          <h2 id="report-dialog-title" data-i18n="messages.report">Signaler</h2>
+          <button
+            type="submit"
+            value="cancel"
+            class="close-button"
+            aria-label="Fermer"
+            data-i18n-aria-label="channels.close"
+          >
+            ×
+          </button>
+        </div>
+        <p id="report-dialog-question" data-i18n="messages.reportConfirm">
+          Signaler ce message ? Son contenu sera transmis à l’équipe de
+          modération.
+        </p>
+        <label class="report-reason-label" for="report-reason">
+          <span data-i18n="messages.reportReason">Raison (facultative)</span>
+          <textarea id="report-reason" maxlength="500" rows="3"></textarea>
+        </label>
+        <div class="report-dialog-actions">
+          <button
+            type="submit"
+            value="cancel"
+            class="secondary-button"
+            data-i18n="messages.cancel"
+            autofocus
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            value="report"
+            class="primary-button"
+            data-i18n="messages.report"
+          >
+            Signaler
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="app-dialog" aria-labelledby="dialog-title">
+      <form method="dialog" id="dialog-form">
+        <div class="dialog-header">
+          <h2 id="dialog-title"></h2>
+          <button
+            value="cancel"
+            formnovalidate
+            class="close-button"
+            aria-label="Fermer"
+            data-i18n-aria-label="channels.close"
+          >
+            ×
+          </button>
+        </div>
+        <div id="dialog-content"></div>
+      </form>
+    </dialog>
+
+    <dialog
+      id="search-dialog"
+      class="search-dialog"
+      aria-labelledby="search-dialog-title"
+    >
+      <div class="search-panel">
+        <div class="dialog-header">
+          <h2 id="search-dialog-title" class="search-title"></h2>
+          <button
+            type="button"
+            class="close-button search-close"
+            aria-label="Fermer"
+            data-i18n-aria-label="channels.close"
+          >
+            ×
+          </button>
+        </div>
+        <input
+          type="search"
+          class="search-input"
+          maxlength="100"
+          autocomplete="off"
+          placeholder="Texte à chercher…"
+          aria-label="Texte à chercher"
+          data-i18n-placeholder="search.placeholder"
+          data-i18n-aria-label="search.placeholder"
+        />
+        <p class="search-status" role="status" aria-live="polite"></p>
+        <ul class="search-results"></ul>
+        <button
+          type="button"
+          class="secondary-button full-width search-more"
+          hidden
+          data-i18n="search.more"
+        >
+          Plus de résultats
+        </button>
+        <button
+          type="button"
+          class="secondary-button full-width recherche-serveur"
+          hidden
+          data-i18n="search.wholeServer"
+        >
+          Chercher dans tout le serveur
+        </button>
+      </div>
+    </dialog>
+
+    <div id="annonce-messages" class="visually-hidden" role="status"></div>
+    <div id="toast" role="status" aria-live="polite" popover="manual"></div>
+
+    <iframe
+      id="superposition"
+      class="superposition"
+      hidden
+      title="Chatvardage"
+      src="about:blank"
+    ></iframe>
+    <script src="javascript/notif-prefs.js"></script>
+    <script src="javascript/i18n-browser.js"></script>
+    <script src="javascript/catalogue-emojis.js"></script>
+    <script src="javascript/avatar-image.js"></script>
+    <script src="javascript/chat-ui-shared.js"></script>
+    <script src="javascript/audio-messages.js"></script>
+    <script src="javascript/pieces-jointes.js"></script>
+    <script src="javascript/logique-interface.js"></script>
+    <script src="javascript/salons/etat.js"></script>
+    <script src="javascript/salons/historique.js"></script>
+    <script src="javascript/salons/affichage.js"></script>
+    <script src="javascript/salons/dialogues.js"></script>
+    <script src="javascript/salons/session.js"></script>
+    <script src="javascript/salons/temps-reel.js"></script>
+    <script src="javascript/salons/superposition.js"></script>
+    <script src="../../../node_modules/livekit-client/dist/livekit-client.umd.js"></script>
+    <script src="javascript/audio-vocal.js"></script>
+    <script src="javascript/video/pipeline-filtres.js"></script>
+    <script src="javascript/video/filtres-couleur.js"></script>
+    <script src="../../../assets/mediapipe/vision_bundle.js"></script>
+    <script src="javascript/video/detection-visage.js"></script>
+    <script src="javascript/video/accessoires.js"></script>
+    <script src="javascript/selecteur-filtres.js"></script>
+    <script src="javascript/salons/filtres-appel.js"></script>
+    <script src="javascript/salons/vocal.js"></script>
+    <script src="../../../renderer.js"></script>
+  </body>
+</html>

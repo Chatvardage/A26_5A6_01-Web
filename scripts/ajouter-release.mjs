@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import allowedHosts from '../config/allowed-hosts.json' with { type: 'json' };
 
-const { downloadHosts, ownHost, fileExtensions } = allowedHosts;
+const { downloadHosts, ownHosts, fileExtensions } = allowedHosts;
 
 const hasAllowedExtension = (platform, name) =>
   (fileExtensions[platform] ?? []).some((extension) => name.toLowerCase().endsWith(extension));
@@ -29,7 +29,7 @@ export function isValidDate(value) {
 
 export function formatOf(url) {
   const { hostname, pathname } = new URL(url);
-  if (hostname !== ownHost) return STORE_CHANNELS[hostname] ?? 'boutique';
+  if (!ownHosts.includes(hostname)) return STORE_CHANNELS[hostname] ?? 'boutique';
   return pathname.slice(pathname.lastIndexOf('.') + 1).toLowerCase();
 }
 
@@ -71,7 +71,7 @@ export function applyRelease(manifest, update, now = new Date()) {
       );
     }
   }
-  if (url.hostname === ownHost && !hasAllowedExtension(update.platform, url.pathname)) {
+  if (ownHosts.includes(url.hostname) && !hasAllowedExtension(update.platform, url.pathname)) {
     throw new Error(
       `L'URL doit se terminer par ${(fileExtensions[update.platform] ?? []).join(' ou ') || 'aucun fichier direct'} pour ${update.platform}`,
     );

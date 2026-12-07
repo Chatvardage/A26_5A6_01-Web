@@ -7,12 +7,12 @@
       "architecture": "universal",
       "installSteps": [
         "Télécharger le fichier APK depuis cette page.",
-        "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l'installation depuis des sources inconnues pour votre navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).",
+        "Ouvrir le fichier téléchargé. Si Android le demande, autoriser l’installation depuis des sources inconnues pour ton navigateur (Paramètres > Applications > Accès spécial > Installer des applications inconnues).",
         "Si Play Protect affiche un avertissement, choisir « Plus de détails » puis « Installer quand même ».",
-        "Confirmer l'installation, puis ouvrir Chatvardage et se connecter."
+        "Confirmer l’installation, puis ouvrir Chatvardage et se connecter."
       ],
       "restrictions": [
-        "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l'installation.",
+        "Cet APK est distribué hors du Play Store : Play Protect peut afficher un avertissement lors de l’installation.",
         "Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version."
       ],
       "version": "1.0.2",
@@ -28,12 +28,12 @@
       "platform": "windows",
       "status": "available",
       "installSteps": [
-        "Télécharger l'installateur (.exe).",
-        "Double-cliquer sur le fichier et suivre l'assistant d'installation.",
+        "Télécharger l’installateur (.exe).",
+        "Double-cliquer sur le fichier et suivre l’assistant d’installation.",
         "Lancer Chatvardage depuis le menu Démarrer."
       ],
       "restrictions": [
-        "Si l'installateur n'est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même »."
+        "Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même »."
       ],
       "version": "2.1.0",
       "releaseDate": "2026-10-15",
@@ -49,13 +49,13 @@
       "platform": "macos",
       "status": "coming_soon",
       "installSteps": [
-        "Télécharger l'image disque (.dmg).",
+        "Télécharger l’image disque (.dmg).",
         "Ouvrir le fichier et glisser Chatvardage dans le dossier Applications.",
         "Lancer Chatvardage depuis le dossier Applications."
       ],
       "restrictions": [
-        "Si l'application n'est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l'application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».",
-        "Vérifier l'architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger."
+        "Si l’application n’est pas notarisée, Gatekeeper bloque le premier lancement : faire un clic droit sur l’application, choisir « Ouvrir », puis confirmer « Ouvrir ». Autre option : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ».",
+        "Vérifier l’architecture (Apple Silicon ou Intel) indiquée sur la carte avant de télécharger."
       ],
       "installFormat": "dmg"
     },
@@ -76,12 +76,12 @@
       "platform": "ios",
       "status": "coming_soon",
       "installSteps": [
-        "Chatvardage ne s'installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l'App Store ou par TestFlight.",
-        "Pour TestFlight : installer l'app TestFlight depuis l'App Store.",
-        "Ouvrir ensuite le lien d'invitation Chatvardage sur votre appareil, puis toucher « Accepter » et « Installer » dans TestFlight."
+        "Chatvardage ne s’installe pas directement depuis un fichier sur iPhone et iPad : il faudra passer par l’App Store ou par TestFlight.",
+        "Pour TestFlight : installer l’app TestFlight depuis l’App Store.",
+        "Ouvrir ensuite le lien d’invitation Chatvardage sur ton appareil, puis toucher « Accepter » et « Installer » dans TestFlight."
       ],
       "restrictions": [
-        "Aucune version iOS n'est publiée pour le moment.",
+        "Aucune version iOS n’est publiée pour le moment.",
         "Une version de test TestFlight expire après 90 jours : il faudra la mettre à jour depuis TestFlight."
       ],
       "installFormat": "testflight"

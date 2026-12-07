@@ -1,7 +1,7 @@
 import allowedHosts from '../../config/allowed-hosts.json';
 import { PLATFORMS, type Manifest, type Platform, type Release } from '../types/release';
 
-const { ownHost, fileExtensions } = allowedHosts;
+const { ownHosts, fileExtensions } = allowedHosts;
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const CHECKSUM = /^sha256:[0-9a-f]{64}$/i;
@@ -42,12 +42,12 @@ const optionalString = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value : undefined;
 
 const hasAllowedExtension = (platform: Platform, name: string): boolean =>
-  (fileExtensions[platform] ?? []).some((extension) => name.toLowerCase().endsWith(extension));
+  fileExtensions[platform].some((extension) => name.toLowerCase().endsWith(extension));
 
 const isOwnDirectFile = (platform: Platform, url: unknown): boolean => {
   try {
     const parsed = new URL(String(url));
-    return parsed.hostname === ownHost && !hasAllowedExtension(platform, parsed.pathname);
+    return ownHosts.includes(parsed.hostname) && !hasAllowedExtension(platform, parsed.pathname);
   } catch {
     return false;
   }

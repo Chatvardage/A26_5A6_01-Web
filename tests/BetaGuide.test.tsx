@@ -33,7 +33,7 @@ describe('Guide d’utilisation', () => {
       'Bientôt disponible',
     );
     expect(screen.getByRole('navigation', { name: 'Sommaire du guide' })).toBeInTheDocument();
-    expect(screen.getByText(/Mot de passe oublié.*suivez le lien reçu/)).toBeInTheDocument();
+    expect(screen.getByText(/Mot de passe oublié.*suis le lien reçu/)).toBeInTheDocument();
   });
 
   it('garde le guide et le contact accessibles si les versions ne chargent pas', async () => {
@@ -47,6 +47,7 @@ describe('Guide d’utilisation', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Répondre à un message' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Réagir avec un emoji' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Connecter un assistant IA' })).toBeInTheDocument();
     expect(
       screen
         .getAllByRole('link', { name: 'chatvardage@outlook.com' })

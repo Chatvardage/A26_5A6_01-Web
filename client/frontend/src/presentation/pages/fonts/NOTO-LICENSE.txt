@@ -1,0 +1,11 @@
+Noto Sans SC, Noto Sans JP, Noto Sans KR (sous-ensembles de Noto Sans CJK) et Noto Sans Devanagari
+Copyright 2014-2022 Adobe (http://www.adobe.com/), Google LLC, The Noto Project Authors
+(https://github.com/notofonts/noto-cjk, https://github.com/notofonts/devanagari)
+
+These Font Software are licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://openfontlicense.org
+
+Les fichiers .woff2 de ce dossier sont des sous-ensembles (GB 2312, JIS X 0208, KS X 1001 sans hanja,
+et tous les textes de translations.json pour les CJK ; bloc devanagari pour le hindi), tirés des
+polices d'origine sans autre modification des glyphes. Ils servent de repli quand le système n'a
+pas de police pour ces écritures (par exemple Linux sans polices CJK).

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { FournisseurLangue } from './i18n/contexte';
 import './styles/tokens.css';
 import './styles/global.css';
 
@@ -9,6 +10,8 @@ if (!container) throw new Error('Racine #root introuvable');
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <FournisseurLangue page="telechargement">
+      <App />
+    </FournisseurLangue>
   </StrictMode>,
 );

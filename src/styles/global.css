@@ -47,6 +47,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-3);
   max-width: var(--max-width-wide);
@@ -73,13 +74,51 @@ a {
   background: var(--hover);
 }
 
-.site-header {
-  flex-wrap: wrap;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.site-header__langue select {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-panel-alt);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-header__langue select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .site-header nav {
   display: flex;
   flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .site-header {
+    row-gap: var(--space-1);
+  }
+
+  .site-header nav {
+    row-gap: 0;
+    margin-inline: calc(-1 * var(--space-2));
+  }
+
+  .site-header nav a {
+    padding-inline: var(--space-2);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
 }
 
 .guide__contents {
@@ -170,7 +209,7 @@ main {
   border-radius: var(--radius-lg);
   background: linear-gradient(
     160deg,
-    color-mix(in srgb, var(--accent-start) 14%, var(--bg-panel-alt)),
+    color-mix(in srgb, var(--accent-start) 8%, var(--bg-panel-alt)),
     var(--bg-panel-alt)
   );
   border: 1px solid var(--border);
@@ -184,13 +223,15 @@ main {
   margin: 0;
   font-size: clamp(1.6rem, 6vw, 2.5rem);
   line-height: 1.2;
-  max-width: 22ch;
+  max-width: 28ch;
+  text-wrap: balance;
 }
 
 .hero__lead {
   margin: 0;
   color: var(--text-muted);
   max-width: 48ch;
+  text-wrap: balance;
 }
 
 .hero__action {
@@ -278,13 +319,9 @@ main {
   border-radius: var(--radius-pill);
   font-size: 0.8125rem;
   font-weight: 600;
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent-start);
   background: var(--hover);
   color: var(--text-primary);
-}
-
-.badge--accent {
-  border-color: var(--accent-start);
 }
 
 .card__meta {
@@ -397,10 +434,6 @@ main {
 
   .hero__highlights {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .hero__action .button {
-    width: auto;
   }
 }
 
