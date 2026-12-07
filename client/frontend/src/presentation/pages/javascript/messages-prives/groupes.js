@@ -1368,6 +1368,14 @@
     totalNonLus: () =>
       groupes.reduce((total, groupe) => total + (groupe.nonLus ?? 0), 0),
     marquerLu: () => void marquerLu(),
+    renvoyerEnAttente() {
+      if (reseau().statut !== 'connecte') return;
+      for (const liste of enAttenteGroupes.values()) {
+        for (const message of liste) {
+          if (!message.raison) void envoyerEnAttente(message);
+        }
+      }
+    },
     demarrer() {
       void actualiserGroupes();
       setInterval(() => {

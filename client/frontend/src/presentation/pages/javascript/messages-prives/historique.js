@@ -61,6 +61,17 @@ function retirerMessageEnAttenteDm(conversationId, messageId) {
   }
 }
 
+function renvoyerMessagesEnAttenteDm() {
+  if (etatReseau.statut !== 'connecte') return;
+  for (const liste of messagesEnAttenteDm.values()) {
+    for (const message of liste) {
+      if (message.auteurId === state.currentUserId && !message.raison)
+        void reessayerMessageEnAttenteDm(message);
+    }
+  }
+  window.groupesPrivesDm?.renvoyerEnAttente();
+}
+
 async function reessayerMessageEnAttenteDm(message) {
   if (messagesEnAttenteEnCoursDm.has(message.id)) return;
   if (etatReseau.statut !== 'connecte') {
@@ -93,7 +104,7 @@ async function reessayerMessageEnAttenteDm(message) {
     messagesEnAttenteDm.set(
       message.conversationId,
       sansReponse.map((enAttente) =>
-        enAttente.id === message.id && enAttente.piecesLocales
+        enAttente.id === message.id
           ? { ...enAttente, raison: messageErreur(erreur) }
           : enAttente
       )
