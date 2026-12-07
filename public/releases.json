@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T03:32:34.033Z",
+  "updatedAt": "2026-12-07T07:25:18.170Z",
   "platforms": [
     {
       "platform": "android",
@@ -16,12 +16,12 @@
         "Les mises à jour ne sont pas automatiques : revenir sur cette page pour obtenir une nouvelle version."
       ],
       "installFormat": "apk",
-      "version": "1.4.0",
-      "releaseDate": "2026-12-06",
-      "url": "https://chatvardage.xyz/downloads/android/chatvardage-1.4.0.apk",
-      "fileName": "chatvardage-1.4.0.apk",
-      "fileSize": 181536689,
-      "checksum": "sha256:5a6af124b19e20d393d8751ba00195f89b1bdb8b0a372a1ff61cd7ea2a72d92f",
+      "version": "1.4.1",
+      "releaseDate": "2026-12-07",
+      "url": "https://chatvardage.xyz/downloads/android/chatvardage-1.4.1.apk",
+      "fileName": "chatvardage-1.4.1.apk",
+      "fileSize": 181539789,
+      "checksum": "sha256:9968866cad1e132cf5dce9544e793686e55c8ccc7ad0d44cb083b224bed1da6b",
       "minOsVersion": "Android 9"
     },
     {
@@ -36,12 +36,12 @@
         "Si l’installateur n’est pas signé, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même »."
       ],
       "installFormat": "exe",
-      "version": "2.5.0",
-      "releaseDate": "2026-12-06",
-      "url": "https://chatvardage.xyz/downloads/windows/Chatvardage-Setup-2.5.0-x64.exe",
-      "fileName": "Chatvardage-Setup-2.5.0-x64.exe",
-      "fileSize": 143495530,
-      "checksum": "sha256:5347e8aadbe0cb135a5aaaf36e13af2d905e9be242478b1db0247a0ca1058fa4",
+      "version": "2.5.1",
+      "releaseDate": "2026-12-07",
+      "url": "https://chatvardage.xyz/downloads/windows/Chatvardage-Setup-2.5.1-x64.exe",
+      "fileName": "Chatvardage-Setup-2.5.1-x64.exe",
+      "fileSize": 143494626,
+      "checksum": "sha256:9a44ca4cda036d204b99037254a25018134ed226a02a5145e511fad1926d9294",
       "architecture": "x64"
     },
     {
@@ -57,12 +57,12 @@
         "Cette build arm64 exige un Mac Apple Silicon (puce M). Aucune build pour Mac Intel n’est distribuée."
       ],
       "installFormat": "dmg",
-      "version": "2.5.0",
-      "releaseDate": "2026-12-06",
-      "url": "https://chatvardage.xyz/downloads/macos/Chatvardage-2.5.0-arm64.dmg",
-      "fileName": "Chatvardage-2.5.0-arm64.dmg",
-      "fileSize": 161350686,
-      "checksum": "sha256:30e5bb18e09618584e977ece384a727f8163e5091732527250c8747342d593dc",
+      "version": "2.5.1",
+      "releaseDate": "2026-12-07",
+      "url": "https://chatvardage.xyz/downloads/macos/Chatvardage-2.5.1-arm64.dmg",
+      "fileName": "Chatvardage-2.5.1-arm64.dmg",
+      "fileSize": 161356688,
+      "checksum": "sha256:b4c90adb9e1df3e1e02881b24c95f2a6d4a5714339d09fc6d8f6b307cbe9c4cd",
       "architecture": "arm64"
     },
     {
@@ -77,12 +77,12 @@
         "Certaines distributions exigent FUSE pour exécuter un AppImage (paquet libfuse2 sur Ubuntu 22.04 et plus récent)."
       ],
       "installFormat": "appimage",
-      "version": "2.5.0",
-      "releaseDate": "2026-12-06",
-      "url": "https://chatvardage.xyz/downloads/linux/Chatvardage-2.5.0-x64.AppImage",
-      "fileName": "Chatvardage-2.5.0-x64.AppImage",
-      "fileSize": 155281152,
-      "checksum": "sha256:c011b631e1fbdc60737ce98ee5d849dcea7fcd3e591aa2143bace563b0c21eba",
+      "version": "2.5.1",
+      "releaseDate": "2026-12-07",
+      "url": "https://chatvardage.xyz/downloads/linux/Chatvardage-2.5.1-x64.AppImage",
+      "fileName": "Chatvardage-2.5.1-x64.AppImage",
+      "fileSize": 155281121,
+      "checksum": "sha256:567714acc863e76e50ff6285ebf453918f60976d94027c174a9e4eb40b5ff431",
       "architecture": "x64"
     },
     {
