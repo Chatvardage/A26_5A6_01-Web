@@ -110,6 +110,7 @@ function afficherEtatReseau(nouvelEtat = etatReseau) {
     ),
   });
   afficherPresenceCourante();
+  renvoyerMessagesEnAttenteDm();
 }
 
 function afficherPresenceCourante() {

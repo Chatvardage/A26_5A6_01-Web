@@ -72,6 +72,16 @@ function enAttenteSalonCiteMessage(messageId) {
   );
 }
 
+function renvoyerMessagesEnAttenteSalon() {
+  if (etatReseau.statut !== 'connecte') return;
+  for (const liste of messagesEnAttenteSalon.values()) {
+    for (const message of liste) {
+      if (message.auteurId === utilisateurActuelId && !message.raison)
+        void reessayerMessageEnAttenteSalon(message);
+    }
+  }
+}
+
 async function reessayerMessageEnAttenteSalon(message) {
   if (messagesEnAttenteEnCoursSalon.has(message.id)) return;
   if (etatReseau.statut !== 'connecte') {
@@ -103,7 +113,7 @@ async function reessayerMessageEnAttenteSalon(message) {
     messagesEnAttenteSalon.set(
       message.conversationId,
       sansReponse.map((enAttente) =>
-        enAttente.id === message.id && enAttente.piecesLocales
+        enAttente.id === message.id
           ? { ...enAttente, raison: messageErreur(erreur) }
           : enAttente
       )

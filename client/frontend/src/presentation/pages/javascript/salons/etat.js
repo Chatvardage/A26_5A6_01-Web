@@ -141,6 +141,7 @@ function afficherEtatReseau(nouvelEtat = etatReseau) {
     composerAutorise: Boolean(salonActif()?.peutEcrire),
   });
   afficherPresenceCourante();
+  renvoyerMessagesEnAttenteSalon();
 }
 
 function afficherPresenceCourante() {

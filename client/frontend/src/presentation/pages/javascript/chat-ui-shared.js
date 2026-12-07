@@ -1924,9 +1924,9 @@
 
     const badge = document.createElement('span');
     badge.classList.add('message-non-livre-badge');
-    badge.textContent = message.raison
-      ? `${t('messages.notDelivered')} · ${message.raison}`
-      : t('messages.notDelivered');
+    badge.textContent = `${t('messages.notDelivered')} · ${
+      message.raison ?? t('messages.waitingConnection')
+    }`;
 
     const actions = document.createElement('div');
     actions.classList.add('message-actions');
